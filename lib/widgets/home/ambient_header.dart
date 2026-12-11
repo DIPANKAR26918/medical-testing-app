@@ -6,11 +6,16 @@ class AmbientHeader extends StatelessWidget {
   const AmbientHeader({
     required this.firstName,
     required this.hour,
+    this.locationWidget,
     super.key,
   });
 
   final String firstName;
   final int hour;
+
+  /// Optional slot for embedding/testing the header without the location
+  /// service. Production uses the standard saved-address selector.
+  final Widget? locationWidget;
 
   String get _salutation {
     if (hour < 12) {
@@ -44,7 +49,7 @@ class AmbientHeader extends StatelessWidget {
         Semantics(
           label: 'Delivery Location',
           button: true,
-          child: LocationCard(),
+          child: locationWidget ?? LocationCard(),
         ),
         const SizedBox(height: 16),
         Semantics(

@@ -405,32 +405,40 @@ void main() {
     );
   });
 
-  testWidgets('Home shows a full dashboard skeleton while the feed changes', (
+  testWidgets('Home renders its core content while the feed loads', (
     tester,
   ) async {
     final feedCompleter = Completer<HomeMedicalTestFeed>();
 
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeDashboardScreen(
-          onBookTest: () {},
-          onViewReports: () {},
-          onUploadPrescription: () {},
-          onSearch: () {},
-          onViewCategories: () {},
-          homeFeedLoader: () => feedCompleter.future,
-          profileLoader: () async => null,
+        home: Scaffold(
+          body: HomeDashboardScreen(
+            onBookTest: () {},
+            onViewReports: () {},
+            onUploadPrescription: () {},
+            onSearch: () {},
+            onViewCategories: () {},
+            homeFeedLoader: () => feedCompleter.future,
+            profileLoader: () async => null,
+            locationWidget: const SizedBox.shrink(),
+          ),
         ),
       ),
     );
 
     expect(find.byType(RefreshIndicator), findsOneWidget);
-    expect(find.byKey(const ValueKey('home-full-skeleton')), findsOneWidget);
-    expect(find.text('Tests for every health need'), findsNothing);
+    expect(find.byKey(const ValueKey('home-content')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-full-skeleton')), findsNothing);
+    expect(find.text('Popular Tests'), findsNothing);
 
-    await tester.pumpWidget(const SizedBox.shrink());
     feedCompleter.complete(_homeFeed('loaded-feed', 'Blood Tests'));
     await tester.pump();
+
+    // Resolving the remote catalogue must not replace the already-rendered
+    // home shell or produce a widget-build failure.
+    expect(find.byKey(const ValueKey('home-content')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('Discovery relies on pull-to-refresh instead of a refresh icon', (
