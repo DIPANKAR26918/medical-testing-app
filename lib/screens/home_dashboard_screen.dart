@@ -245,7 +245,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     final previousFeed = _medicalTestFeed;
 
     void markLoading() {
-      _medicalTestFeed = null;
+      // Keep the last successful feed visible during refreshes.
       _medicalTestFeedError = null;
       _isMedicalTestFeedLoading = true;
     }
@@ -399,16 +399,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         onRefresh: _refreshHome,
         color: HomeColors.primary,
         backgroundColor: Colors.white,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          switchInCurve: Curves.easeOut,
-          switchOutCurve: Curves.easeIn,
-          child: _isMedicalTestFeedLoading
-              ? const _HomeDashboardSkeleton(
-                  key: ValueKey('home-full-skeleton'),
-                )
-              : _buildHomeContent(),
-        ),
+        // The home shell is independent of the catalogue request. Show
+        // navigation, search and booking actions immediately, then fill in
+        // catalogue-dependent content when the request completes.
+        child: _buildHomeContent(),
       ),
     );
   }
@@ -502,14 +496,42 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         const SizedBox(height: 24),
 
         // ─── Zone 7: Popular Tests Editorial ─────────────────────────
-        _staggerChild(
-          PopularTestsEditorial(
-            tests: popularTests,
-            onTestTap: _openMedicalTest,
-            onSeeAll: widget.onViewCategories,
+        if (popularTests.isNotEmpty)
+          _staggerChild(
+            PopularTestsEditorial(
+              tests: popularTests,
+              onTestTap: _openMedicalTest,
+              onSeeAll: widget.onViewCategories,
+            ),
+            delay: 0.50,
+          )
+        else if (_isMedicalTestFeedLoading)
+          _staggerChild(const _PopularTestsSkeleton(), delay: 0.50)
+        else if (_medicalTestFeedError != null)
+          _staggerChild(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Popular tests are temporarily unavailable.',
+                      style: TextStyle(
+                        color: HomeColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        _loadMedicalTestFeed(showRefreshError: false),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+            delay: 0.50,
           ),
-          delay: 0.50,
-        ),
 
         const SizedBox(height: 24),
 
@@ -534,12 +556,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Skeleton loading state
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _HomeDashboardSkeleton extends StatelessWidget {
-  const _HomeDashboardSkeleton({super.key});
+// A small placeholder keeps the catalogue area stable without blocking
+// the rest of the dashboard on a network request.
+class _PopularTestsSkeleton extends StatelessWidget {
+  const _PopularTestsSkeleton();
 
   @override
   Widget build(BuildContext context) {
@@ -547,99 +567,21 @@ class _HomeDashboardSkeleton extends StatelessWidget {
       baseColor: const Color(0xFFECEFF1),
       highlightColor: const Color(0xFFFAFAFA),
       period: const Duration(milliseconds: 1400),
-      child: ListView(
-        key: const ValueKey('home-skeleton-scroll'),
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
-        children: const [
-          // Zone 1: Location chip
-          Align(
-            alignment: Alignment.centerLeft,
-            child: _SkeletonBox(width: 200, height: 52, radius: 16),
-          ),
-          SizedBox(height: 16),
-          // Greeting line
-          _SkeletonBox(width: 240, height: 24, radius: 6),
-          SizedBox(height: 8),
-          _SkeletonBox(width: 280, height: 14, radius: 4),
-
-          SizedBox(height: 20),
-          // Zone 2: Search bar
-          _SkeletonBox(height: 56, radius: 28),
-
-          SizedBox(height: 24),
-          // Zone 3: Dual action tiles
-          Row(
-            children: [
-              Expanded(child: _SkeletonBox(height: 140, radius: 14)),
-              SizedBox(width: 12),
-              Expanded(child: _SkeletonBox(height: 140, radius: 14)),
-            ],
-          ),
-
-          SizedBox(height: 28),
-          // Zone 5: Banner
-          _SkeletonBox(height: 180, radius: 14),
-
-          SizedBox(height: 28),
-          // Zone 6: Category section header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _SkeletonBox(width: 190, height: 16, radius: 4),
-              _SkeletonBox(width: 60, height: 14, radius: 4),
-            ],
-          ),
-          SizedBox(height: 16),
-          // Category chips with labels
-          Row(
-            children: [
-              _SkeletonChip(),
-              SizedBox(width: 16),
-              _SkeletonChip(),
-              SizedBox(width: 16),
-              _SkeletonChip(),
-              SizedBox(width: 16),
-              _SkeletonChip(),
-              SizedBox(width: 16),
-              _SkeletonChip(),
-            ],
-          ),
-
-          SizedBox(height: 28),
-          // Zone 7: Popular tests section header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _SkeletonBox(width: 130, height: 16, radius: 4),
-              _SkeletonBox(width: 60, height: 14, radius: 4),
-            ],
-          ),
-          SizedBox(height: 16),
-          // Test row skeletons
-          _SkeletonTestRow(),
-          SizedBox(height: 16),
-          _SkeletonTestRow(),
-          SizedBox(height: 16),
-          _SkeletonTestRow(),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            _SkeletonBox(width: 130, height: 16, radius: 4),
+            SizedBox(height: 16),
+            _SkeletonTestRow(),
+            SizedBox(height: 16),
+            _SkeletonTestRow(),
+            SizedBox(height: 16),
+            _SkeletonTestRow(),
+          ],
+        ),
       ),
-    );
-  }
-}
-
-/// Skeleton for a category chip (circle + label below).
-class _SkeletonChip extends StatelessWidget {
-  const _SkeletonChip();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: const [
-        _SkeletonBox(width: 56, height: 56, radius: 28),
-        SizedBox(height: 8),
-        _SkeletonBox(width: 48, height: 10, radius: 3),
-      ],
     );
   }
 }
