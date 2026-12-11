@@ -106,6 +106,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
+  Widget _pageForIndex(int index) {
+    switch (index) {
+      case 0:
+        return HomeDashboardScreen(
+          isVisible: _currentIndex == 0,
+          onBookTest: _openAllCategories,
+          onViewReports: () => _onNavTap(2),
+          onUploadPrescription: _openUploadPrescription,
+          onSearch: _openSearch,
+          onViewCategories: _openAllCategories,
+        );
+      case 1:
+        return BookingsScreen(
+          onBookNewTest: _openAllCategories,
+          onUploadPrescription: _openUploadPrescription,
+        );
+      case 2:
+        return ReportsScreen(
+          onUploadPrescription: _openUploadPrescription,
+          onBookTest: _openAllCategories,
+        );
+      case 3:
+        return ProfileScreen(onLogout: _logout);
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
   String? _nameFromUserMetadata() {
     final metadata = _authService.currentUser?.userMetadata ?? {};
     final name =
@@ -123,33 +151,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       extendBodyBehindAppBar: true,
       body: SafeArea(
         bottom: false,
-        child: PageView(
+        child: PageView.builder(
           controller: _pageController,
           physics: const NeverScrollableScrollPhysics(),
+          itemCount: 4,
           onPageChanged: (index) {
             if (_currentIndex != index) {
               setState(() => _currentIndex = index);
             }
           },
-          children: [
-            HomeDashboardScreen(
-              isVisible: _currentIndex == 0,
-              onBookTest: _openAllCategories,
-              onViewReports: () => _onNavTap(2),
-              onUploadPrescription: _openUploadPrescription,
-              onSearch: _openSearch,
-              onViewCategories: _openAllCategories,
-            ),
-            BookingsScreen(
-              onBookNewTest: _openAllCategories,
-              onUploadPrescription: _openUploadPrescription,
-            ),
-            ReportsScreen(
-              onUploadPrescription: _openUploadPrescription,
-              onBookTest: _openAllCategories,
-            ),
-            ProfileScreen(onLogout: _logout),
-          ],
+          itemBuilder: (context, index) {
+            return _KeepAlivePage(child: _pageForIndex(index));
+          },
         ),
       ),
       bottomNavigationBar: _MedicalBottomNav(
@@ -157,6 +170,29 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         onTap: _onNavTap,
       ),
     );
+  }
+}
+
+/// Keeps a page alive after it has first been opened, without eagerly
+/// constructing every tab during the initial navigation build.
+class _KeepAlivePage extends StatefulWidget {
+  const _KeepAlivePage({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage>
+    with AutomaticKeepAliveClientMixin<_KeepAlivePage> {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 
