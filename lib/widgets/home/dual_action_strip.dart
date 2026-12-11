@@ -95,7 +95,7 @@ class _ActionTile extends StatelessWidget {
           splashColor: HomeColors.primary.withValues(alpha: 0.08),
           highlightColor: HomeColors.primary.withValues(alpha: 0.04),
           child: Container(
-            height: 140,
+            height: 144,
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,11 +108,7 @@ class _ActionTile extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    color: HomeColors.primary,
-                    size: 20,
-                  ),
+                  child: Icon(icon, color: HomeColors.primary, size: 20),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
