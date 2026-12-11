@@ -297,10 +297,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
   Future<void> _refreshHome() async {
     setState(() => _profileFuture = _loadProfile());
-    await Future.wait([
-      _loadMedicalTestFeed(),
-      _loadActiveOrders(),
-    ]);
+    await Future.wait([_loadMedicalTestFeed(), _loadActiveOrders()]);
   }
 
   void _openMedicalTest(MedicalTest test) {
@@ -320,10 +317,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   }
 
   void _openOrderDetails(Order order) {
-    Navigator.of(context).pushNamed(
-      '/order-details',
-      arguments: order.orderId,
-    );
+    Navigator.of(context).pushNamed('/order-details', arguments: order.orderId);
   }
 
   String _firstName(AppUser? profile) {
@@ -487,9 +481,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         // ─── Zone 5: Promo Banner Carousel ───────────────────────────
         _staggerChild(
-          PromoBannerCarousel(
-            onBannerTap: (_) => widget.onViewCategories(),
-          ),
+          PromoBannerCarousel(onBannerTap: (_) => widget.onViewCategories()),
           delay: 0.28,
         ),
 
@@ -533,10 +525,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         const SizedBox(height: 28),
 
         // ─── Zone 9: Trust Signals ───────────────────────────────────
-        _staggerChild(
-          const TrustSignalsStrip(),
-          delay: 0.72,
-        ),
+        _staggerChild(const TrustSignalsStrip(), delay: 0.72),
 
         // Bottom padding for nav bar clearance
         const SizedBox(height: 100),
