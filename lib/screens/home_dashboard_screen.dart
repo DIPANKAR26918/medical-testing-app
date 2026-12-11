@@ -29,6 +29,7 @@ class HomeDashboardScreen extends StatefulWidget {
     this.feedRefreshAfter = const Duration(seconds: 30),
     this.homeFeedLoader,
     this.profileLoader,
+    this.locationWidget,
     this.now,
     super.key,
   });
@@ -42,6 +43,7 @@ class HomeDashboardScreen extends StatefulWidget {
   final Duration feedRefreshAfter;
   final Future<HomeMedicalTestFeed> Function()? homeFeedLoader;
   final Future<AppUser?> Function()? profileLoader;
+  final Widget? locationWidget;
   final DateTime Function()? now;
 
   @override
@@ -427,6 +429,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                 return AmbientHeader(
                   firstName: _firstName(snapshot.data),
                   hour: _displayHour(),
+                  locationWidget: widget.locationWidget,
                 );
               },
             ),
