@@ -412,15 +412,17 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeDashboardScreen(
-          onBookTest: () {},
-          onViewReports: () {},
-          onUploadPrescription: () {},
-          onSearch: () {},
-          onViewCategories: () {},
-          homeFeedLoader: () => feedCompleter.future,
-          profileLoader: () async => null,
-          locationWidget: const SizedBox.shrink(),
+        home: Scaffold(
+          body: HomeDashboardScreen(
+            onBookTest: () {},
+            onViewReports: () {},
+            onUploadPrescription: () {},
+            onSearch: () {},
+            onViewCategories: () {},
+            homeFeedLoader: () => feedCompleter.future,
+            profileLoader: () async => null,
+            locationWidget: const SizedBox.shrink(),
+          ),
         ),
       ),
     );
