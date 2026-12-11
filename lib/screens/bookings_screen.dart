@@ -27,6 +27,20 @@ class BookingsScreen extends StatefulWidget {
 class _BookingsScreenState extends State<BookingsScreen> {
   AuthService? _authService;
   FirestoreService? _firestoreService;
+  Stream<List<Order>>? _ordersStream;
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.previewOrders != null) return;
+
+    final userId = (_authService ??= AuthService()).getUserId();
+    if (userId == null || userId.isEmpty) return;
+
+    _ordersStream = (_firestoreService ??= FirestoreService())
+        .getUserOrders(userId);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +49,12 @@ class _BookingsScreenState extends State<BookingsScreen> {
       return _buildBody(orders: previewOrders, isLoading: false);
     }
 
-    final userId = (_authService ??= AuthService()).getUserId();
-
-    if (userId == null || userId.isEmpty) {
+    final ordersStream = _ordersStream;
+    if (ordersStream == null) {
       return _buildBody(orders: const <Order>[], isLoading: false);
     }
 
-    return _buildOrdersStream(
-      (_firestoreService ??= FirestoreService()).getUserOrders(userId),
-    );
+    return _buildOrdersStream(ordersStream);
   }
 
   Widget _buildOrdersStream(Stream<List<Order>> stream) {
