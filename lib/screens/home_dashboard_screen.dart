@@ -200,7 +200,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       if (userId == null) return;
 
       final service = _firestoreService ??= FirestoreService();
-      final orders = await service.getUserOrders(userId).first;
+      final orders = await service.getUserOrdersSnapshot(userId);
 
       if (!mounted) return;
 

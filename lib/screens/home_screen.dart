@@ -267,7 +267,7 @@ class _NavButton extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Icon(
                     selected ? item.selectedIcon : item.icon,
-                    size: 22,
+                    size: 24,
                     color: selected ? _NavPalette.primary : _NavPalette.muted,
                   ),
                 ),

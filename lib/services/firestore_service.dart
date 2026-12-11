@@ -124,7 +124,20 @@ class FirestoreService {
     }
   }
 
-  /// Get all orders for a user (real-time stream)
+  /// Fetch a one-time order snapshot without opening a Realtime subscription.
+  Future<List<Order>> getUserOrdersSnapshot(String userId) async {
+    final response = await _supabase
+        .from('orders')
+        .select()
+        .eq('user_id', userId)
+        .order('created_at', ascending: false);
+
+    return response
+        .map((row) => Order.fromJson(row))
+        .toList(growable: false);
+  }
+
+  /// Subscribe to order changes when a screen genuinely needs live updates.
   Stream<List<Order>> getUserOrders(String userId) {
     return _supabase
         .from('orders')
