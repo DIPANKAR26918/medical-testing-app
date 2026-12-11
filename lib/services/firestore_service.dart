@@ -137,6 +137,33 @@ class FirestoreService {
         .toList(growable: false);
   }
 
+  /// Fetch only the few active orders shown on the home dashboard.
+  ///
+  /// Filtering and limiting on the server avoids downloading the user's entire
+  /// order history (including old order timelines) on every dashboard visit.
+  Future<List<Order>> getActiveUserOrdersSnapshot(String userId) async {
+    const activeStatuses = [
+      'uploaded',
+      'confirmed',
+      'assigned',
+      'collected',
+      'testing',
+      'payment_pending',
+    ];
+
+    final response = await _supabase
+        .from('orders')
+        .select('id,user_id,status,test_list,created_at')
+        .eq('user_id', userId)
+        .inFilter('status', activeStatuses)
+        .order('created_at', ascending: false)
+        .limit(5);
+
+    return response
+        .map((row) => Order.fromJson(row))
+        .toList(growable: false);
+  }
+
   /// Subscribe to order changes when a screen genuinely needs live updates.
   Stream<List<Order>> getUserOrders(String userId) {
     return _supabase
