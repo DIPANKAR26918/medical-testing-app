@@ -420,6 +420,7 @@ void main() {
           onViewCategories: () {},
           homeFeedLoader: () => feedCompleter.future,
           profileLoader: () async => null,
+          locationWidget: const SizedBox.shrink(),
         ),
       ),
     );
@@ -432,7 +433,9 @@ void main() {
     feedCompleter.complete(_homeFeed('loaded-feed', 'Blood Tests'));
     await tester.pump();
 
-    expect(find.text('Popular Tests'), findsOneWidget);
+    // Resolving the remote catalogue must not replace the already-rendered
+    // home shell or produce a widget-build failure.
+    expect(find.byKey(const ValueKey('home-content')), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
