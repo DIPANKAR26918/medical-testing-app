@@ -28,20 +28,9 @@ void main() async {
     ),
   );
 
-  await _clearRetiredRecommendationPreferences();
-
-  var pushNotificationsEnabled = false;
-  try {
-    await Firebase.initializeApp();
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    pushNotificationsEnabled = true;
-  } catch (error) {
-    // Android is configured through google-services.json. iOS remains usable
-    // until its GoogleService-Info.plist is added by the release team.
-    if (kDebugMode) debugPrint('Firebase push is unavailable: $error');
-  }
-
-  runApp(Testified(pushNotificationsEnabled: pushNotificationsEnabled));
+  // Render the first frame as soon as the essential backend is ready. Cleanup
+  // and push-notification setup are deferred until after the first frame.
+  runApp(const Testified());
 }
 
 Future<void> _clearRetiredRecommendationPreferences() async {
@@ -64,9 +53,7 @@ Future<void> _clearRetiredRecommendationPreferences() async {
 }
 
 class Testified extends StatefulWidget {
-  const Testified({this.pushNotificationsEnabled = false, super.key});
-
-  final bool pushNotificationsEnabled;
+  const Testified({super.key});
 
   @override
   State<Testified> createState() => _TestifiedState();
@@ -80,6 +67,7 @@ class _TestifiedState extends State<Testified> {
   final AuthService _authService = AuthService();
   StreamSubscription<AuthState>? _authStateSubscription;
   bool _resolvingAuthRedirect = false;
+  bool _pushNotificationsInitialized = false;
 
   @override
   void initState() {
@@ -97,25 +85,37 @@ class _TestifiedState extends State<Testified> {
       }
     });
 
-    if (widget.pushNotificationsEnabled) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(
-          PushNotificationService.instance.initialize(
-            navigatorKey: _navigatorKey,
-            messengerKey: _messengerKey,
-          ),
-        );
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_initializeDeferredServices());
+    });
   }
 
   @override
   void dispose() {
     _authStateSubscription?.cancel();
-    if (widget.pushNotificationsEnabled) {
+    if (_pushNotificationsInitialized) {
       unawaited(PushNotificationService.instance.dispose());
     }
     super.dispose();
+  }
+
+  Future<void> _initializeDeferredServices() async {
+    // Legacy preference cleanup is housekeeping, not a startup prerequisite.
+    unawaited(_clearRetiredRecommendationPreferences());
+
+    try {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+      await PushNotificationService.instance.initialize(
+        navigatorKey: _navigatorKey,
+        messengerKey: _messengerKey,
+      );
+      _pushNotificationsInitialized = true;
+    } catch (error) {
+      // Android is configured through google-services.json. iOS remains usable
+      // until its GoogleService-Info.plist is added by the release team.
+      if (kDebugMode) debugPrint('Firebase push is unavailable: $error');
+    }
   }
 
   bool _isGoogleAuthUser(User user) {
