@@ -94,13 +94,13 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
-                    child: Text(
-                      'TESTIFIED',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 4,
-                        color: const Color(0xFF0B2538),
-                      ),
+                    child: Image.asset(
+                      'assets/images/testified_wordmark.webp',
+                      width: 190,
+                      height: 50,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                      semanticLabel: 'testified',
                     ),
                   ),
                   const SizedBox(height: 72),

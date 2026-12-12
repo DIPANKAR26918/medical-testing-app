@@ -1,7 +1,7 @@
 class AppStrings {
   const AppStrings._();
 
-  static const String appTitle = 'TESTIFIED';
+  static const String appTitle = 'testified';
   static const String next = 'Next';
   static const String cancel = 'Cancel';
   static const String confirm = 'Confirm';
