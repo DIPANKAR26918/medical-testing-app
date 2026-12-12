@@ -18,45 +18,45 @@ class PopularTestsEditorial extends StatelessWidget {
   Color _getCategoryColor(String category) {
     final lower = category.toLowerCase();
     if (lower.contains('women') || lower.contains('female')) {
-      return const Color(0xFFFFF0F5);
+      return const Color(0xFFEEF4FF);
     }
     if (lower.contains('men') || lower.contains('male')) {
-      return const Color(0xFFF0F4FF);
+      return const Color(0xFFEEF4FF);
     }
     if (lower.contains('kidney') || lower.contains('renal')) {
-      return const Color(0xFFFDF0FF);
+      return const Color(0xFFEAF2FF);
     }
     if (lower.contains('liver') || lower.contains('hepatic')) {
-      return const Color(0xFFFFF9E6);
+      return const Color(0xFFF1F6FF);
     }
     if (lower.contains('heart') || lower.contains('cardiac')) {
-      return const Color(0xFFFFF0F0);
+      return const Color(0xFFEAF2FF);
     }
     if (lower.contains('diabetes') || lower.contains('sugar')) {
-      return const Color(0xFFE6F9FF);
+      return const Color(0xFFEAF2FF);
     }
     if (lower.contains('bone') || lower.contains('vitamin')) {
-      return const Color(0xFFF0FFF4);
+      return const Color(0xFFF1F6FF);
     }
     if (lower.contains('thyroid')) {
-      return const Color(0xFFF4F0FF);
+      return const Color(0xFFF1F6FF);
     }
     if (lower.contains('blood')) {
-      return const Color(0xFFFFF0F0);
+      return const Color(0xFFEEF4FF);
     }
     return const Color(0xFFF0F4FF);
   }
 
   Color _getCategoryAccent(String category) {
     final lower = category.toLowerCase();
-    if (lower.contains('kidney')) return const Color(0xFF7C3AED);
-    if (lower.contains('liver')) return const Color(0xFFD97706);
-    if (lower.contains('heart')) return const Color(0xFFDC2626);
-    if (lower.contains('diabetes')) return const Color(0xFF0891B2);
-    if (lower.contains('thyroid')) return const Color(0xFF6D28D9);
-    if (lower.contains('vitamin')) return const Color(0xFF059669);
-    if (lower.contains('blood')) return const Color(0xFFDC2626);
-    return const Color(0xFF2563EB);
+    if (lower.contains('kidney')) return HomeColors.blueAccent;
+    if (lower.contains('liver')) return HomeColors.blueAccent;
+    if (lower.contains('heart')) return HomeColors.blueAccent;
+    if (lower.contains('diabetes')) return HomeColors.blueAccent;
+    if (lower.contains('thyroid')) return HomeColors.blueAccent;
+    if (lower.contains('vitamin')) return HomeColors.blueAccent;
+    if (lower.contains('blood')) return HomeColors.blueAccent;
+    return HomeColors.blueAccent;
   }
 
   @override
@@ -81,10 +81,10 @@ class PopularTestsEditorial extends StatelessWidget {
               const Text(
                 'Popular Tests',
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: HomeColors.textSecondary,
-                  letterSpacing: 0.3,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: HomeColors.navy,
+                  letterSpacing: -0.2,
                 ),
               ),
               InkWell(

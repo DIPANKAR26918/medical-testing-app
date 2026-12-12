@@ -347,6 +347,6 @@ class _NavPalette {
   const _NavPalette._();
   static const Color background = Colors.white;
   static const Color border = Color(0xFFF0F1F3);
-  static const Color primary = Color(0xFF0D9B8C);  // brand teal, not blue
+  static const Color primary = Color(0xFF2563EB);
   static const Color muted = Color(0xFF9AA0A6);
 }
