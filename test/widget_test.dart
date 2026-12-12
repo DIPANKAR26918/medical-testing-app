@@ -13,6 +13,7 @@ import 'package:medical_diagnostic_app/services/location_service.dart';
 import 'package:medical_diagnostic_app/services/notification_service.dart';
 import 'package:medical_diagnostic_app/widgets/banners.dart';
 import 'package:medical_diagnostic_app/widgets/home/home_service_actions.dart';
+import 'package:medical_diagnostic_app/widgets/home/dual_action_strip.dart';
 import 'package:medical_diagnostic_app/widgets/medical_test_catalog/home_medical_test_discovery.dart';
 import 'package:medical_diagnostic_app/widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
 import 'package:medical_diagnostic_app/utils/app_time.dart';
@@ -521,6 +522,42 @@ void main() {
     expect(openedTests, isTrue);
     expect(openedPrescription, isTrue);
     expect(openedReports, isTrue);
+  });
+
+  testWidgets('Home booking actions route to their separate flows', (
+    tester,
+  ) async {
+    var openedTests = false;
+    var openedPrescription = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(20),
+            child: DualActionStrip(
+              onBookTest: () => openedTests = true,
+              onUploadPrescription: () => openedPrescription = true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey('home-primary-booking-cta')),
+      findsOneWidget,
+    );
+    expect(find.text('Have a prescription?'), findsOneWidget);
+
+    await tester.tap(find.text('Book a test'));
+    await tester.pump();
+    expect(openedTests, isTrue);
+
+    await tester.tap(find.text('Upload'));
+    await tester.pump();
+    expect(openedPrescription, isTrue);
+    expect(tester.takeException(), isNull);
   });
 }
 
