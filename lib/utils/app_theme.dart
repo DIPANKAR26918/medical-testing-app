@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Utility class for theme and UI constants
 class AppTheme {
-  /// The locally bundled font family used throughout Testified.
-  ///
-  /// Keeping this alias app-specific prevents a font installed or selected on
-  /// the device from taking precedence over the bundled Inter files.
-  static const String fontFamily = 'TestifiedSans';
+  /// The single locally bundled typeface used throughout Testified.
+  static const String fontFamily = 'Lato';
 
   // Colors
   static const Color primaryColor = Color(0xFF1D4ED8);
