@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -86,7 +87,16 @@ class _TestifiedState extends State<Testified> {
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_initializeDeferredServices());
+      // Do not compete with the first interactive screens for the UI isolate.
+      // Idle-priority work runs only when Flutter has no higher-priority frame
+      // work waiting, while still initializing push notifications in-app.
+      unawaited(
+        SchedulerBinding.instance.scheduleTask<void>(
+          _initializeDeferredServices,
+          Priority.idle,
+          debugLabel: 'Initialize Firebase and push notifications',
+        ),
+      );
     });
   }
 
