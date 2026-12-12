@@ -200,13 +200,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget _buildHeader(BuildContext context) {
     return Column(
       children: [
-        Text(
-          'TESTIFIED',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w900,
-            letterSpacing: 4,
-            color: const Color(0xFF0B2538),
-          ),
+        Image.asset(
+          'assets/images/testified_wordmark.webp',
+          width: 190,
+          height: 50,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          semanticLabel: 'testified',
         ),
         const SizedBox(height: 8),
         const Text(
