@@ -201,26 +201,13 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       if (userId == null) return;
 
       final service = _firestoreService ??= FirestoreService();
-      final orders = await service.getUserOrdersSnapshot(userId);
+      // The home strip only needs a handful of active orders. Filter and limit
+      // on the server, and avoid downloading full timelines and old history.
+      final activeOrders = await service.getActiveUserOrdersSnapshot(userId);
 
       if (!mounted) return;
 
-      // Filter to active statuses only
-      final activeStatuses = {
-        'uploaded',
-        'confirmed',
-        'assigned',
-        'collected',
-        'testing',
-        'payment_pending',
-      };
-
-      final active = orders
-          .where((o) => activeStatuses.contains(o.status))
-          .take(5)
-          .toList();
-
-      setState(() => _activeOrders = active);
+      setState(() => _activeOrders = activeOrders);
     } catch (_) {
       // Silently fail — active orders are a nice-to-have, not critical
     }
