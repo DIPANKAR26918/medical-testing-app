@@ -83,7 +83,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
         borderRadius: BorderRadius.circular(16.0),
         child: InkWell(
           onTap: () => _handleTap(context),
-          borderRadius: BorderRadius.circular(28.0),
+          borderRadius: BorderRadius.circular(16.0),
           splashColor: HomeColors.primary.withValues(alpha: 0.08),
           highlightColor: HomeColors.primary.withValues(alpha: 0.04),
           child: Container(

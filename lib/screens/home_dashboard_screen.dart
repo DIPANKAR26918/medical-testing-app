@@ -453,7 +453,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         const SizedBox(height: 28),
 
-        // ─── Zone 4: Active Booking Pulse (conditional) ──────────────
+        // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
         if (_activeOrders.isNotEmpty) ...[
           _staggerChild(
             ActiveBookingStrip(
@@ -465,7 +465,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
           const SizedBox(height: 28),
         ],
 
-        // ─── Zone 5: Promo Banner Carousel ───────────────────────────
+        // ─── Zone 4: Promo Banner Carousel ───────────────────────────
         _staggerChild(
           PromoBannerCarousel(onBannerTap: (_) => widget.onViewCategories()),
           delay: 0.28,
@@ -473,7 +473,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         const SizedBox(height: 28),
 
-        // ─── Zone 6: Category Discovery ──────────────────────────────
+        // ─── Zone 5: Category Discovery ──────────────────────────────
         _staggerChild(
           Padding(
             padding: const EdgeInsets.only(left: 20),
@@ -487,7 +487,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         const SizedBox(height: 24),
 
-        // ─── Zone 7: Popular Tests Editorial ─────────────────────────
+        // ─── Zone 6: Popular Tests Editorial ─────────────────────────
         if (popularTests.isNotEmpty)
           _staggerChild(
             PopularTestsEditorial(
@@ -527,7 +527,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         const SizedBox(height: 24),
 
-        // ─── Zone 8: How It Works ────────────────────────────────────
+        // ─── Zone 7: How It Works ────────────────────────────────────
         _staggerChild(
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -538,7 +538,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         const SizedBox(height: 28),
 
-        // ─── Zone 9: Trust Signals ───────────────────────────────────
+        // ─── Zone 8: Trust Signals ───────────────────────────────────
         _staggerChild(const TrustSignalsStrip(), delay: 0.72),
 
         // Bottom padding for nav bar clearance

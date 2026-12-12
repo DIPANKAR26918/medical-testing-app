@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../location_card.dart';
-import 'home_constants.dart';
 import 'search_command_bar.dart';
 
 /// The first fold of the home screen: location, a human greeting and the

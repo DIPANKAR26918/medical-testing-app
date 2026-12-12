@@ -48,7 +48,7 @@ final categories = [
     'name': 'Hormone Tests',
     'icon': Symbols.genetics_rounded,
     'color': const Color(0xFFF1F6FF),
-    'iconColor': const Color(0xFF7C3AED),
+    'iconColor': const Color(0xFF2563EB),
   },
   {
     'name': 'Men\'s Health',
@@ -102,7 +102,7 @@ final categories = [
     'name': 'Mental Health',
     'icon': Symbols.mindfulness_rounded,
     'color': const Color(0xFFF1F6FF),
-    'iconColor': const Color(0xFF7C3AED),
+    'iconColor': const Color(0xFF2563EB),
   },
   {
     'name': 'Skin Care Tests',
