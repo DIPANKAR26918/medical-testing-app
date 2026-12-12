@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medical_diagnostic_app/utils/app_theme.dart';
 
 void main() {
-  test('light and dark themes use the bundled Testified font', () {
+  test('light and dark themes use Lato', () {
+    expect(AppTheme.fontFamily, 'Lato');
     final lightTheme = AppTheme.getLightTheme();
     final darkTheme = AppTheme.getDarkTheme();
 
@@ -25,7 +26,7 @@ void main() {
     );
   });
 
-  test('all Material button families keep the bundled Testified font', () {
+  test('all Material button families use Lato', () {
     for (final theme in [AppTheme.getLightTheme(), AppTheme.getDarkTheme()]) {
       expect(
         theme.elevatedButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
