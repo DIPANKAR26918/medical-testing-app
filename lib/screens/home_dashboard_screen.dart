@@ -13,7 +13,6 @@ import '../widgets/home/home_constants.dart';
 import '../widgets/home/how_it_works_strip.dart';
 import '../widgets/home/popular_tests_editorial.dart';
 import '../widgets/home/promo_banner_carousel.dart';
-import '../widgets/home/search_command_bar.dart';
 import '../widgets/home/trust_signals_strip.dart';
 import 'category_tests_screen.dart';
 import 'medical_test_detail_screen.dart';
@@ -430,6 +429,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
                   firstName: _firstName(snapshot.data),
                   hour: _displayHour(),
                   locationWidget: widget.locationWidget,
+                  onSearch: widget.onSearch,
                 );
               },
             ),
@@ -437,20 +437,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
           delay: 0.0,
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
 
-        // ─── Zone 2: Search Command Bar ──────────────────────────────
-        _staggerChild(
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SearchCommandBar(onTap: widget.onSearch),
-          ),
-          delay: 0.08,
-        ),
-
-        const SizedBox(height: 24),
-
-        // ─── Zone 3: Dual Action Strip ───────────────────────────────
+        // ─── Zone 2: Primary Booking Actions ─────────────────────────
         _staggerChild(
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -459,7 +448,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
               onBookTest: widget.onBookTest,
             ),
           ),
-          delay: 0.15,
+          delay: 0.14,
         ),
 
         const SizedBox(height: 28),

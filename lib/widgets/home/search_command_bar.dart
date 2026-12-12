@@ -79,8 +79,8 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
       hint: 'Double tap to open search screen',
       button: true,
       child: Material(
-        color: HomeColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(28.0),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.0),
         child: InkWell(
           onTap: () => _handleTap(context),
           borderRadius: BorderRadius.circular(28.0),
@@ -89,7 +89,8 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
           child: Container(
             height: 56.0,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28.0),
+              borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(color: const Color(0xFFDCE7F8)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -99,7 +100,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                 ),
               ],
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Row(
               children: [
                 const Icon(
@@ -107,7 +108,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                   size: 22.0,
                   color: HomeColors.primary,
                 ),
-                const SizedBox(width: 12.0),
+                const SizedBox(width: 11.0),
                 Expanded(
                   child: ClipRRect(
                     child: AnimatedSwitcher(
@@ -143,6 +144,21 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                         ),
                       ),
                     ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: HomeColors.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Colors.white,
+                    size: 17,
                   ),
                 ),
               ],

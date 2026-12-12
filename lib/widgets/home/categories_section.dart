@@ -37,10 +37,10 @@ class CategoriesSection extends StatelessWidget {
               Text(
                 'Browse by Health Concern',
                 style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: HomeColors.textSecondary,
-                  letterSpacing: 0.3,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: HomeColors.navy,
+                  letterSpacing: -0.2,
                 ),
               ),
               GestureDetector(
@@ -61,9 +61,9 @@ class CategoriesSection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         SizedBox(
-          height: 98,
+          height: 104,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
@@ -119,8 +119,8 @@ class CategoriesSection extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                width: 56,
-                height: 56,
+                width: 60,
+                height: 60,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: backgroundColor,
@@ -130,13 +130,13 @@ class CategoriesSection extends StatelessWidget {
                     ? ClipOval(
                         child: Image.asset(
                           imagePath,
-                          width: 40,
-                          height: 40,
+                          width: 42,
+                          height: 42,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Icon(
                             icon ?? Icons.medical_services,
                             color: iconColor,
-                            size: 28,
+                            size: 27,
                           ),
                         ),
                       )

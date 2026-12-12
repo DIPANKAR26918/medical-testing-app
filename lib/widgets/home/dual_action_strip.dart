@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'home_constants.dart';
 
 class DualActionStrip extends StatelessWidget {
@@ -13,148 +14,223 @@ class DualActionStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 310) {
-          return Column(
-            children: [
-              _ActionTile(
-                backgroundColor: HomeColors.mintSoft,
-                icon: Icons.description_outlined,
-                title: 'Upload Prescription',
-                description: 'Have a prescription? Upload it',
-                onTap: onUploadPrescription,
-              ),
-              const SizedBox(height: 12),
-              _ActionTile(
-                backgroundColor: HomeColors.primarySoft,
-                icon: Icons.biotech_outlined,
-                title: 'Book a Test',
-                description: 'Search our test catalogue',
-                onTap: onBookTest,
-              ),
-            ],
-          );
-        }
-
-        return Row(
-          children: [
-            Expanded(
-              child: _ActionTile(
-                backgroundColor: HomeColors.mintSoft,
-                icon: Icons.description_outlined,
-                title: 'Upload Prescription',
-                description: 'Have a prescription? Upload it',
-                onTap: onUploadPrescription,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _ActionTile(
-                backgroundColor: HomeColors.primarySoft,
-                icon: Icons.biotech_outlined,
-                title: 'Book a Test',
-                description: 'Search our test catalogue',
-                onTap: onBookTest,
-              ),
-            ),
-          ],
-        );
-      },
+    return Column(
+      children: [
+        _PrimaryBookingAction(onTap: onBookTest),
+        const SizedBox(height: 10),
+        _PrescriptionAction(onTap: onUploadPrescription),
+      ],
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.backgroundColor,
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.onTap,
-  });
+class _PrimaryBookingAction extends StatelessWidget {
+  const _PrimaryBookingAction({required this.onTap});
 
-  final Color backgroundColor;
-  final IconData icon;
-  final String title;
-  final String description;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      key: const ValueKey('home-primary-booking-cta'),
+      button: true,
+      label: 'Book a test. Explore diagnostic tests and choose a home collection slot.',
+      child: Material(
+        color: HomeColors.primary,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          splashColor: Colors.white.withValues(alpha: .14),
+          highlightColor: Colors.white.withValues(alpha: .06),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Color(0xFF1D55C7), Color(0xFF2F78E8)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x1F1D4ED8),
+                  blurRadius: 15,
+                  offset: Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+              child: Row(
+                children: [
+                  Container(
+                    width: 43,
+                    height: 43,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .15),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: .18),
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.biotech_rounded,
+                      color: Colors.white,
+                      size: 23,
+                    ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'DIRECT BOOKING',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: .76),
+                            fontSize: 9.5,
+                            letterSpacing: 1.05,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        const Text(
+                          'Book a test',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.25,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Explore tests and choose a home collection slot',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: .84),
+                            fontSize: 11.5,
+                            height: 1.3,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Color(0xFF1D55C7),
+                      size: 18,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrescriptionAction extends StatelessWidget {
+  const _PrescriptionAction({required this.onTap});
+
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: title,
-      hint: description,
+      label: 'Have a prescription? Upload it for a test review.',
       child: Material(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFFEEF4FF),
+        borderRadius: BorderRadius.circular(17),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          splashColor: HomeColors.primary.withValues(alpha: 0.08),
-          highlightColor: HomeColors.primary.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(17),
+          splashColor: HomeColors.primary.withValues(alpha: .08),
           child: Container(
-            height: 144,
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            constraints: const BoxConstraints(minHeight: 76),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: const Color(0xFFDCE7F8)),
+            ),
+            child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: HomeColors.primary, size: 20),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.description_outlined,
+                    color: HomeColors.primary,
+                    size: 21,
+                  ),
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: HomeColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            description,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: HomeColors.textSecondary,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Text(
+                        'Have a prescription?',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: HomeColors.navy,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: const BoxDecoration(
-                        color: HomeColors.primary,
-                        shape: BoxShape.circle,
+                      SizedBox(height: 3),
+                      Text(
+                        'Upload it for a test review',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: HomeColors.textSecondary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.arrow_forward,
-                        color: Colors.white,
-                        size: 15,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Upload',
+                  style: TextStyle(
+                    color: HomeColors.primary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: HomeColors.primary,
+                  size: 16,
                 ),
               ],
             ),

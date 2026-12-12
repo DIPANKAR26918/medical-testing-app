@@ -8,11 +8,11 @@ class HomeColors {
   HomeColors._();
 
   // ── Brand / Clinical ──────────────────────────────────────────────
-  static const Color primary = Color(0xFF0D9B8C);
-  static const Color primaryDark = Color(0xFF087A6E);
-  static const Color primarySoft = Color(0xFFEFF8F6);
-  static const Color navy = Color(0xFF172554);
-  static const Color deepBlue = Color(0xFF111C3B);
+  static const Color primary = Color(0xFF2563EB);
+  static const Color primaryDark = Color(0xFF1D4ED8);
+  static const Color primarySoft = Color(0xFFEEF4FF);
+  static const Color navy = Color(0xFF142B52);
+  static const Color deepBlue = Color(0xFF102A56);
   static const Color navyDark = Color(0xFF111C3B);
   static const Color orange = Color(0xFFF97316);
   static const Color orangeLight = Color(0xFFFFF1E7);
@@ -21,9 +21,9 @@ class HomeColors {
   static const Color success = Color(0xFF2E7D32);
   static const Color successBg = Color(0xFFECFDF3);
   static const Color danger = Color(0xFFE11D48);
-  static const Color healingGreen = Color(0xFF2D8C92);
-  static const Color mint = Color(0xFF17856D);
-  static const Color mintSoft = Color(0xFFE8F5E9);
+  static const Color healingGreen = Color(0xFF3B73CF);
+  static const Color mint = Color(0xFF2563EB);
+  static const Color mintSoft = Color(0xFFEAF2FF);
   static const Color lavender = Color(0xFF7C3AED);
   static const Color lavenderBg = Color(0xFFF5F3FF);
 
@@ -33,26 +33,26 @@ class HomeColors {
   static const Color statusBlue = Color(0xFF1565C0);
 
   // ── Backgrounds ────────────────────────────────────────────────────
-  static const Color background = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFF8F7F5);
-  static const Color surfaceTeal = Color(0xFFEFF8F6);
-  static const Color bgTop = Color(0xFFF4F7FC);
+  static const Color background = Color(0xFFF7F9FE);
+  static const Color surfaceAlt = Color(0xFFF1F5FC);
+  static const Color surfaceTeal = Color(0xFFEEF4FF);
+  static const Color bgTop = Color(0xFFF2F6FD);
   static const Color bgMid = background;
-  static const Color bgBottom = Color(0xFFFAFBFD);
+  static const Color bgBottom = Color(0xFFF8FAFF);
 
   // ── Surfaces ───────────────────────────────────────────────────────
   static const Color cardWhite = Color(0xFFFFFFFF);
   static const Color surfaceGlass = Color(0xD9FFFFFF); // white at ~85%
-  static const Color surfaceSoft = Color(0xFFF7F9FC);
-  static const Color border = Color(0xFFE8EAED);
-  static const Color borderLight = Color(0xFFF0F1F3);
+  static const Color surfaceSoft = Color(0xFFF4F7FD);
+  static const Color border = Color(0xFFE1E9F5);
+  static const Color borderLight = Color(0xFFEDF1F8);
   static const Color shadow = Color(0x0C000000); // ~5% black
 
   // ── Text ───────────────────────────────────────────────────────────
-  static const Color textPrimary = Color(0xFF1A1D21);
-  static const Color textSecondary = Color(0xFF5F6368);
-  static const Color textMuted = Color(0xFF9AA0A6);
-  static const Color textHint = Color(0xFFBDC1C6);
+  static const Color textPrimary = Color(0xFF17243B);
+  static const Color textSecondary = Color(0xFF61718A);
+  static const Color textMuted = Color(0xFF8796AD);
+  static const Color textHint = Color(0xFFB5C0D1);
 }
 
 class HomeTextStyles {
@@ -60,10 +60,10 @@ class HomeTextStyles {
 
   /// Section titles — understated, not screaming
   static const TextStyle sectionTitle = TextStyle(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    color: HomeColors.textSecondary,
-    letterSpacing: 0.3,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: HomeColors.navy,
+    letterSpacing: -0.2,
   );
 
   /// Section action links
@@ -76,7 +76,7 @@ class HomeTextStyles {
   /// Card titles / test names / key content
   static const TextStyle cardTitle = TextStyle(
     fontSize: 16,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w600,
     color: HomeColors.textPrimary,
     letterSpacing: 0,
   );
