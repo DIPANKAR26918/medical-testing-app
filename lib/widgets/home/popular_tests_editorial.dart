@@ -42,7 +42,7 @@ class PopularTestsEditorial extends StatelessWidget {
       return const Color(0xFFF1F6FF);
     }
     if (lower.contains('blood')) {
-      return const Color(0xFFFFF0F0);
+      return const Color(0xFFEEF4FF);
     }
     return const Color(0xFFF0F4FF);
   }
@@ -56,7 +56,7 @@ class PopularTestsEditorial extends StatelessWidget {
     if (lower.contains('thyroid')) return HomeColors.blueAccent;
     if (lower.contains('vitamin')) return HomeColors.blueAccent;
     if (lower.contains('blood')) return HomeColors.blueAccent;
-    return const Color(0xFF2563EB);
+    return HomeColors.blueAccent;
   }
 
   @override
