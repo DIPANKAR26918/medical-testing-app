@@ -43,7 +43,7 @@ class ActiveBookingStrip extends StatelessWidget {
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
-                  '${orders.length} ${orders.length == 1 ? 'active' : 'active'}',
+                  '${orders.length} active',
                   style: const TextStyle(
                     color: HomeColors.primary,
                     fontSize: 11,
