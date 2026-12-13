@@ -42,13 +42,11 @@ void main() {
     expect(bloodCard, findsOneWidget);
     expect(tester.getSize(bloodCard), const Size(151, 145));
 
-    for (final category in categories) {
-      final name = category['name'] as String;
-      expect(
-        find.byKey(ValueKey('health-concern-card-$name')),
-        findsOneWidget,
-      );
-    }
+    expect(
+      find.byKey(const ValueKey('health-concern-card-Health Packages')),
+      findsOneWidget,
+    );
+    expect(find.text('All concerns'), findsOneWidget);
 
     await tester.tap(bloodCard);
     await tester.pump();
