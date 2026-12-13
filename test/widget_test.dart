@@ -561,7 +561,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-    'Home brand sign-off shows the existing wordmark and origin line',
+    'Home sign-off uses oversized editorial Made in India typography',
     (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -574,8 +574,19 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('home-brand-footer')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-brand-wordmark')), findsOneWidget);
-      expect(find.text('Made in India, with love'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home-brand-signoff-text')),
+        findsOneWidget,
+      );
+      expect(find.text('Made in India,\nwith love.'), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
+
+      final signoff = tester.widget<Text>(
+        find.byKey(const ValueKey('home-brand-signoff-text')),
+      );
+      expect(signoff.style?.fontFamily, 'Lato');
+      expect(signoff.style?.fontSize, 44);
+      expect(signoff.style?.fontWeight, FontWeight.w900);
       expect(tester.takeException(), isNull);
     },
   );
