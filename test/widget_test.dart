@@ -560,9 +560,9 @@ void main() {
     expect(openedPrescription, isTrue);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Home brand sign-off shows the existing wordmark and origin line', (
-    tester,
-  ) async {
+  testWidgets(
+    'Home brand sign-off shows the existing wordmark and origin line',
+    (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -577,8 +577,8 @@ void main() {
     expect(find.byKey(const ValueKey('home-brand-wordmark')), findsOneWidget);
     expect(find.text('Made in India, with love'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
+    },
+  );
 }
 
 HomeMedicalTestFeed _homeFeed(String feedId, String category) {
