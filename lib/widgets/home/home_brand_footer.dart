@@ -58,35 +58,24 @@ class _TricolourMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 13,
-      height: 3,
-      child: Row(
-        children: [
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(0xFFFF9933),
-                borderRadius: BorderRadius.horizontal(
-                  left: Radius.circular(2),
-                ),
-              ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(1.5),
+      child: SizedBox(
+        width: 14,
+        height: 9,
+        child: Column(
+          children: [
+            const Expanded(
+              child: ColoredBox(color: Color(0xFFFF9933)),
             ),
-          ),
-          const Expanded(
-            child: ColoredBox(color: Color(0xFFDDE4EE)),
-          ),
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(0xFF138808),
-                borderRadius: BorderRadius.horizontal(
-                  right: Radius.circular(2),
-                ),
-              ),
+            const Expanded(
+              child: ColoredBox(color: Color(0xFFDDE4EE)),
             ),
-          ),
-        ],
+            const Expanded(
+              child: ColoredBox(color: Color(0xFF138808)),
+            ),
+          ],
+        ),
       ),
     );
   }
