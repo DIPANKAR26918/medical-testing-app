@@ -534,9 +534,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
       const SizedBox(height: 28),
 
-      // ─── Zone 8: Trust Signals ───────────────────────────────────
+      // ─── Zone 8: Service Highlights ───────────────────────────────
       _staggerChild(const TrustSignalsStrip(), delay: 0.72),
-
     ];
 
     return ListView(
