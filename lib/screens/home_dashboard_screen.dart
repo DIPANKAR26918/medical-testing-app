@@ -456,7 +456,15 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
         // ─── Zone 4: Promo Banner Carousel ───────────────────────────
         _staggerChild(
-          PromoBannerCarousel(onBannerTap: (_) => widget.onViewCategories()),
+          PromoBannerCarousel(
+            onBannerTap: (index) {
+              if (index == 2) {
+                widget.onViewReports();
+              } else {
+                widget.onViewCategories();
+              }
+            },
+          ),
           delay: 0.28,
         ),
 
