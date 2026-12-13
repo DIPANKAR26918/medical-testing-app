@@ -78,7 +78,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0).toDouble();
-    final bannerHeight = bannerWidth * 9 / 16;
+    final bannerHeight = (bannerWidth * 9 / 16).clamp(180.0, 320.0).toDouble();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,8 +146,12 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: _PromoBannerCard(
                   data: banner,
-                  cacheWidth: (bannerWidth * MediaQuery.devicePixelRatioOf(context)).round(),
-                  cacheHeight: (bannerHeight * MediaQuery.devicePixelRatioOf(context)).round(),
+                  cacheWidth:
+                      (bannerWidth * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                  cacheHeight:
+                      (bannerHeight * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
                   onTap: widget.onBannerTap == null
                       ? null
                       : () => widget.onBannerTap!(index),
