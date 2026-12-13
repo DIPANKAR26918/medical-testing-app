@@ -575,8 +575,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('home-brand-footer')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-brand-wordmark')), findsOneWidget);
-    expect(find.text('MADE IN INDIA'), findsOneWidget);
-    expect(find.text('WITH LOVE'), findsOneWidget);
+    expect(find.text('Made in India, with love'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
