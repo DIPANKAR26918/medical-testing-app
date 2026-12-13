@@ -77,7 +77,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0);
+    final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0).toDouble();
     final bannerHeight = bannerWidth * 9 / 16;
 
     return Column(
