@@ -10,29 +10,25 @@ class TrustSignalsStrip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: _buildMetric(
-              Icons.science_outlined,
-              '10,000+',
-              'Samples collected',
+            child: _ServiceHighlight(
+              icon: Icons.home_outlined,
+              label: 'Home sample collection',
             ),
           ),
-          _buildDivider(),
-          Expanded(
-            child: _buildMetric(
-              Icons.verified_outlined,
-              'NABL',
-              'Accredited labs',
+          _divider(),
+          const Expanded(
+            child: _ServiceHighlight(
+              icon: Icons.apartment_outlined,
+              label: 'Lab visit options',
             ),
           ),
-          _buildDivider(),
-          Expanded(
-            child: _buildMetric(
-              Icons.schedule_outlined,
-              '24–48 hrs',
-              'Report delivery',
+          _divider(),
+          const Expanded(
+            child: _ServiceHighlight(
+              icon: Icons.description_outlined,
+              label: 'Digital reports',
             ),
           ),
         ],
@@ -40,48 +36,48 @@ class TrustSignalsStrip extends StatelessWidget {
     );
   }
 
-  Widget _buildMetric(IconData icon, String value, String label) {
+  Widget _divider() {
+    return Container(
+      width: 1,
+      height: 28,
+      color: HomeColors.border,
+      margin: const EdgeInsets.symmetric(horizontal: 7),
+    );
+  }
+}
+
+class _ServiceHighlight extends StatelessWidget {
+  const _ServiceHighlight({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
     return Semantics(
-      label: '$value $label',
+      label: label,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: 18, color: HomeColors.primary),
-          const SizedBox(height: 7),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: HomeColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 3),
+          Icon(icon, size: 17, color: HomeColors.primary),
+          const SizedBox(height: 6),
           Text(
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
+              color: HomeColors.textSecondary,
               fontSize: 9.5,
               height: 1.2,
-              fontWeight: FontWeight.w400,
-              color: HomeColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Container(
-      width: 1,
-      height: 34,
-      color: HomeColors.border,
-      margin: const EdgeInsets.symmetric(horizontal: 7),
     );
   }
 }
