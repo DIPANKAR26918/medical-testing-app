@@ -563,20 +563,20 @@ void main() {
   testWidgets(
     'Home brand sign-off shows the existing wordmark and origin line',
     (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: HomeBrandFooter(),
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: HomeBrandFooter(),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.byKey(const ValueKey('home-brand-footer')), findsOneWidget);
-    expect(find.byKey(const ValueKey('home-brand-wordmark')), findsOneWidget);
-    expect(find.text('Made in India, with love'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('home-brand-footer')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-brand-wordmark')), findsOneWidget);
+      expect(find.text('Made in India, with love'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }
