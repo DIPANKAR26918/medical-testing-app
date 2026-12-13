@@ -13,6 +13,7 @@ import 'package:medical_diagnostic_app/services/location_service.dart';
 import 'package:medical_diagnostic_app/services/notification_service.dart';
 import 'package:medical_diagnostic_app/widgets/banners.dart';
 import 'package:medical_diagnostic_app/widgets/home/dual_action_strip.dart';
+import 'package:medical_diagnostic_app/widgets/home/home_brand_footer.dart';
 import 'package:medical_diagnostic_app/widgets/home/home_service_actions.dart';
 import 'package:medical_diagnostic_app/widgets/medical_test_catalog/home_medical_test_discovery.dart';
 import 'package:medical_diagnostic_app/widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
@@ -559,6 +560,26 @@ void main() {
     expect(openedPrescription, isTrue);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Home brand sign-off shows the existing wordmark and origin line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: HomeBrandFooter(),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const ValueKey('home-brand-footer')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-brand-wordmark')), findsOneWidget);
+    expect(find.text('MADE IN INDIA'), findsOneWidget);
+    expect(find.text('WITH LOVE'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 HomeMedicalTestFeed _homeFeed(String feedId, String category) {
