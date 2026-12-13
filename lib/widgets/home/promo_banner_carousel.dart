@@ -146,6 +146,8 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: _PromoBannerCard(
                   data: banner,
+                  cacheWidth: (bannerWidth * MediaQuery.devicePixelRatioOf(context)).round(),
+                  cacheHeight: (bannerHeight * MediaQuery.devicePixelRatioOf(context)).round(),
                   onTap: widget.onBannerTap == null
                       ? null
                       : () => widget.onBannerTap!(index),
@@ -182,10 +184,14 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
 class _PromoBannerCard extends StatelessWidget {
   const _PromoBannerCard({
     required this.data,
+    required this.cacheWidth,
+    required this.cacheHeight,
     required this.onTap,
   });
 
   final _BannerData data;
+  final int cacheWidth;
+  final int cacheHeight;
   final VoidCallback? onTap;
 
   @override
@@ -224,6 +230,8 @@ class _PromoBannerCard extends StatelessWidget {
                   data.imagePath,
                   fit: BoxFit.cover,
                   alignment: Alignment.center,
+                  cacheWidth: cacheWidth,
+                  cacheHeight: cacheHeight,
                   filterQuality: FilterQuality.medium,
                   errorBuilder: (context, error, stackTrace) {
                     return const ColoredBox(color: HomeColors.primarySoft);
