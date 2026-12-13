@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'home_constants.dart';
 
 class HowItWorksStrip extends StatelessWidget {
@@ -6,56 +7,55 @@ class HowItWorksStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 20.0),
-      decoration: BoxDecoration(
-        color: HomeColors.surfaceTeal,
-        borderRadius: BorderRadius.circular(14.0),
-        border: Border.all(
-          color: HomeColors.primary.withValues(alpha: 0.08),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            label: 'How It Works',
-            header: true,
-            child: Text(
-              'How It Works',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: HomeColors.textSecondary,
-                letterSpacing: 0.3,
-              ),
+          const Text(
+            'HOW IT WORKS',
+            style: TextStyle(
+              color: HomeColors.primary,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 5),
+          const Text(
+            'A simpler way to get tested',
+            style: TextStyle(
+              color: HomeColors.navy,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 20),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _buildStep(
-                  '1',
-                  'Book Online',
-                  'Choose your test',
+              const Expanded(
+                child: _ProcessStep(
+                  number: '01',
+                  title: 'Choose a test',
+                  description: 'Book online',
                 ),
               ),
-              _buildArrow(),
-              Expanded(
-                child: _buildStep(
-                  '2',
-                  'We Visit',
-                  'Sample at your door',
+              _connector(),
+              const Expanded(
+                child: _ProcessStep(
+                  number: '02',
+                  title: 'Sample collection',
+                  description: 'At your doorstep',
                 ),
               ),
-              _buildArrow(),
-              Expanded(
-                child: _buildStep(
-                  '3',
-                  'Get Report',
-                  'Results in 24-48hrs',
+              _connector(),
+              const Expanded(
+                child: _ProcessStep(
+                  number: '03',
+                  title: 'Get your report',
+                  description: 'View it in the app',
                 ),
               ),
             ],
@@ -65,63 +65,81 @@ class HowItWorksStrip extends StatelessWidget {
     );
   }
 
-  Widget _buildStep(String number, String title, String desc) {
+  Widget _connector() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 13),
+      child: SizedBox(
+        width: 17,
+        child: Container(
+          height: 1,
+          color: HomeColors.border,
+        ),
+      ),
+    );
+  }
+}
+
+class _ProcessStep extends StatelessWidget {
+  const _ProcessStep({
+    required this.number,
+    required this.title,
+    required this.description,
+  });
+
+  final String number;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
     return Semantics(
-      label: 'Step $number: $title. $desc',
+      label: 'Step $number: $title. $description.',
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 28,
-            height: 28,
+            width: 27,
+            height: 27,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: HomeColors.primary,
+            decoration: const BoxDecoration(
+              color: HomeColors.primarySoft,
               shape: BoxShape.circle,
             ),
             child: Text(
               number,
               style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: HomeColors.primaryDark,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 9),
           Text(
             title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
               color: HomeColors.textPrimary,
+              fontSize: 11.2,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
-            desc,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
+            description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
               color: HomeColors.textSecondary,
+              fontSize: 10,
+              height: 1.25,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildArrow() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 6.0),
-      child: Icon(
-        Icons.arrow_forward_rounded,
-        size: 16,
-        color: HomeColors.textMuted,
-        semanticLabel: 'Arrow separator',
       ),
     );
   }

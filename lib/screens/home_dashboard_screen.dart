@@ -11,6 +11,7 @@ import '../widgets/home/categories_section.dart';
 import '../widgets/home/dual_action_strip.dart';
 import '../widgets/home/home_constants.dart';
 import '../widgets/home/how_it_works_strip.dart';
+import '../widgets/home/home_brand_footer.dart';
 import '../widgets/home/popular_tests_editorial.dart';
 import '../widgets/home/promo_banner_carousel.dart';
 import '../widgets/home/trust_signals_strip.dart';
@@ -400,6 +401,143 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   Widget _buildHomeContent() {
     final popularTests = _popularTests();
 
+    // Keep all extendable home modules in this list. The brand sign-off is
+    // appended separately below so it remains the final home-only element.
+    final homeSections = <Widget>[
+      // ─── Zone 1: Ambient Header ──────────────────────────────────
+      _staggerChild(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+          child: FutureBuilder<AppUser?>(
+            future: _profileFuture,
+            builder: (context, snapshot) {
+              return AmbientHeader(
+                firstName: _firstName(snapshot.data),
+                hour: _displayHour(),
+                locationWidget: widget.locationWidget,
+                onSearch: widget.onSearch,
+              );
+            },
+          ),
+        ),
+        delay: 0.0,
+      ),
+
+      const SizedBox(height: 22),
+
+      // ─── Zone 2: Primary Booking Actions ─────────────────────────
+      _staggerChild(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: DualActionStrip(
+            onUploadPrescription: widget.onUploadPrescription,
+            onBookTest: widget.onBookTest,
+          ),
+        ),
+        delay: 0.14,
+      ),
+
+      const SizedBox(height: 28),
+
+      // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
+      if (_activeOrders.isNotEmpty) ...[
+        _staggerChild(
+          ActiveBookingStrip(
+            orders: _activeOrders,
+            onOrderTap: _openOrderDetails,
+          ),
+          delay: 0.22,
+        ),
+        const SizedBox(height: 28),
+      ],
+
+      // ─── Zone 4: Promo Banner Carousel ───────────────────────────
+      _staggerChild(
+        PromoBannerCarousel(
+          onBannerTap: (index) {
+            // The reports creative is the second slide after removing the
+            // retired, commented-out 2D banner asset.
+            if (index == 1) {
+              widget.onViewReports();
+            } else {
+              widget.onViewCategories();
+            }
+          },
+        ),
+        delay: 0.28,
+      ),
+
+      const SizedBox(height: 28),
+
+      // ─── Zone 5: Category Discovery ──────────────────────────────
+      _staggerChild(
+        Padding(
+          padding: const EdgeInsets.only(left: 20),
+          child: CategoriesSection(
+            onViewAll: widget.onViewCategories,
+            onCategoryTap: _openMedicalTestCategory,
+          ),
+        ),
+        delay: 0.38,
+      ),
+
+      const SizedBox(height: 24),
+
+      // ─── Zone 6: Popular Tests Editorial ─────────────────────────
+      if (popularTests.isNotEmpty)
+        _staggerChild(
+          PopularTestsEditorial(
+            tests: popularTests,
+            onTestTap: _openMedicalTest,
+            onSeeAll: widget.onViewCategories,
+          ),
+          delay: 0.50,
+        )
+      else if (_isMedicalTestFeedLoading)
+        _staggerChild(const _PopularTestsSkeleton(), delay: 0.50)
+      else if (_medicalTestFeedError != null)
+        _staggerChild(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Popular tests are temporarily unavailable.',
+                    style: TextStyle(
+                      color: HomeColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      _loadMedicalTestFeed(showRefreshError: false),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+          delay: 0.50,
+        ),
+
+      const SizedBox(height: 24),
+
+      // ─── Zone 7: How It Works ────────────────────────────────────
+      _staggerChild(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: const HowItWorksStrip(),
+        ),
+        delay: 0.62,
+      ),
+
+      const SizedBox(height: 28),
+
+      // ─── Zone 8: Service Highlights ───────────────────────────────
+      _staggerChild(const TrustSignalsStrip(), delay: 0.72),
+    ];
+
     return ListView(
       key: const ValueKey('home-content'),
       physics: const AlwaysScrollableScrollPhysics(
@@ -407,141 +545,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       ),
       padding: EdgeInsets.zero,
       children: [
-        // ─── Zone 1: Ambient Header ──────────────────────────────────
-        _staggerChild(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: FutureBuilder<AppUser?>(
-              future: _profileFuture,
-              builder: (context, snapshot) {
-                return AmbientHeader(
-                  firstName: _firstName(snapshot.data),
-                  hour: _displayHour(),
-                  locationWidget: widget.locationWidget,
-                  onSearch: widget.onSearch,
-                );
-              },
-            ),
-          ),
-          delay: 0.0,
-        ),
-
-        const SizedBox(height: 22),
-
-        // ─── Zone 2: Primary Booking Actions ─────────────────────────
-        _staggerChild(
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: DualActionStrip(
-              onUploadPrescription: widget.onUploadPrescription,
-              onBookTest: widget.onBookTest,
-            ),
-          ),
-          delay: 0.14,
-        ),
-
-        const SizedBox(height: 28),
-
-        // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
-        if (_activeOrders.isNotEmpty) ...[
-          _staggerChild(
-            ActiveBookingStrip(
-              orders: _activeOrders,
-              onOrderTap: _openOrderDetails,
-            ),
-            delay: 0.22,
-          ),
-          const SizedBox(height: 28),
-        ],
-
-        // ─── Zone 4: Promo Banner Carousel ───────────────────────────
-        _staggerChild(
-          PromoBannerCarousel(
-            onBannerTap: (index) {
-              // The reports creative is the second slide after removing the
-              // retired, commented-out 2D banner asset.
-              if (index == 1) {
-                widget.onViewReports();
-              } else {
-                widget.onViewCategories();
-              }
-            },
-          ),
-          delay: 0.28,
-        ),
-
-        const SizedBox(height: 28),
-
-        // ─── Zone 5: Category Discovery ──────────────────────────────
-        _staggerChild(
-          Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: CategoriesSection(
-              onViewAll: widget.onViewCategories,
-              onCategoryTap: _openMedicalTestCategory,
-            ),
-          ),
-          delay: 0.38,
-        ),
-
-        const SizedBox(height: 24),
-
-        // ─── Zone 6: Popular Tests Editorial ─────────────────────────
-        if (popularTests.isNotEmpty)
-          _staggerChild(
-            PopularTestsEditorial(
-              tests: popularTests,
-              onTestTap: _openMedicalTest,
-              onSeeAll: widget.onViewCategories,
-            ),
-            delay: 0.50,
-          )
-        else if (_isMedicalTestFeedLoading)
-          _staggerChild(const _PopularTestsSkeleton(), delay: 0.50)
-        else if (_medicalTestFeedError != null)
-          _staggerChild(
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Popular tests are temporarily unavailable.',
-                      style: TextStyle(
-                        color: HomeColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        _loadMedicalTestFeed(showRefreshError: false),
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            ),
-            delay: 0.50,
-          ),
-
-        const SizedBox(height: 24),
-
-        // ─── Zone 7: How It Works ────────────────────────────────────
-        _staggerChild(
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: const HowItWorksStrip(),
-          ),
-          delay: 0.62,
-        ),
-
-        const SizedBox(height: 28),
-
-        // ─── Zone 8: Trust Signals ───────────────────────────────────
-        _staggerChild(const TrustSignalsStrip(), delay: 0.72),
-
-        // Bottom padding for nav bar clearance
-        const SizedBox(height: 100),
+        ...homeSections,
+        const HomeBrandFooter(),
       ],
     );
   }

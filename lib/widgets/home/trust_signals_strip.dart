@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'home_constants.dart';
 
 class TrustSignalsStrip extends StatelessWidget {
@@ -6,37 +7,28 @@ class TrustSignalsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20.0),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
-      decoration: BoxDecoration(
-        color: HomeColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: _buildMetric(
-              Icons.science_outlined,
-              '10,000+',
-              'Samples collected',
+            child: _ServiceHighlight(
+              icon: Icons.home_outlined,
+              label: 'Home sample collection',
             ),
           ),
-          _buildDivider(),
-          Expanded(
-            child: _buildMetric(
-              Icons.verified_outlined,
-              'NABL',
-              'Accredited labs',
+          _divider(),
+          const Expanded(
+            child: _ServiceHighlight(
+              icon: Icons.apartment_outlined,
+              label: 'Lab visit options',
             ),
           ),
-          _buildDivider(),
-          Expanded(
-            child: _buildMetric(
-              Icons.schedule_outlined,
-              '24-48hrs',
-              'Report delivery',
+          _divider(),
+          const Expanded(
+            child: _ServiceHighlight(
+              icon: Icons.description_outlined,
+              label: 'Digital reports',
             ),
           ),
         ],
@@ -44,49 +36,48 @@ class TrustSignalsStrip extends StatelessWidget {
     );
   }
 
-  Widget _buildMetric(IconData icon, String value, String label) {
-    return Semantics(
-      label: '$value $label',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 20,
-            color: HomeColors.primary,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: HomeColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w400,
-              color: HomeColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
+  Widget _divider() {
     return Container(
       width: 1,
       height: 28,
       color: HomeColors.border,
-      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+      margin: const EdgeInsets.symmetric(horizontal: 7),
+    );
+  }
+}
+
+class _ServiceHighlight extends StatelessWidget {
+  const _ServiceHighlight({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: HomeColors.primary),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: HomeColors.textSecondary,
+              fontSize: 9.5,
+              height: 1.2,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
