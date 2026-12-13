@@ -31,7 +31,19 @@ void main() {
 
     final imagePaths = tester
         .widgetList<Image>(find.byType(Image))
-        .map((image) => (image.image as AssetImage).assetName)
+        .map((image) {
+          final provider = image.image;
+          final assetProvider = provider is ResizeImage
+              ? provider.imageProvider
+              : provider;
+
+          expect(
+            assetProvider,
+            isA<AssetImage>(),
+            reason: 'The banner should be backed by a registered asset.',
+          );
+          return (assetProvider as AssetImage).assetName;
+        })
         .toSet();
 
     expect(
