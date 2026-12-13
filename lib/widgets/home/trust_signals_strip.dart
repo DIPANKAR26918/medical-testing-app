@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'home_constants.dart';
 
 class TrustSignalsStrip extends StatelessWidget {
@@ -6,13 +7,8 @@ class TrustSignalsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20.0),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
-      decoration: BoxDecoration(
-        color: HomeColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -35,7 +31,7 @@ class TrustSignalsStrip extends StatelessWidget {
           Expanded(
             child: _buildMetric(
               Icons.schedule_outlined,
-              '24-48hrs',
+              '24–48 hrs',
               'Report delivery',
             ),
           ),
@@ -51,27 +47,26 @@ class TrustSignalsStrip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: HomeColors.primary,
-          ),
-          const SizedBox(height: 6),
+          Icon(icon, size: 18, color: HomeColors.primary),
+          const SizedBox(height: 7),
           Text(
             value,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
               color: HomeColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 10.5,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 9.5,
+              height: 1.2,
               fontWeight: FontWeight.w400,
               color: HomeColors.textSecondary,
             ),
@@ -84,9 +79,9 @@ class TrustSignalsStrip extends StatelessWidget {
   Widget _buildDivider() {
     return Container(
       width: 1,
-      height: 28,
+      height: 34,
       color: HomeColors.border,
-      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+      margin: const EdgeInsets.symmetric(horizontal: 7),
     );
   }
 }
