@@ -29,18 +29,21 @@ class PromoBannerCarousel extends StatefulWidget {
 class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
   int _currentIndex = 0;
 
+  // These image files are already registered in pubspec.yaml. The previous
+  // references pointed at unregistered assets, so Image.asset always showed
+  // the fallback placeholder instead of the actual promotional artwork.
   static const _banners = [
     _BannerData(
-      imagePath: 'assets/images/testified_banner_fullbody.png',
+      imagePath: 'assets/images/premium_full_body_checkup.png',
       label: 'Full Body Checkup',
     ),
     _BannerData(
-      imagePath: 'assets/images/testified_banner_cbc.png',
-      label: 'Complete Blood Count',
+      imagePath: 'assets/images/diabetes_screening_banner.jpeg',
+      label: 'Diabetes Screening',
     ),
     _BannerData(
-      imagePath: 'assets/images/testified_banner_money_saving (1).png',
-      label: 'Save on lab tests',
+      imagePath: 'assets/images/premium_quick_reports.png',
+      label: 'Quick Reports',
     ),
   ];
 
@@ -58,52 +61,62 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
               viewportFraction: 1.0,
               autoPlay: true,
               autoPlayInterval: const Duration(seconds: 4),
+              autoPlayCurve: Curves.easeInOut,
               enableInfiniteScroll: true,
               onPageChanged: (index, reason) {
-                setState(() {
-                  _currentIndex = index;
-                });
+                setState(() => _currentIndex = index);
               },
               scrollPhysics: const BouncingScrollPhysics(),
             ),
             itemBuilder: (context, index, realIndex) {
               final banner = _banners[index];
+              final radius = BorderRadius.circular(18);
+
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Semantics(
                   label: 'Promotional banner: ${banner.label}',
                   button: true,
                   child: GestureDetector(
-                    onTap: () {
-                      if (widget.onBannerTap != null) {
-                        widget.onBannerTap!(index);
-                      }
-                    },
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onBannerTap == null
+                        ? null
+                        : () => widget.onBannerTap!(index),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: radius,
                       child: Image.asset(
                         banner.imagePath,
                         fit: BoxFit.cover,
                         width: double.infinity,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          height: 180,
-                          decoration: BoxDecoration(
-                            color: HomeColors.surfaceTeal,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          alignment: Alignment.center,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.image_outlined, size: 40, color: HomeColors.textMuted),
-                              const SizedBox(height: 8),
-                              Text(
-                                banner.label,
-                                style: TextStyle(fontSize: 14, color: HomeColors.textSecondary, fontWeight: FontWeight.w500),
-                              ),
-                            ],
-                          ),
-                        ),
+                        height: 180,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 180,
+                            width: double.infinity,
+                            color: HomeColors.primarySoft,
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.image_not_supported_outlined,
+                                  size: 30,
+                                  color: HomeColors.textMuted,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  banner.label,
+                                  style: const TextStyle(
+                                    color: HomeColors.textSecondary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -118,7 +131,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
           child: AnimatedSmoothIndicator(
             activeIndex: _currentIndex,
             count: _banners.length,
-            effect: ExpandingDotsEffect(
+            effect: const ExpandingDotsEffect(
               activeDotColor: HomeColors.primary,
               dotColor: HomeColors.border,
               dotHeight: 6,
