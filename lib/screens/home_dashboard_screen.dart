@@ -458,7 +458,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         _staggerChild(
           PromoBannerCarousel(
             onBannerTap: (index) {
-              if (index == 2) {
+              // The reports creative is the second slide after removing the
+              // retired, commented-out 2D banner asset.
+              if (index == 1) {
                 widget.onViewReports();
               } else {
                 widget.onViewCategories();

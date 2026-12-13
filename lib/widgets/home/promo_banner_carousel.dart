@@ -1,6 +1,7 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import 'home_constants.dart';
 
@@ -8,20 +9,18 @@ class _BannerData {
   const _BannerData({
     required this.imagePath,
     required this.label,
-    this.eyebrow,
-    this.title,
-    this.description,
-    this.actionLabel,
-    this.isArtwork = false,
+    required this.eyebrow,
+    required this.title,
+    required this.description,
+    required this.actionLabel,
   });
 
   final String imagePath;
   final String label;
-  final String? eyebrow;
-  final String? title;
-  final String? description;
-  final String? actionLabel;
-  final bool isArtwork;
+  final String eyebrow;
+  final String title;
+  final String description;
+  final String actionLabel;
 }
 
 class PromoBannerCarousel extends StatefulWidget {
@@ -39,38 +38,32 @@ class PromoBannerCarousel extends StatefulWidget {
 class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
   int _currentIndex = 0;
 
-  // Use only the uncommented image assets already registered in pubspec.yaml.
-  // The photographic assets have clear space on the left for copy; the
-  // diabetes creative already contains its own headline and call to action.
+  // Keep this list in sync with the active (uncommented) promotional assets
+  // registered in pubspec.yaml. Do not reference the retired 2D artwork.
   static const _banners = [
     _BannerData(
       imagePath: 'assets/images/premium_full_body_checkup.png',
       label: 'Full body checkup',
       eyebrow: 'PREVENTIVE HEALTH',
-      title: 'A clearer picture of your health',
-      description: 'Explore full body checkups, made simple.',
+      title: 'A clearer view of your health',
+      description: 'Explore comprehensive preventive checkups.',
       actionLabel: 'Explore checkups',
-    ),
-    _BannerData(
-      imagePath: 'assets/images/diabetes_screening_banner.jpeg',
-      label: 'Diabetes screening',
-      isArtwork: true,
     ),
     _BannerData(
       imagePath: 'assets/images/premium_quick_reports.png',
       label: 'Quick reports',
       eyebrow: 'YOUR RESULTS, SIMPLIFIED',
-      title: 'Your reports, all in one place',
-      description: 'Find your test results whenever you need them.',
+      title: 'Your reports, in one place',
+      description: 'Find your results whenever you need them.',
       actionLabel: 'View reports',
     ),
     _BannerData(
       imagePath: 'assets/images/premium_health_plus.png',
       label: 'Health and family care',
-      eyebrow: 'CARE THAT STAYS CLOSE',
-      title: 'Make your health a priority',
-      description: 'Choose a checkup that fits your needs.',
-      actionLabel: 'Browse tests',
+      eyebrow: 'CARE FOR EVERYDAY',
+      title: 'Make room for better health',
+      description: 'Browse tests for you and your family.',
+      actionLabel: 'Explore tests',
     ),
   ];
 
@@ -78,7 +71,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0).toDouble();
-    final bannerHeight = (bannerWidth * 9 / 16).clamp(180.0, 320.0).toDouble();
+    final bannerHeight = (bannerWidth * .56).clamp(178.0, 226.0).toDouble();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,12 +87,12 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Explore health essentials',
+                      'Health, made simpler',
                       style: HomeTextStyles.sectionTitle,
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Thoughtful care for every step.',
+                      'Checkups, reports and everyday essentials.',
                       style: TextStyle(
                         color: HomeColors.textSecondary,
                         fontSize: 12,
@@ -109,12 +102,31 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
               Text(
-                '${_currentIndex + 1} / ${_banners.length}',
+                '0${_currentIndex + 1}',
+                style: const TextStyle(
+                  color: HomeColors.navy,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Container(
+                  width: 1,
+                  height: 11,
+                  color: HomeColors.border,
+                ),
+              ),
+              Text(
+                '0${_banners.length}',
                 style: const TextStyle(
                   color: HomeColors.textMuted,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -130,28 +142,27 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
               viewportFraction: 1,
               autoPlay: true,
               autoPlayInterval: const Duration(seconds: 5),
-              autoPlayAnimationDuration: const Duration(milliseconds: 650),
+              autoPlayAnimationDuration: const Duration(milliseconds: 620),
               autoPlayCurve: Curves.easeInOutCubic,
               enableInfiniteScroll: true,
               pauseAutoPlayOnTouch: true,
               onPageChanged: (index, reason) {
-                setState(() => _currentIndex = index);
+                if (_currentIndex != index) {
+                  setState(() => _currentIndex = index);
+                }
               },
               scrollPhysics: const BouncingScrollPhysics(),
             ),
             itemBuilder: (context, index, realIndex) {
               final banner = _banners[index];
+              final pixelRatio = MediaQuery.devicePixelRatioOf(context);
 
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: _PromoBannerCard(
                   data: banner,
-                  cacheWidth:
-                      (bannerWidth * MediaQuery.devicePixelRatioOf(context))
-                          .round(),
-                  cacheHeight:
-                      (bannerHeight * MediaQuery.devicePixelRatioOf(context))
-                          .round(),
+                  cacheWidth: (bannerWidth * pixelRatio).round(),
+                  cacheHeight: (bannerHeight * pixelRatio).round(),
                   onTap: widget.onBannerTap == null
                       ? null
                       : () => widget.onBannerTap!(index),
@@ -160,23 +171,29 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
             },
           ),
         ),
-        const SizedBox(height: 11),
+        const SizedBox(height: 12),
         Center(
           child: Semantics(
             label:
                 'Carousel indicator, page ${_currentIndex + 1} of ${_banners.length}',
-            child: AnimatedSmoothIndicator(
-              activeIndex: _currentIndex,
-              count: _banners.length,
-              effect: const ExpandingDotsEffect(
-                activeDotColor: HomeColors.primary,
-                dotColor: Color(0xFFD7E1F0),
-                dotHeight: 6,
-                dotWidth: 6,
-                radius: 3,
-                expansionFactor: 3,
-                spacing: 6,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(_banners.length, (index) {
+                final isActive = index == _currentIndex;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  width: isActive ? 22 : 6,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? HomeColors.primary
+                        : const Color(0xFFD8E2F0),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                );
+              }),
             ),
           ),
         ),
@@ -200,32 +217,22 @@ class _PromoBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(21);
+    final radius = BorderRadius.circular(22);
 
     return Semantics(
       button: onTap != null,
-      label: data.isArtwork
-          ? '${data.label}. Book your test.'
-          : '${data.label}. ${data.title}. ${data.actionLabel}.',
+      label: '${data.label}. ${data.title}. ${data.actionLabel}.',
       child: Material(
-        color: Colors.white,
+        color: const Color(0xFFF1F6FF),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
           child: Ink(
-            width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: const Color(0xFFE0E9F6)),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x10142B52),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
+              border: Border.all(color: const Color(0xFFDCE7F6)),
             ),
             child: Stack(
               fit: StackFit.expand,
@@ -233,7 +240,7 @@ class _PromoBannerCard extends StatelessWidget {
                 Image.asset(
                   data.imagePath,
                   fit: BoxFit.cover,
-                  alignment: Alignment.center,
+                  alignment: Alignment.centerRight,
                   cacheWidth: cacheWidth,
                   cacheHeight: cacheHeight,
                   filterQuality: FilterQuality.medium,
@@ -241,110 +248,96 @@ class _PromoBannerCard extends StatelessWidget {
                     return const ColoredBox(color: HomeColors.primarySoft);
                   },
                 ),
-                if (!data.isArtwork) ...[
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          Color(0xF5FFFFFF),
-                          Color(0xE6FFFFFF),
-                          Color(0xA8FFFFFF),
-                          Color(0x00FFFFFF),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0xFFF9FBFF),
+                        Color(0xF2F7FAFF),
+                        Color(0xC9F4F8FF),
+                        Color(0x00F4F8FF),
+                      ],
+                      stops: [0, .43, .68, 1],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(17, 16, 14, 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: .66,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            data.eyebrow,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: HomeColors.primaryDark,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.05,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            data.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: HomeColors.navy,
+                              fontSize: 20,
+                              height: 1.12,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.55,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            data.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: HomeColors.textSecondary,
+                              fontSize: 11.5,
+                              height: 1.32,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  data.actionLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: HomeColors.primaryDark,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                color: HomeColors.primaryDark,
+                                size: 15,
+                              ),
+                            ],
+                          ),
                         ],
-                        stops: [0, .43, .66, 1],
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(17, 15, 15, 15),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: .68,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              data.eyebrow ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HomeColors.primary,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: .85,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            Text(
-                              data.title ?? '',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HomeColors.navy,
-                                fontSize: 18,
-                                height: 1.12,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -.35,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              data.description ?? '',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HomeColors.textSecondary,
-                                fontSize: 10.5,
-                                height: 1.3,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 11),
-                            Container(
-                              height: 30,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 11),
-                              decoration: BoxDecoration(
-                                color: HomeColors.primary,
-                                borderRadius: BorderRadius.circular(99),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x242563EB),
-                                    blurRadius: 8,
-                                    offset: Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    data.actionLabel ?? 'Explore',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    color: Colors.white,
-                                    size: 13,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ],
             ),
           ),
