@@ -11,6 +11,7 @@ import '../widgets/home/categories_section.dart';
 import '../widgets/home/dual_action_strip.dart';
 import '../widgets/home/home_constants.dart';
 import '../widgets/home/how_it_works_strip.dart';
+import '../widgets/home/home_brand_footer.dart';
 import '../widgets/home/popular_tests_editorial.dart';
 import '../widgets/home/promo_banner_carousel.dart';
 import '../widgets/home/trust_signals_strip.dart';
@@ -400,13 +401,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   Widget _buildHomeContent() {
     final popularTests = _popularTests();
 
-    return ListView(
-      key: const ValueKey('home-content'),
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
-      ),
-      padding: EdgeInsets.zero,
-      children: [
+    // Keep all extendable home modules in this list. The brand sign-off is
+    // appended separately below so it remains the final home-only element.
+    final homeSections = <Widget>[
         // ─── Zone 1: Ambient Header ──────────────────────────────────
         _staggerChild(
           Padding(
@@ -540,8 +537,17 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         // ─── Zone 8: Trust Signals ───────────────────────────────────
         _staggerChild(const TrustSignalsStrip(), delay: 0.72),
 
-        // Bottom padding for nav bar clearance
-        const SizedBox(height: 100),
+    ];
+
+    return ListView(
+      key: const ValueKey('home-content'),
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
+      padding: EdgeInsets.zero,
+      children: [
+        ...homeSections,
+        const HomeBrandFooter(),
       ],
     );
   }
