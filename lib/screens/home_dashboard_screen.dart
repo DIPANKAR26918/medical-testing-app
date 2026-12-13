@@ -305,7 +305,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   }
 
   void _openOrderDetails(Order order) {
-    Navigator.of(context).pushNamed('/order-details', arguments: order.orderId);
+    // The route factory expects the complete Order object, not just its ID.
+    // Passing the ID caused a runtime cast failure when an active card was tapped.
+    Navigator.of(context).pushNamed('/order-details', arguments: order);
   }
 
   String _firstName(AppUser? profile) {
