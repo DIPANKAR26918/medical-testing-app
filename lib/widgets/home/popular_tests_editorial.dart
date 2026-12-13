@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/medical_test.dart';
 import '../medical_test_catalog/medical_test_catalog_widgets.dart';
 import 'home_constants.dart';
@@ -15,130 +16,53 @@ class PopularTestsEditorial extends StatelessWidget {
   final ValueChanged<MedicalTest> onTestTap;
   final VoidCallback onSeeAll;
 
-  Color _getCategoryColor(String category) {
-    final lower = category.toLowerCase();
-    if (lower.contains('women') || lower.contains('female')) {
-      return const Color(0xFFEEF4FF);
-    }
-    if (lower.contains('men') || lower.contains('male')) {
-      return const Color(0xFFEEF4FF);
-    }
-    if (lower.contains('kidney') || lower.contains('renal')) {
-      return const Color(0xFFEAF2FF);
-    }
-    if (lower.contains('liver') || lower.contains('hepatic')) {
-      return const Color(0xFFF1F6FF);
-    }
-    if (lower.contains('heart') || lower.contains('cardiac')) {
-      return const Color(0xFFEAF2FF);
-    }
-    if (lower.contains('diabetes') || lower.contains('sugar')) {
-      return const Color(0xFFEAF2FF);
-    }
-    if (lower.contains('bone') || lower.contains('vitamin')) {
-      return const Color(0xFFF1F6FF);
-    }
-    if (lower.contains('thyroid')) {
-      return const Color(0xFFF1F6FF);
-    }
-    if (lower.contains('blood')) {
-      return const Color(0xFFEEF4FF);
-    }
-    return const Color(0xFFF0F4FF);
-  }
-
-  Color _getCategoryAccent(String category) {
-    final lower = category.toLowerCase();
-    if (lower.contains('kidney')) return HomeColors.blueAccent;
-    if (lower.contains('liver')) return HomeColors.blueAccent;
-    if (lower.contains('heart')) return HomeColors.blueAccent;
-    if (lower.contains('diabetes')) return HomeColors.blueAccent;
-    if (lower.contains('thyroid')) return HomeColors.blueAccent;
-    if (lower.contains('vitamin')) return HomeColors.blueAccent;
-    if (lower.contains('blood')) return HomeColors.blueAccent;
-    return HomeColors.blueAccent;
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (tests.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (tests.isEmpty) return const SizedBox.shrink();
 
-    final displayTests = tests.take(5).toList();
+    final displayTests = tests.take(5).toList(growable: false);
 
     return Container(
       width: double.infinity,
       color: HomeColors.surfaceAlt,
-      padding: const EdgeInsets.only(left: 20, right: 20, top: 24, bottom: 20),
+      padding: const EdgeInsets.fromLTRB(20, 25, 20, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Popular Tests',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: HomeColors.navy,
-                  letterSpacing: -0.2,
+          _PopularTestsHeader(onSeeAll: onSeeAll),
+          const SizedBox(height: 17),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(21),
+              border: Border.all(color: const Color(0xFFE2EAF6)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x080F2D59),
+                  blurRadius: 18,
+                  offset: Offset(0, 7),
                 ),
-              ),
-              InkWell(
-                onTap: onSeeAll,
-                borderRadius: BorderRadius.circular(4),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Text(
-                    'See all →',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: HomeColors.primary,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Test List
-          ...List.generate(displayTests.length, (index) {
-            final test = displayTests[index];
-            final isLast = index == displayTests.length - 1;
-
-            return Column(
-              children: [
-                _buildTestRow(test),
-                if (!isLast)
-                  const Divider(
-                    height: 24,
-                    thickness: 0.5,
-                    color: HomeColors.border,
-                    indent: 54, // 40 (icon) + 14 (spacing)
-                  ),
               ],
-            );
-          }),
-          const SizedBox(height: 14),
-          // Bottom see all
-          Center(
-            child: InkWell(
-              onTap: onSeeAll,
-              borderRadius: BorderRadius.circular(4),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  'See all tests →',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: HomeColors.primary,
-                  ),
-                ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(21),
+              child: Column(
+                children: [
+                  for (var index = 0; index < displayTests.length; index++) ...[
+                    _PopularTestRow(
+                      test: displayTests[index],
+                      onTap: () => onTestTap(displayTests[index]),
+                    ),
+                    if (index != displayTests.length - 1)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 68, right: 14),
+                        child: Container(
+                          height: 1,
+                          color: const Color(0xFFEDF1F7),
+                        ),
+                      ),
+                  ],
+                ],
               ),
             ),
           ),
@@ -146,128 +70,263 @@ class PopularTestsEditorial extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildTestRow(MedicalTest test) {
-    // Generate metadata string
-    final parts = <String>[];
-    final count = test.parameterCount;
-    if (count != null && count > 0) {
-      parts.add('$count parameters');
-    }
-    final reporting = test.reportingTime;
-    if (reporting != null && reporting.isNotEmpty) {
-      parts.add(reporting);
-    }
-    parts.add(test.homeCollectionAvailable ? 'Home collection' : 'Lab visit');
+class _PopularTestsHeader extends StatelessWidget {
+  const _PopularTestsHeader({required this.onSeeAll});
 
-    final metadataText = parts.map((e) => '· $e').join('  ');
+  final VoidCallback onSeeAll;
 
-    return Semantics(
-      label: 'Test ${test.displayName}, ${test.priceLabel}',
-      button: true,
-      child: InkWell(
-        onTap: () => onTestTap(test),
-        borderRadius: BorderRadius.circular(12),
-        splashColor: HomeColors.primary.withValues(alpha: 0.06),
-        highlightColor: HomeColors.primary.withValues(alpha: 0.03),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Left Icon
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: _getCategoryColor(test.category),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.all(7),
-                child: MedicalCategoryIllustration(
-                  category: test.category,
-                  color: _getCategoryAccent(test.category),
+              Text(
+                'QUICK ACCESS',
+                style: TextStyle(
+                  color: HomeColors.primary,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.15,
                 ),
               ),
-              const SizedBox(width: 14),
-              // Middle Content
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      test.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: HomeColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      metadataText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: HomeColors.textSecondary,
-                      ),
-                    ),
-                  ],
+              SizedBox(height: 5),
+              Text(
+                'Popular tests',
+                style: TextStyle(
+                  color: HomeColors.navy,
+                  fontSize: 20,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.35,
                 ),
               ),
-              const SizedBox(width: 12),
-              // Right Price & Button
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              SizedBox(height: 5),
+              Text(
+                'Explore tests and see how each one can be collected.',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: HomeColors.textSecondary,
+                  fontSize: 11.5,
+                  height: 1.35,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Material(
+          color: HomeColors.primarySoft,
+          borderRadius: BorderRadius.circular(99),
+          child: InkWell(
+            onTap: onSeeAll,
+            borderRadius: BorderRadius.circular(99),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    test.priceLabel,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: HomeColors.primary,
+                    'View all',
+                    style: TextStyle(
+                      color: HomeColors.primaryDark,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Semantics(
-                    label: 'Book test ${test.displayName}',
-                    button: true,
-                    child: InkWell(
-                      onTap: () => onTestTap(test),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: HomeColors.primary,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: HomeColors.primary.withValues(alpha: 0.25),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'Book',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
+                  SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: HomeColors.primaryDark,
+                    size: 13,
                   ),
                 ],
               ),
-            ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PopularTestRow extends StatelessWidget {
+  const _PopularTestRow({
+    required this.test,
+    required this.onTap,
+  });
+
+  final MedicalTest test;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPrice = test.sellingPrice != null;
+    final collectionIcon = test.labVisitRequired
+        ? Icons.apartment_rounded
+        : test.homeCollectionAvailable
+        ? Icons.home_outlined
+        : Icons.info_outline_rounded;
+
+    final metadata = <String>[];
+    final parameterCount = test.parameterCount;
+    if (parameterCount != null && parameterCount > 0) {
+      metadata.add('$parameterCount parameters');
+    }
+    final reportingTime = test.reportingTime?.trim();
+    if (reportingTime != null && reportingTime.isNotEmpty) {
+      metadata.add(reportingTime);
+    }
+
+    return Semantics(
+      button: true,
+      label: test.displayName +
+          ', ' +
+          test.priceSemanticsLabel +
+          ', ' +
+          test.collectionLabel +
+          '. View test details.',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: HomeColors.primary.withValues(alpha: 0.06),
+          highlightColor: HomeColors.primary.withValues(alpha: 0.025),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF4FF),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: const Color(0xFFE2EBFA)),
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: MedicalCategoryIllustration(
+                    category: test.category,
+                    color: HomeColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        test.displayName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: HomeColors.textPrimary,
+                          fontSize: 14.2,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.12,
+                        ),
+                      ),
+                      if (metadata.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          metadata.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: HomeColors.textSecondary,
+                            fontSize: 10.8,
+                            height: 1.2,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Icon(
+                            collectionIcon,
+                            size: 12,
+                            color: test.homeCollectionAvailable &&
+                                    !test.labVisitRequired
+                                ? HomeColors.primary
+                                : HomeColors.textMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              test.collectionLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: test.homeCollectionAvailable &&
+                                        !test.labVisitRequired
+                                    ? HomeColors.primaryDark
+                                    : HomeColors.textSecondary,
+                                fontSize: 10.6,
+                                height: 1.2,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 78,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        test.priceLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: HomeColors.primaryDark,
+                          fontSize: hasPrice ? 15 : 10.2,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: hasPrice ? -0.2 : 0,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'View',
+                            style: TextStyle(
+                              color: HomeColors.primary,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(width: 3),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: HomeColors.primary,
+                            size: 12,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
