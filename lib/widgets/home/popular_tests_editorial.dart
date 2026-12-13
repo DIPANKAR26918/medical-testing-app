@@ -108,7 +108,7 @@ class _PopularTestsHeader extends StatelessWidget {
               ),
               SizedBox(height: 5),
               Text(
-                'Explore commonly booked tests and collection options.',
+                'Explore tests and see how each one can be collected.',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
