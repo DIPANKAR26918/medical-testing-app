@@ -23,11 +23,13 @@ import 'package:medical_diagnostic_app/utils/test_pricing.dart';
 import 'package:medical_diagnostic_app/utils/validators_helpers.dart';
 
 void main() {
-  test('Home uses three distinct accent colours over neutral surfaces', () {
+  test('Home palette stays blue-led over cool neutral surfaces', () {
     expect(HomeColors.primary, isNot(HomeColors.secondary));
     expect(HomeColors.primary, isNot(HomeColors.accent));
     expect(HomeColors.secondary, isNot(HomeColors.accent));
-    expect(HomeColors.background.computeLuminance(), greaterThan(.85));
+    expect(HomeColors.secondary.blue, greaterThan(HomeColors.secondary.green));
+    expect(HomeColors.secondary.green, greaterThan(HomeColors.secondary.red));
+    expect(HomeColors.background.computeLuminance(), greaterThan(.9));
     expect(HomeColors.surfaceAlt.computeLuminance(), greaterThan(.85));
   });
 
