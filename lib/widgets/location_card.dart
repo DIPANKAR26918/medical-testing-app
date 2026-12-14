@@ -99,7 +99,7 @@ class _LocationCardState extends State<LocationCard> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: HomeColors.primarySoft,
+                  color: HomeColors.secondarySoft,
                   borderRadius: BorderRadius.circular(11),
                 ),
                 alignment: Alignment.center,
@@ -108,7 +108,7 @@ class _LocationCardState extends State<LocationCard> {
                         width: 15,
                         height: 15,
                         child: CircularProgressIndicator(
-                          color: HomeColors.primary,
+                          color: HomeColors.secondary,
                           strokeWidth: 1.8,
                         ),
                       )
@@ -116,7 +116,7 @@ class _LocationCardState extends State<LocationCard> {
                         _location.label.toLowerCase() == 'work'
                             ? Icons.work_outline_rounded
                             : Icons.location_on_rounded,
-                        color: HomeColors.primary,
+                        color: HomeColors.secondary,
                         size: 19,
                       ),
               ),
