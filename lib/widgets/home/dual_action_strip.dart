@@ -132,7 +132,7 @@ class _PrimaryBookingAction extends StatelessWidget {
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.arrow_forward_rounded,
-                      color: Color(0xFF1D55C7),
+                      color: HomeColors.primaryDark,
                       size: 18,
                     ),
                   ),
@@ -162,7 +162,7 @@ class _PrescriptionAction extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(17),
-          splashColor: HomeColors.primary.withValues(alpha: .08),
+          splashColor: HomeColors.secondary.withValues(alpha: .08),
           child: Container(
             constraints: const BoxConstraints(minHeight: 76),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -221,7 +221,7 @@ class _PrescriptionAction extends StatelessWidget {
                 const Text(
                   'Upload',
                   style: TextStyle(
-                    color: HomeColors.primary,
+                    color: HomeColors.secondaryDark,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
