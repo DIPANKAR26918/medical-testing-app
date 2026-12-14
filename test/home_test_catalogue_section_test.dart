@@ -31,7 +31,9 @@ void main() {
     expect(find.text('Browse diagnostic tests'), findsOneWidget);
     expect(find.text('Blood Tests'), findsOneWidget);
     expect(find.text('Thyroid'), findsOneWidget);
-    expect(find.text('31 tests available'), findsOneWidget);
+    expect(find.text('31 tests'), findsOneWidget);
+    expect(find.text('Available to book'), findsOneWidget);
+    expect(find.text('Home collection'), findsNWidgets(2));
     expect(find.text('Complete Blood Count'), findsOneWidget);
     expect(find.text('Fasting Blood Glucose'), findsOneWidget);
     expect(find.text('TSH'), findsNothing);
@@ -50,7 +52,8 @@ void main() {
 
     expect(find.text('TSH'), findsOneWidget);
     expect(find.text('Complete Blood Count'), findsNothing);
-    expect(find.text('8 tests available'), findsOneWidget);
+    expect(find.text('8 tests'), findsOneWidget);
+    expect(find.text('Home collection'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-catalogue-preview-Thyroid')),
       findsOneWidget,
@@ -108,11 +111,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Specialised Hormone and Fertility Investigations'), findsOneWidget);
+    expect(
+      find.text('Specialised Hormone and Fertility Investigations'),
+      findsOneWidget,
+    );
     expect(
       find.text('Comprehensive Endocrine and Reproductive Hormone Profile'),
       findsOneWidget,
     );
+    expect(find.text('Home collection'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
