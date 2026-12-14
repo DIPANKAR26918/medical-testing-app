@@ -112,13 +112,13 @@ class _ProcessStep extends StatelessWidget {
             width: 27,
             height: 27,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: accentSoft,
               shape: BoxShape.circle,
             ),
             child: Text(
               number,
-              style: const TextStyle(
+              style: TextStyle(
                 color: accentColor,
                 fontSize: 9.5,
                 fontWeight: FontWeight.w800,
