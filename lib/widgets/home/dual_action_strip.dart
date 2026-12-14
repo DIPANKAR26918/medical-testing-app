@@ -168,7 +168,7 @@ class _PrescriptionAction extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFD5E9E2)),
+              border: Border.all(color: const Color(0xFFDCE6F1)),
             ),
             child: Row(
               children: [
