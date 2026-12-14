@@ -38,6 +38,8 @@ void main() {
       findsNothing,
     );
     expect(find.text('Explore'), findsNothing);
+    expect(find.byType(ColorFiltered), findsWidgets);
+    expect(find.byType(CustomPaint), findsWidgets);
 
     final bloodCard = find.byKey(
       const ValueKey('health-concern-card-Blood Tests'),
