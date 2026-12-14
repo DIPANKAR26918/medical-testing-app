@@ -14,6 +14,7 @@ class TrustSignalsStrip extends StatelessWidget {
           Expanded(
             child: _ServiceHighlight(
               icon: Icons.home_outlined,
+              accentColor: HomeColors.primary,
               label: 'Home sample collection',
             ),
           ),
@@ -21,6 +22,7 @@ class TrustSignalsStrip extends StatelessWidget {
           const Expanded(
             child: _ServiceHighlight(
               icon: Icons.apartment_outlined,
+              accentColor: HomeColors.secondary,
               label: 'Lab visit options',
             ),
           ),
@@ -28,6 +30,7 @@ class TrustSignalsStrip extends StatelessWidget {
           const Expanded(
             child: _ServiceHighlight(
               icon: Icons.description_outlined,
+              accentColor: HomeColors.accent,
               label: 'Digital reports',
             ),
           ),
@@ -49,10 +52,12 @@ class TrustSignalsStrip extends StatelessWidget {
 class _ServiceHighlight extends StatelessWidget {
   const _ServiceHighlight({
     required this.icon,
+    required this.accentColor,
     required this.label,
   });
 
   final IconData icon;
+  final Color accentColor;
   final String label;
 
   @override
@@ -62,7 +67,7 @@ class _ServiceHighlight extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 17, color: HomeColors.primary),
+          Icon(icon, size: 17, color: accentColor),
           const SizedBox(height: 6),
           Text(
             label,
