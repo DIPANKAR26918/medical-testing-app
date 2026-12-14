@@ -48,16 +48,18 @@ class HomeDashboardScreen extends StatefulWidget {
 }
 
 class _HomeDashboardScreenState extends State<HomeDashboardScreen>
-    with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
+    with WidgetsBindingObserver, RouteAware {
   AuthService? _authService;
   MedicalTestCatalogService? _catalogService;
   FirestoreService? _firestoreService;
 
   late Future<AppUser?> _profileFuture;
-  HomeMedicalTestFeed? _medicalTestFeed;
-  Object? _medicalTestFeedError;
-  bool _isMedicalTestFeedLoading = true;
   bool _isMedicalTestFeedRequestInFlight = false;
+
+  // Network updates should rebuild only the section that consumes the data,
+  // not every widget in the vertically scrolling home feed.
+  late final ValueNotifier<_HomeCatalogueViewState> _catalogueViewState;
+  late final ValueNotifier<List<Order>> _activeOrders;
   bool _isCoveredByRoute = false;
   DateTime? _appHiddenAt;
   DateTime? _routeHiddenAt;
@@ -65,24 +67,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   PageRoute<dynamic>? _pageRoute;
   int _feedRequestGeneration = 0;
 
-  // Active orders state
-  List<Order> _activeOrders = [];
-
-  // Entrance animation
-  AnimationController? _entranceController;
-  bool _hasAnimatedEntrance = false;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _catalogueViewState = ValueNotifier(const _HomeCatalogueViewState());
+    _activeOrders = ValueNotifier(const <Order>[]);
     _profileFuture = _loadProfile();
 
     if (!widget.isVisible) {
       _tabHiddenAt = _now();
     }
 
-    _loadMedicalTestFeed(notifyLoading: false);
+    _loadMedicalTestFeed();
     _loadActiveOrders();
   }
 
@@ -116,7 +113,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       _tabHiddenAt = null;
 
       if (_refreshIsDue(hiddenAt)) {
-        _loadMedicalTestFeed(showRefreshError: false, notifyLoading: false);
+        _loadMedicalTestFeed(showRefreshError: false, );
         _loadActiveOrders();
       }
     }
@@ -124,7 +121,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
   @override
   void dispose() {
-    _entranceController?.dispose();
+    _catalogueViewState.dispose();
+    _activeOrders.dispose();
     appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -205,41 +203,28 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
       if (!mounted) return;
 
-      setState(() => _activeOrders = activeOrders);
+      _activeOrders.value = activeOrders;
     } catch (_) {
       // Silently fail — active orders are a nice-to-have, not critical
     }
   }
 
-  void _animateEntrance() {
-    if (_hasAnimatedEntrance) return;
-    _hasAnimatedEntrance = true;
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..forward();
-  }
-
   Future<void> _loadMedicalTestFeed({
     bool showRefreshError = true,
-    bool notifyLoading = true,
   }) async {
     if (_isMedicalTestFeedRequestInFlight) return;
 
     _isMedicalTestFeedRequestInFlight = true;
     final requestGeneration = ++_feedRequestGeneration;
-    final previousFeed = _medicalTestFeed;
+    final previousFeed = _catalogueViewState.value.feed;
 
-    void markLoading() {
-      // Keep the last successful feed visible during refreshes.
-      _medicalTestFeedError = null;
-      _isMedicalTestFeedLoading = true;
-    }
-
-    if (notifyLoading && mounted) {
-      setState(markLoading);
-    } else {
-      markLoading();
+    // Keep the last successful feed visible during refreshes. This updates
+    // only the catalogue section, leaving the rest of the feed untouched.
+    if (mounted) {
+      _catalogueViewState.value = _HomeCatalogueViewState(
+        feed: previousFeed,
+        isLoading: true,
+      );
     }
 
     try {
@@ -251,20 +236,18 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
       if (!mounted || requestGeneration != _feedRequestGeneration) return;
 
-      setState(() {
-        _medicalTestFeed = feed;
-        _medicalTestFeedError = null;
-        _isMedicalTestFeedLoading = false;
-      });
-      _animateEntrance();
+      _catalogueViewState.value = _HomeCatalogueViewState(
+        feed: feed,
+        isLoading: false,
+      );
     } catch (error) {
       if (!mounted || requestGeneration != _feedRequestGeneration) return;
 
-      setState(() {
-        _medicalTestFeed = previousFeed;
-        _medicalTestFeedError = error;
-        _isMedicalTestFeedLoading = false;
-      });
+      _catalogueViewState.value = _HomeCatalogueViewState(
+        feed: previousFeed,
+        error: error,
+        isLoading: false,
+      );
 
       if (previousFeed != null && showRefreshError) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -320,35 +303,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     return name.split(RegExp(r'\s+')).first;
   }
 
-  /// Wraps a child in a staggered fade+slide animation.
-  /// [delay] is 0.0-1.0 representing when in the entrance animation this zone starts.
-  Widget _staggerChild(Widget child, {required double delay}) {
-    final controller = _entranceController;
-    if (controller == null || !_hasAnimatedEntrance) return child;
-
-    final begin = delay;
-    final end = (delay + 0.35).clamp(0.0, 1.0);
-
-    final curvedAnimation = CurvedAnimation(
-      parent: controller,
-      curve: Interval(begin, end, curve: Curves.easeOutCubic),
-    );
-
-    return AnimatedBuilder(
-      animation: curvedAnimation,
-      builder: (context, child) {
-        return Opacity(
-          opacity: curvedAnimation.value,
-          child: Transform.translate(
-            offset: Offset(0, 16 * (1 - curvedAnimation.value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -370,102 +324,99 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     // appended separately below so it remains the final home-only element.
     final homeSections = <Widget>[
       // ─── Zone 1: Ambient Header ──────────────────────────────────
-      _staggerChild(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          child: FutureBuilder<AppUser?>(
-            future: _profileFuture,
-            builder: (context, snapshot) {
-              return AmbientHeader(
-                firstName: _firstName(snapshot.data),
-                hour: _displayHour(),
-                locationWidget: widget.locationWidget,
-                onSearch: widget.onSearch,
-              );
-            },
-          ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+        child: FutureBuilder<AppUser?>(
+          future: _profileFuture,
+          builder: (context, snapshot) {
+            return AmbientHeader(
+              firstName: _firstName(snapshot.data),
+              hour: _displayHour(),
+              locationWidget: widget.locationWidget,
+              onSearch: widget.onSearch,
+            );
+          },
         ),
-        delay: 0.0,
       ),
 
       const SizedBox(height: 22),
 
       // ─── Zone 2: Primary Booking Actions ─────────────────────────
-      _staggerChild(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: DualActionStrip(
-            onUploadPrescription: widget.onUploadPrescription,
-            onBookTest: widget.onBookTest,
-          ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: DualActionStrip(
+          onUploadPrescription: widget.onUploadPrescription,
+          onBookTest: widget.onBookTest,
         ),
-        delay: 0.14,
       ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
-      if (_activeOrders.isNotEmpty) ...[
-        _staggerChild(
-          ActiveBookingStrip(
-            orders: _activeOrders,
-            onOrderTap: _openOrderDetails,
-          ),
-          delay: 0.22,
-        ),
-        const SizedBox(height: 28),
-      ],
+      ValueListenableBuilder<List<Order>>(
+        valueListenable: _activeOrders,
+        builder: (context, orders, child) {
+          if (orders.isEmpty) return const SizedBox.shrink();
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ActiveBookingStrip(
+                orders: orders,
+                onOrderTap: _openOrderDetails,
+              ),
+              const SizedBox(height: 28),
+            ],
+          );
+        },
+      ),
 
       // ─── Zone 4: Promo Banner Carousel ───────────────────────────
-      _staggerChild(
-        PromoBannerCarousel(
-          onBannerTap: (index) {
-            // The reports creative is the second slide after removing the
-            // retired, commented-out 2D banner asset.
-            if (index == 1) {
-              widget.onViewReports();
-            } else {
-              widget.onViewCategories();
-            }
-          },
-        ),
-        delay: 0.28,
+      PromoBannerCarousel(
+        onBannerTap: (index) {
+          // The reports creative is the second slide after removing the
+          // retired, commented-out 2D banner asset.
+          if (index == 1) {
+            widget.onViewReports();
+          } else {
+            widget.onViewCategories();
+          }
+        },
       ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 5: Category Discovery ──────────────────────────────
-      _staggerChild(
-        Padding(
-          padding: const EdgeInsets.only(left: 20),
-          child: CategoriesSection(
-            onViewAll: widget.onViewCategories,
-            onCategoryTap: _openMedicalTestCategory,
-          ),
+      Padding(
+        padding: const EdgeInsets.only(left: 20),
+        child: CategoriesSection(
+          onViewAll: widget.onViewCategories,
+          onCategoryTap: _openMedicalTestCategory,
         ),
-        delay: 0.38,
       ),
 
       const SizedBox(height: 24),
 
       // ─── Zone 6: Expanded Test Catalogue ─────────────────────────
-      _staggerChild(
-        HomeTestCatalogueSection(
-          feed: _medicalTestFeed,
-          isLoading: _isMedicalTestFeedLoading,
-          error: _medicalTestFeedError,
-          onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
-          onTestTap: _openMedicalTest,
-          onCategoryTap: _openMedicalTestCategory,
-          onAllCategoriesTap: widget.onViewCategories,
-        ),
-        delay: 0.50,
+      ValueListenableBuilder<_HomeCatalogueViewState>(
+        valueListenable: _catalogueViewState,
+        builder: (context, catalogueState, child) {
+          return HomeTestCatalogueSection(
+            feed: catalogueState.feed,
+            isLoading: catalogueState.isLoading,
+            error: catalogueState.error,
+            onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
+            onTestTap: _openMedicalTest,
+            onCategoryTap: _openMedicalTestCategory,
+            onAllCategoriesTap: widget.onViewCategories,
+          );
+        },
       ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 7: Service Highlights ───────────────────────────────
-      _staggerChild(const TrustSignalsStrip(), delay: 0.62),
+      const TrustSignalsStrip(),
     ];
 
     return ListView(
@@ -480,4 +431,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       ],
     );
   }
+}
+ 
+class _HomeCatalogueViewState {
+  const _HomeCatalogueViewState({
+    this.feed,
+    this.error,
+    this.isLoading = true,
+  });
+
+  final HomeMedicalTestFeed? feed;
+  final Object? error;
+  final bool isLoading;
 }

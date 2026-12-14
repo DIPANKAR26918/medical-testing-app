@@ -72,6 +72,11 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0).toDouble();
     final bannerHeight = (bannerWidth * .56).clamp(178.0, 226.0).toDouble();
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    // The artwork is intentionally decoded near its on-screen size. Capping
+    // decode density at 2x avoids allocating oversized bitmaps on high-DPI,
+    // lower-memory phones while keeping the text overlay crisp.
+    final imagePixelRatio = pixelRatio.clamp(1.0, 2.0).toDouble();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,12 +145,12 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
             options: CarouselOptions(
               height: bannerHeight,
               viewportFraction: 1,
-              autoPlay: true,
-              autoPlayInterval: const Duration(seconds: 5),
-              autoPlayAnimationDuration: const Duration(milliseconds: 620),
-              autoPlayCurve: Curves.easeInOutCubic,
-              enableInfiniteScroll: true,
-              pauseAutoPlayOnTouch: true,
+              // Do not run a second, continuous animation while the user is
+              // vertically scrolling the home feed. Users can still swipe the
+              // banners manually; this avoids timer-driven frame work on
+              // entry-level devices.
+              autoPlay: false,
+              enableInfiniteScroll: false,
               onPageChanged: (index, reason) {
                 if (_currentIndex != index) {
                   setState(() => _currentIndex = index);
@@ -155,17 +160,18 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
             ),
             itemBuilder: (context, index, realIndex) {
               final banner = _banners[index];
-              final pixelRatio = MediaQuery.devicePixelRatioOf(context);
 
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _PromoBannerCard(
-                  data: banner,
-                  cacheWidth: (bannerWidth * pixelRatio).round(),
-                  cacheHeight: (bannerHeight * pixelRatio).round(),
-                  onTap: widget.onBannerTap == null
-                      ? null
-                      : () => widget.onBannerTap!(index),
+              return RepaintBoundary(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _PromoBannerCard(
+                    data: banner,
+                    cacheWidth: (bannerWidth * imagePixelRatio).round(),
+                    cacheHeight: (bannerHeight * imagePixelRatio).round(),
+                    onTap: widget.onBannerTap == null
+                        ? null
+                        : () => widget.onBannerTap!(index),
+                  ),
                 ),
               );
             },
@@ -250,7 +256,7 @@ class _PromoBannerCard extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   cacheWidth: cacheWidth,
                   cacheHeight: cacheHeight,
-                  filterQuality: FilterQuality.medium,
+                  filterQuality: FilterQuality.low,
                   errorBuilder: (context, error, stackTrace) {
                     return const ColoredBox(color: Color(0xFFF1F5FA));
                   },

@@ -202,6 +202,11 @@ class _HealthConcernCard extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
+                      // This artwork is static. Mark it as cacheable so the
+                      // curved colour field is not needlessly rasterized again
+                      // as the horizontal and vertical lists move.
+                      isComplex: true,
+                      willChange: false,
                       painter: _ConcernColourArtworkPainter(iconColor),
                     ),
                   ),
@@ -375,7 +380,7 @@ class _ConcernArtwork extends StatelessWidget {
         height: 98,
         fit: BoxFit.contain,
         cacheWidth: 196,
-        filterQuality: FilterQuality.medium,
+        filterQuality: FilterQuality.low,
         errorBuilder: (context, error, stackTrace) {
           return Icon(
             icon ?? Icons.medical_services_outlined,
