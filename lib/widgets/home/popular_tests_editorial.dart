@@ -35,7 +35,7 @@ class PopularTestsEditorial extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(21),
-              border: Border.all(color: const Color(0xFFE2EAF6)),
+              border: Border.all(color: HomeColors.border),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x080F2D59),
@@ -89,7 +89,7 @@ class _PopularTestsHeader extends StatelessWidget {
               Text(
                 'QUICK ACCESS',
                 style: TextStyle(
-                  color: HomeColors.primary,
+                  color: HomeColors.accentDark,
                   fontSize: 9.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.15,
@@ -208,14 +208,14 @@ class _PopularTestRow extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF4FF),
+                    color: HomeColors.secondarySoft,
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: const Color(0xFFE2EBFA)),
+                    border: Border.all(color: const Color(0xFFD9EAE4)),
                   ),
                   padding: const EdgeInsets.all(8),
                   child: MedicalCategoryIllustration(
                     category: test.category,
-                    color: HomeColors.primary,
+                    color: HomeColors.secondary,
                   ),
                 ),
                 const SizedBox(width: 11),
@@ -258,7 +258,7 @@ class _PopularTestRow extends StatelessWidget {
                             size: 12,
                             color: test.homeCollectionAvailable &&
                                     !test.labVisitRequired
-                                ? HomeColors.primary
+                                ? HomeColors.secondary
                                 : HomeColors.textMuted,
                           ),
                           const SizedBox(width: 4),
@@ -270,7 +270,7 @@ class _PopularTestRow extends StatelessWidget {
                               style: TextStyle(
                                 color: test.homeCollectionAvailable &&
                                         !test.labVisitRequired
-                                    ? HomeColors.primaryDark
+                                    ? HomeColors.secondaryDark
                                     : HomeColors.textSecondary,
                                 fontSize: 10.6,
                                 height: 1.2,

@@ -14,6 +14,7 @@ import 'package:medical_diagnostic_app/services/notification_service.dart';
 import 'package:medical_diagnostic_app/widgets/banners.dart';
 import 'package:medical_diagnostic_app/widgets/home/dual_action_strip.dart';
 import 'package:medical_diagnostic_app/widgets/home/home_brand_footer.dart';
+import 'package:medical_diagnostic_app/widgets/home/home_constants.dart';
 import 'package:medical_diagnostic_app/widgets/home/home_service_actions.dart';
 import 'package:medical_diagnostic_app/widgets/medical_test_catalog/home_medical_test_discovery.dart';
 import 'package:medical_diagnostic_app/widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
@@ -22,6 +23,14 @@ import 'package:medical_diagnostic_app/utils/test_pricing.dart';
 import 'package:medical_diagnostic_app/utils/validators_helpers.dart';
 
 void main() {
+  test('Home uses three distinct accent colours over neutral surfaces', () {
+    expect(HomeColors.primary, isNot(HomeColors.secondary));
+    expect(HomeColors.primary, isNot(HomeColors.accent));
+    expect(HomeColors.secondary, isNot(HomeColors.accent));
+    expect(HomeColors.background.computeLuminance(), greaterThan(.85));
+    expect(HomeColors.surfaceAlt.computeLuminance(), greaterThan(.85));
+  });
+
   test('Prescription approval status opens the focused review flow', () {
     expect(shouldOpenPrescriptionReview('awaiting_user_approval'), isTrue);
     expect(shouldOpenPrescriptionReview('Awaiting User Approval'), isTrue);

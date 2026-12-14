@@ -8,49 +8,58 @@ class HomeColors {
   HomeColors._();
 
   // ── Brand / Clinical ──────────────────────────────────────────────
-  static const Color primary = Color(0xFF2563EB);
-  static const Color primaryDark = Color(0xFF1D4ED8);
-  static const Color primarySoft = Color(0xFFEEF4FF);
-  static const Color navy = Color(0xFF142B52);
-  static const Color deepBlue = Color(0xFF102A56);
-  static const Color navyDark = Color(0xFF111C3B);
+  // Three expressive accents: clinical blue for primary actions, teal for
+  // supportive care, and muted rose for small moments of emphasis. Neutrals
+  // carry most of the canvas so colour has room to breathe.
+  static const Color primary = Color(0xFF2862B8);
+  static const Color primaryDark = Color(0xFF1D4D99);
+  static const Color primarySoft = Color(0xFFEEF3FA);
+  static const Color navy = Color(0xFF1B2A40);
+  static const Color deepBlue = Color(0xFF183653);
+  static const Color navyDark = Color(0xFF142236);
   static const Color orange = Color(0xFFF97316);
   static const Color orangeLight = Color(0xFFFFF1E7);
-  static const Color blueAccent = Color(0xFF2563EB);
-  static const Color blueLight = Color(0xFFEFF6FF);
-  static const Color success = Color(0xFF2E7D32);
-  static const Color successBg = Color(0xFFECFDF3);
-  static const Color danger = Color(0xFFE11D48);
-  static const Color healingGreen = Color(0xFF3B73CF);
-  static const Color mint = Color(0xFF2563EB);
-  static const Color mintSoft = Color(0xFFEAF2FF);
+  static const Color secondary = Color(0xFF188579);
+  static const Color secondaryDark = Color(0xFF126B63);
+  static const Color secondarySoft = Color(0xFFEAF5F2);
+  static const Color accent = Color(0xFFC56F76);
+  static const Color accentDark = Color(0xFFA85562);
+  static const Color accentSoft = Color(0xFFF8ECEE);
+  static const Color blueAccent = Color(0xFF2862B8);
+  static const Color blueLight = Color(0xFFF0F4FA);
+  static const Color success = Color(0xFF23806D);
+  static const Color successBg = Color(0xFFEAF5F2);
+  static const Color danger = Color(0xFFC45D69);
+  static const Color healingGreen = Color(0xFF188579);
+  static const Color mint = Color(0xFF188579);
+  static const Color mintSoft = Color(0xFFEAF5F2);
   static const Color lavender = Color(0xFF7C3AED);
   static const Color lavenderBg = Color(0xFFF5F3FF);
 
   // ── Status ──────────────────────────────────────────────────────────
-  static const Color statusGreen = Color(0xFF2E7D32);
-  static const Color statusAmber = Color(0xFFF57F17);
-  static const Color statusBlue = Color(0xFF1565C0);
+  static const Color statusGreen = Color(0xFF23806D);
+  static const Color statusAmber = Color(0xFFA9792D);
+  static const Color statusBlue = Color(0xFF2862B8);
 
   // ── Backgrounds ────────────────────────────────────────────────────
-  static const Color background = Color(0xFFF7F9FE);
-  static const Color surfaceAlt = Color(0xFFF1F5FC);
-  static const Color surfaceTeal = Color(0xFFEEF4FF);
-  static const Color bgTop = Color(0xFFF2F6FD);
+  static const Color background = Color(0xFFF7F8F6);
+  static const Color surfaceAlt = Color(0xFFF1F3F0);
+  static const Color surfaceTeal = Color(0xFFEDF5F1);
+  static const Color bgTop = Color(0xFFF2F6F2);
   static const Color bgMid = background;
-  static const Color bgBottom = Color(0xFFF8FAFF);
+  static const Color bgBottom = Color(0xFFFAF9F6);
 
   // ── Surfaces ───────────────────────────────────────────────────────
   static const Color cardWhite = Color(0xFFFFFFFF);
   static const Color surfaceGlass = Color(0xD9FFFFFF); // white at ~85%
-  static const Color surfaceSoft = Color(0xFFF4F7FD);
-  static const Color border = Color(0xFFE1E9F5);
-  static const Color borderLight = Color(0xFFEDF1F8);
+  static const Color surfaceSoft = Color(0xFFF3F6F2);
+  static const Color border = Color(0xFFE3E8E4);
+  static const Color borderLight = Color(0xFFEDF0ED);
   static const Color shadow = Color(0x0C000000); // ~5% black
 
   // ── Text ───────────────────────────────────────────────────────────
-  static const Color textPrimary = Color(0xFF17243B);
-  static const Color textSecondary = Color(0xFF61718A);
+  static const Color textPrimary = Color(0xFF1B2A40);
+  static const Color textSecondary = Color(0xFF667487);
   static const Color textMuted = Color(0xFF8796AD);
   static const Color textHint = Color(0xFFB5C0D1);
 }

@@ -106,7 +106,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
               Text(
                 '0${_currentIndex + 1}',
                 style: const TextStyle(
-                  color: HomeColors.navy,
+                  color: HomeColors.secondaryDark,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   fontFeatures: [FontFeature.tabularFigures()],
@@ -188,8 +188,8 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? HomeColors.primary
-                        : const Color(0xFFD8E2F0),
+                        ? HomeColors.secondary
+                        : const Color(0xFFDDE3DE),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 );
@@ -223,7 +223,7 @@ class _PromoBannerCard extends StatelessWidget {
       button: onTap != null,
       label: '${data.label}. ${data.title}. ${data.actionLabel}.',
       child: Material(
-        color: const Color(0xFFF1F6FF),
+        color: const Color(0xFFF7F8F5),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -232,7 +232,7 @@ class _PromoBannerCard extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: const Color(0xFFDCE7F6)),
+              border: Border.all(color: HomeColors.border),
             ),
             child: Stack(
               fit: StackFit.expand,
@@ -245,7 +245,7 @@ class _PromoBannerCard extends StatelessWidget {
                   cacheHeight: cacheHeight,
                   filterQuality: FilterQuality.medium,
                   errorBuilder: (context, error, stackTrace) {
-                    return const ColoredBox(color: HomeColors.primarySoft);
+                    return const ColoredBox(color: Color(0xFFF2F5EF));
                   },
                 ),
                 const DecoratedBox(
@@ -254,10 +254,10 @@ class _PromoBannerCard extends StatelessWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Color(0xFFF9FBFF),
-                        Color(0xF2F7FAFF),
-                        Color(0xC9F4F8FF),
-                        Color(0x00F4F8FF),
+                        Color(0xFFFFFCF8),
+                        Color(0xF2F8F8F2),
+                        Color(0xC9F4F6F0),
+                        Color(0x00F4F6F0),
                       ],
                       stops: [0, .43, .68, 1],
                     ),
@@ -278,7 +278,7 @@ class _PromoBannerCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: HomeColors.primaryDark,
+                              color: HomeColors.secondaryDark,
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.05,

@@ -40,13 +40,13 @@ class AmbientHeader extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFE7F0FF), Color(0xFFF1F6FF)],
+          colors: [Color(0xFFF0F5F1), Color(0xFFF8F8F4)],
         ),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0xFFDCE7F8)),
+        border: Border.all(color: const Color(0xFFE0E8E1)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0D1D4ED8),
+            color: Color(0x10188579),
             blurRadius: 20,
             offset: Offset(0, 8),
           ),

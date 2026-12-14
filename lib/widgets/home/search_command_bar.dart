@@ -84,13 +84,13 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
         child: InkWell(
           onTap: () => _handleTap(context),
           borderRadius: BorderRadius.circular(16.0),
-          splashColor: HomeColors.primary.withValues(alpha: 0.08),
-          highlightColor: HomeColors.primary.withValues(alpha: 0.04),
+          splashColor: HomeColors.secondary.withValues(alpha: 0.08),
+          highlightColor: HomeColors.secondary.withValues(alpha: 0.04),
           child: Container(
             height: 56.0,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: const Color(0xFFDCE7F8)),
+              border: Border.all(color: const Color(0xFFE0E8E2)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -106,7 +106,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                 const Icon(
                   Icons.search_rounded,
                   size: 22.0,
-                  color: HomeColors.primary,
+                  color: HomeColors.secondary,
                 ),
                 const SizedBox(width: 11.0),
                 Expanded(
@@ -151,7 +151,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: HomeColors.primary,
+                    color: HomeColors.secondary,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
