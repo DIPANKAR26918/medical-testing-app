@@ -68,7 +68,7 @@ class _HomeTestCatalogueSectionState extends State<HomeTestCatalogueSection> {
               actionLabel: 'Try again',
               onAction: widget.onRetry,
             )
-          else if (categories.isEmpty)
+          else if (selectedCategory == null)
             _CatalogueMessage(
               message: 'No test categories are available right now.',
               actionLabel: 'Retry',
@@ -77,7 +77,7 @@ class _HomeTestCatalogueSectionState extends State<HomeTestCatalogueSection> {
           else ...[
             _CategorySelector(
               categories: categories,
-              selectedCategoryName: selectedCategory!.name,
+              selectedCategoryName: selectedCategory.name,
               onSelect: _selectCategory,
             ),
             const SizedBox(height: 13),
@@ -96,7 +96,7 @@ class _HomeTestCatalogueSectionState extends State<HomeTestCatalogueSection> {
                 );
               },
               child: _CategoryPreviewCard(
-                key: ValueKey('home-catalogue-preview-\u0024{selectedCategory.name}'),
+                key: ValueKey('home-catalogue-preview-${selectedCategory.name}'),
                 category: selectedCategory,
                 onCategoryTap: widget.onCategoryTap,
                 onTestTap: widget.onTestTap,
@@ -250,7 +250,7 @@ class _CategoryChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '\u0024{category.name}, \u0024{category.totalCount} tests',
+      label: '${category.name}, ${category.totalCount} tests',
       child: TweenAnimationBuilder<Color?>(
         tween: ColorTween(
           end: selected ? HomeColors.primarySoft : Colors.white,
@@ -265,7 +265,7 @@ class _CategoryChip extends StatelessWidget {
           );
         },
         child: InkWell(
-          key: ValueKey('home-catalogue-category-\u0024{category.name}'),
+          key: ValueKey('home-catalogue-category-${category.name}'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(99),
           child: AnimatedContainer(
@@ -371,7 +371,7 @@ class _CategoryPreviewCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '\u0024{category.totalCount} tests',
+                        '${category.totalCount} tests',
                         style: const TextStyle(
                           color: HomeColors.navy,
                           fontSize: 12,
@@ -462,7 +462,7 @@ class _CatalogueTestRow extends StatelessWidget {
 
   String? get _metadata {
     final count = test.parameterCount;
-    if (count != null && count > 0) return '\u0024count parameters';
+    if (count != null && count > 0) return '$count parameters';
 
     final sample = test.sampleSourceLabel?.trim();
     if (sample != null && sample.isNotEmpty) return sample;
@@ -495,12 +495,12 @@ class _CatalogueTestRow extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '\u0024{test.displayName}, \u0024{test.priceSemanticsLabel}, '
-          '\u0024{test.collectionLabel}. View test details.',
+      label: '${test.displayName}, ${test.priceSemanticsLabel}, '
+          '${test.collectionLabel}. View test details.',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          key: ValueKey('home-catalogue-test-\u0024{test.id}'),
+          key: ValueKey('home-catalogue-test-${test.id}'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           splashColor: HomeColors.primary.withValues(alpha: .055),
