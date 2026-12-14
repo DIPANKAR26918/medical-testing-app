@@ -53,9 +53,9 @@ class _PrimaryBookingAction extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x1F1D4ED8),
-                  blurRadius: 15,
-                  offset: Offset(0, 7),
+                  color: Color(0x1C1D4D99),
+                  blurRadius: 17,
+                  offset: Offset(0, 6),
                 ),
               ],
             ),

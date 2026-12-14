@@ -233,6 +233,13 @@ class _PromoBannerCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: HomeColors.border),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x100F2D45),
+                  blurRadius: 16,
+                  offset: Offset(0, 5),
+                ),
+              ],
             ),
             child: Stack(
               fit: StackFit.expand,
