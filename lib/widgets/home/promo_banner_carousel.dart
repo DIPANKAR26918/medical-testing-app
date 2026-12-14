@@ -73,9 +73,8 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
     final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0).toDouble();
     final bannerHeight = (bannerWidth * .56).clamp(178.0, 226.0).toDouble();
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    // The artwork is intentionally decoded near its on-screen size. Capping
-    // decode density at 2x avoids allocating oversized bitmaps on high-DPI,
-    // lower-memory phones while keeping the text overlay crisp.
+    // Keep decode memory bounded independently of the phone's advertised
+    // density. This does not change the visible banner dimensions or motion.
     final imagePixelRatio = pixelRatio.clamp(1.0, 2.0).toDouble();
 
     return Column(
@@ -145,12 +144,15 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
             options: CarouselOptions(
               height: bannerHeight,
               viewportFraction: 1,
-              // Do not run a second, continuous animation while the user is
-              // vertically scrolling the home feed. Users can still swipe the
-              // banners manually; this avoids timer-driven frame work on
-              // entry-level devices.
-              autoPlay: false,
-              enableInfiniteScroll: false,
+              // Keep the existing automatic slide rotation and looping.
+              // The per-slide repaint boundary and bounded image decode are
+              // retained so the motion does not repaint the whole home feed.
+              autoPlay: true,
+              autoPlayInterval: const Duration(seconds: 5),
+              autoPlayAnimationDuration: const Duration(milliseconds: 620),
+              autoPlayCurve: Curves.easeInOutCubic,
+              enableInfiniteScroll: true,
+              pauseAutoPlayOnTouch: true,
               onPageChanged: (index, reason) {
                 if (_currentIndex != index) {
                   setState(() => _currentIndex = index);

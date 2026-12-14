@@ -71,14 +71,17 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   PageRoute<dynamic>? _pageRoute;
   int _feedRequestGeneration = 0;
   int _loggedSlowFrameSamples = 0;
+  DateTime? _homeScrollSampleUntil;
 
+  static const bool _frameDiagnosticsEnabled = kDebugMode || kProfileMode;
   static const Duration _slowFrameThreshold = Duration(milliseconds: 16);
+  static const Duration _homeScrollSamplingWindow = Duration(seconds: 8);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (kDebugMode) {
+    if (_frameDiagnosticsEnabled) {
       SchedulerBinding.instance.addTimingsCallback(_logHomeFrameTimings);
     }
     _catalogueViewState = ValueNotifier(const _HomeCatalogueViewState());
@@ -134,7 +137,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     _catalogueViewState.dispose();
     _activeOrders.dispose();
     appRouteObserver.unsubscribe(this);
-    if (kDebugMode) {
+    if (_frameDiagnosticsEnabled) {
       SchedulerBinding.instance.removeTimingsCallback(_logHomeFrameTimings);
     }
     WidgetsBinding.instance.removeObserver(this);
@@ -181,20 +184,33 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   }
 
   bool _onHomeScrollNotification(ScrollNotification notification) {
-    if (kDebugMode &&
+    if (_frameDiagnosticsEnabled &&
         notification is ScrollStartNotification &&
         notification.metrics.axis == Axis.vertical &&
         notification.depth == 0) {
-      // Keep the first sample window focused on actual home-feed scrolling,
-      // not on unrelated startup frames.
-      _loggedSlowFrameSamples = 0;
-      debugPrint('[TESTIFIED_FRAME] home vertical scroll sampling started');
+      final now = DateTime.now();
+      final activeWindow = _homeScrollSampleUntil;
+      if (activeWindow == null || now.isAfter(activeWindow)) {
+        // Start one bounded sampling window after the first real vertical
+        // gesture. Ignore startup frames and avoid resetting on every drag.
+        _loggedSlowFrameSamples = 0;
+        _homeScrollSampleUntil = now.add(_homeScrollSamplingWindow);
+        debugPrint(
+          '[TESTIFIED_FRAME] home vertical scroll sampling started '
+          '(8-second window)',
+        );
+      }
     }
     return false;
   }
 
   void _logHomeFrameTimings(List<FrameTiming> timings) {
-    if (!mounted || !widget.isVisible || _loggedSlowFrameSamples >= 30) {
+    final sampleUntil = _homeScrollSampleUntil;
+    if (!mounted ||
+        !widget.isVisible ||
+        sampleUntil == null ||
+        DateTime.now().isAfter(sampleUntil) ||
+        _loggedSlowFrameSamples >= 30) {
       return;
     }
 

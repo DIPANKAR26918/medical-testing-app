@@ -61,10 +61,7 @@ void main() {
     expect(selectedBanner, 0);
   });
 
-
-  testWidgets('promo banners stay user-controlled during vertical scrolling', (
-    tester,
-  ) async {
+  testWidgets('promo carousel automatically rotates and loops', (tester) async {
     tester.view.physicalSize = const Size(400, 850);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -83,18 +80,20 @@ void main() {
     expect(find.text('A clearer view of your health'), findsOneWidget);
     expect(find.text('01'), findsOneWidget);
 
-    // A passive carousel must not keep scheduling page animations while the
-    // surrounding home feed is being scrolled.
-    await tester.pump(const Duration(seconds: 6));
+    // The production carousel keeps its five-second autoplay cadence and
+    // 620 ms transition. A later slide becoming active guards against the
+    // animation being silently disabled again.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 620));
 
-    expect(find.text('A clearer view of your health'), findsOneWidget);
-    expect(find.text('01'), findsOneWidget);
+    expect(find.text('Your reports, in one place'), findsOneWidget);
+    expect(find.text('02'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('reports banner is the second slide', (tester) async {
+  testWidgets('reports banner remains available by manual swipe', (tester) async {
     tester.view.physicalSize = const Size(400, 850);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -124,5 +123,6 @@ void main() {
     await tester.pump();
 
     expect(selectedBanner, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

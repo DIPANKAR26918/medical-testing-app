@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medical_diagnostic_app/widgets/home/search_command_bar.dart';
 
 void main() {
-  testWidgets('home search hint stays static instead of animating on a timer', (
+  testWidgets('home search hint keeps its rotating slide/fade animation', (
     tester,
   ) async {
     var tapped = false;
@@ -16,15 +16,14 @@ void main() {
       ),
     );
 
-    const hint = 'Search tests, e.g. CBC, Thyroid, Vitamin D';
-    expect(find.text(hint), findsOneWidget);
+    expect(find.text('Search for CBC, Thyroid, Vitamin D...'), findsOneWidget);
+    expect(find.byType(AnimatedSwitcher), findsOneWidget);
 
-    // Advance well beyond the old 3.5-second timer interval. The hint must not
-    // change or schedule a slide/fade transition while the home feed is idle.
-    await tester.pump(const Duration(seconds: 14));
-
-    expect(find.text(hint), findsOneWidget);
-    expect(find.byType(AnimatedSwitcher), findsNothing);
+    // The hint still advances on its original 3.5-second cadence.
+    await tester.pump(const Duration(milliseconds: 3500));
+    expect(find.text('Search blood tests'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('Search blood tests'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const ValueKey('home-search-command-bar')));
