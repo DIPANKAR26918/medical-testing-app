@@ -52,26 +52,9 @@ class CategoriesSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'EXPLORE BY HEALTH NEED',
-                      style: TextStyle(
-                        color: HomeColors.primary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      'Browse by Health Concern',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: HomeTextStyles.sectionTitle,
-                    ),
-                  ],
+                child: Text(
+                  'Health concerns',
+                  style: HomeTextStyles.sectionTitle,
                 ),
               ),
               const SizedBox(width: 10),
@@ -79,20 +62,7 @@ class CategoriesSection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 5),
-        const Padding(
-          padding: EdgeInsets.only(right: 20),
-          child: Text(
-            'Find tests grouped around what matters to you.',
-            style: TextStyle(
-              color: HomeColors.textSecondary,
-              fontSize: 12,
-              height: 1.35,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         SizedBox(
           height: 145,
           child: ListView.separated(
@@ -151,7 +121,7 @@ class _ViewAllConcernsButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'All concerns',
+                  'View all',
                   style: TextStyle(
                     color: HomeColors.primaryDark,
                     fontSize: 11,
@@ -194,12 +164,13 @@ class _HealthConcernCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(18);
-    final cardColor = Color.lerp(backgroundColor, Colors.white, .18)!;
-    final borderColor = Color.lerp(backgroundColor, HomeColors.border, .62)!;
+    final highlightColor = Color.lerp(backgroundColor, Colors.white, .06)!;
+    final lowerColor = Color.lerp(backgroundColor, Colors.white, .24)!;
+    final borderColor = Color.lerp(backgroundColor, HomeColors.border, .56)!;
 
     return Semantics(
       button: onTap != null,
-      label: '$name. Explore related tests.',
+      label: name,
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -207,9 +178,13 @@ class _HealthConcernCard extends StatelessWidget {
         child: Ink(
           width: 151,
           decoration: BoxDecoration(
-            color: cardColor,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [highlightColor, lowerColor],
+            ),
             borderRadius: radius,
-            border: Border.all(color: borderColor),
+            border: Border.all(color: borderColor, width: .9),
           ),
           child: InkWell(
             onTap: onTap,
@@ -219,7 +194,7 @@ class _HealthConcernCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned(
-                    top: 5,
+                    top: 4,
                     right: 7,
                     child: _ConcernArtwork(
                       imagePath: imagePath,
@@ -230,44 +205,18 @@ class _HealthConcernCard extends StatelessWidget {
                   Positioned(
                     left: 12,
                     right: 10,
-                    bottom: 11,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: HomeColors.navy,
-                            fontSize: 13,
-                            height: 1.15,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -.15,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Explore',
-                              style: TextStyle(
-                                color: HomeColors.primaryDark,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_outward_rounded,
-                              color: HomeColors.primaryDark,
-                              size: 12,
-                            ),
-                          ],
-                        ),
-                      ],
+                    bottom: 13,
+                    child: Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: HomeColors.navy,
+                        fontSize: 13.5,
+                        height: 1.15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -.15,
+                      ),
                     ),
                   ),
                 ],
@@ -297,22 +246,22 @@ class _ConcernArtwork extends StatelessWidget {
       return Icon(
         icon ?? Icons.medical_services_outlined,
         color: iconColor,
-        size: 48,
+        size: 52,
       );
     }
 
     return Image.asset(
       imagePath!,
-      width: 82,
-      height: 82,
+      width: 90,
+      height: 90,
       fit: BoxFit.contain,
-      cacheWidth: 164,
+      cacheWidth: 180,
       filterQuality: FilterQuality.medium,
       errorBuilder: (context, error, stackTrace) {
         return Icon(
           icon ?? Icons.medical_services_outlined,
           color: iconColor,
-          size: 48,
+          size: 52,
         );
       },
     );

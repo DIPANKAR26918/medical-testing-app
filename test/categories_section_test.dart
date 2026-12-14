@@ -30,11 +30,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Browse by Health Concern'), findsOneWidget);
+    expect(find.text('Health concerns'), findsOneWidget);
+    expect(find.text('View all'), findsOneWidget);
+    expect(find.text('EXPLORE BY HEALTH NEED'), findsNothing);
     expect(
       find.text('Find tests grouped around what matters to you.'),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.text('Explore'), findsNothing);
 
     final bloodCard = find.byKey(
       const ValueKey('health-concern-card-Blood Tests'),
@@ -46,7 +49,6 @@ void main() {
       find.byKey(const ValueKey('health-concern-card-Health Packages')),
       findsOneWidget,
     );
-    expect(find.text('All concerns'), findsOneWidget);
 
     await tester.tap(bloodCard);
     await tester.pump();
@@ -54,7 +56,7 @@ void main() {
     expect(selectedCategory, 'Blood Tests');
   });
 
-  testWidgets('all concerns action opens the complete category list', (
+  testWidgets('view all action opens the complete category list', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -75,7 +77,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('All concerns'));
+    await tester.tap(find.text('View all'));
     await tester.pump();
 
     expect(opened, isTrue);
