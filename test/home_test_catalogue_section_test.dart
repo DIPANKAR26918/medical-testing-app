@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Fasting Blood Glucose'), findsOneWidget);
     expect(find.text('TSH'), findsOneWidget);
     expect(find.text('Popular'), findsNothing);
-    expect(find.text('Same day'), findsNWidgets(2));
+    expect(find.text('Same day'), findsNWidgets(3));
     expect(find.text('20% off'), findsNothing);
     expect(find.byKey(const ValueKey('home-catalogue-test-cbc')), findsOneWidget);
     expect(tester.takeException(), isNull);
