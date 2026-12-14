@@ -175,7 +175,7 @@ class _CatalogueCategoryGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visibleTests = category.tests.take(4).toList(growable: false);
+    final visibleTests = category.tests.take(3).toList(growable: false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
