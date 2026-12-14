@@ -48,7 +48,7 @@ class _PrimaryBookingAction extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [Color(0xFF1D55C7), Color(0xFF2F78E8)],
+                colors: [Color(0xFF2456A6), Color(0xFF3974C8)],
               ),
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
@@ -157,7 +157,7 @@ class _PrescriptionAction extends StatelessWidget {
       button: true,
       label: 'Have a prescription? Upload it for a test review.',
       child: Material(
-        color: const Color(0xFFEEF4FF),
+        color: HomeColors.secondarySoft,
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
           onTap: onTap,
@@ -168,7 +168,7 @@ class _PrescriptionAction extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFDCE7F8)),
+              border: Border.all(color: const Color(0xFFD5E9E2)),
             ),
             child: Row(
               children: [
@@ -182,7 +182,7 @@ class _PrescriptionAction extends StatelessWidget {
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.description_outlined,
-                    color: HomeColors.primary,
+                    color: HomeColors.secondaryDark,
                     size: 21,
                   ),
                 ),
@@ -229,7 +229,7 @@ class _PrescriptionAction extends StatelessWidget {
                 const SizedBox(width: 3),
                 const Icon(
                   Icons.arrow_forward_rounded,
-                  color: HomeColors.primary,
+                  color: HomeColors.secondaryDark,
                   size: 16,
                 ),
               ],
