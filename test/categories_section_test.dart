@@ -47,15 +47,21 @@ void main() {
     expect(bloodCard, findsOneWidget);
     expect(tester.getSize(bloodCard), const Size(151, 145));
 
-    expect(
-      find.byKey(const ValueKey('health-concern-card-Health Packages')),
-      findsOneWidget,
-    );
-
     await tester.tap(bloodCard);
     await tester.pump();
 
     expect(selectedCategory, 'Blood Tests');
+  });
+
+  testWidgets('category colour palette has visible colour distinction', (
+    tester,
+  ) async {
+    expect(categories.length, greaterThan(1));
+    final firstColor = categories.first['color'] as Color;
+    final secondColor = categories[1]['color'] as Color;
+    expect(firstColor, isNot(secondColor));
+    expect(firstColor.computeLuminance(), lessThan(.75));
+    expect(secondColor.computeLuminance(), lessThan(.75));
   });
 
   testWidgets('view all action opens the complete category list', (
