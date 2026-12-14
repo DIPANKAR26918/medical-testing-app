@@ -90,7 +90,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
             height: 56.0,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: const Color(0xFFE0E8E2)),
+              border: Border.all(color: const Color(0xFFDDE6F0)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
