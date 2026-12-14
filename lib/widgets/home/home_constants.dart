@@ -8,9 +8,9 @@ class HomeColors {
   HomeColors._();
 
   // ── Brand / Clinical ──────────────────────────────────────────────
-  // Three expressive accents: clinical blue for primary actions, teal for
-  // supportive care, and muted rose for small moments of emphasis. Neutrals
-  // carry most of the canvas so colour has room to breathe.
+  // A clear, blue-led system: clinical blue owns primary actions, slate blue
+  // provides a quieter secondary voice, and muted rose adds restrained warmth.
+  // Cool neutrals carry most of the canvas so the accents stay intentional.
   static const Color primary = Color(0xFF2862B8);
   static const Color primaryDark = Color(0xFF1D4D99);
   static const Color primarySoft = Color(0xFFEEF3FA);
@@ -19,9 +19,9 @@ class HomeColors {
   static const Color navyDark = Color(0xFF142236);
   static const Color orange = Color(0xFFF97316);
   static const Color orangeLight = Color(0xFFFFF1E7);
-  static const Color secondary = Color(0xFF188579);
-  static const Color secondaryDark = Color(0xFF126B63);
-  static const Color secondarySoft = Color(0xFFEAF5F2);
+  static const Color secondary = Color(0xFF557EA8);
+  static const Color secondaryDark = Color(0xFF3D638A);
+  static const Color secondarySoft = Color(0xFFEEF3F9);
   static const Color accent = Color(0xFFC56F76);
   static const Color accentDark = Color(0xFFA85562);
   static const Color accentSoft = Color(0xFFF8ECEE);
@@ -30,9 +30,9 @@ class HomeColors {
   static const Color success = Color(0xFF23806D);
   static const Color successBg = Color(0xFFEAF5F2);
   static const Color danger = Color(0xFFC45D69);
-  static const Color healingGreen = Color(0xFF188579);
-  static const Color mint = Color(0xFF188579);
-  static const Color mintSoft = Color(0xFFEAF5F2);
+  static const Color healingGreen = Color(0xFF557EA8);
+  static const Color mint = Color(0xFF557EA8);
+  static const Color mintSoft = Color(0xFFEEF3F9);
   static const Color lavender = Color(0xFF7C3AED);
   static const Color lavenderBg = Color(0xFFF5F3FF);
 
@@ -42,19 +42,19 @@ class HomeColors {
   static const Color statusBlue = Color(0xFF2862B8);
 
   // ── Backgrounds ────────────────────────────────────────────────────
-  static const Color background = Color(0xFFF7F8F6);
-  static const Color surfaceAlt = Color(0xFFF1F3F0);
-  static const Color surfaceTeal = Color(0xFFEDF5F1);
-  static const Color bgTop = Color(0xFFF2F6F2);
+  static const Color background = Color(0xFFF6F8FC);
+  static const Color surfaceAlt = Color(0xFFF0F3F8);
+  static const Color surfaceTeal = Color(0xFFEEF3F8);
+  static const Color bgTop = Color(0xFFF0F4FA);
   static const Color bgMid = background;
-  static const Color bgBottom = Color(0xFFFAF9F6);
+  static const Color bgBottom = Color(0xFFFAFBFD);
 
   // ── Surfaces ───────────────────────────────────────────────────────
   static const Color cardWhite = Color(0xFFFFFFFF);
   static const Color surfaceGlass = Color(0xD9FFFFFF); // white at ~85%
-  static const Color surfaceSoft = Color(0xFFF3F6F2);
-  static const Color border = Color(0xFFE3E8E4);
-  static const Color borderLight = Color(0xFFEDF0ED);
+  static const Color surfaceSoft = Color(0xFFF3F6FB);
+  static const Color border = Color(0xFFE2E8F0);
+  static const Color borderLight = Color(0xFFEDF1F6);
   static const Color shadow = Color(0x0C000000); // ~5% black
 
   // ── Text ───────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ class HomeDecorations {
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: colors ?? [Colors.white, const Color(0xFFF5FAFB)],
+      colors: colors ?? [Colors.white, const Color(0xFFF4F7FC)],
     ),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: HomeColors.border),
