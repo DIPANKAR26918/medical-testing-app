@@ -215,7 +215,7 @@ class _PopularTestRow extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: MedicalCategoryIllustration(
                     category: test.category,
-                    color: HomeColors.primary,
+                    color: HomeColors.secondary,
                   ),
                 ),
                 const SizedBox(width: 11),
