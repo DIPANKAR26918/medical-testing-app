@@ -4,7 +4,7 @@ import 'package:medical_diagnostic_app/models/medical_test.dart';
 import 'package:medical_diagnostic_app/widgets/home/home_test_catalogue_section.dart';
 
 void main() {
-  testWidgets('catalogue previews several tests across each category', (
+  testWidgets('category selector changes the visible test preview', (
     tester,
   ) async {
     String? openedCategory;
@@ -28,31 +28,45 @@ void main() {
       ),
     );
 
-    expect(find.text('Explore diagnostic tests'), findsOneWidget);
+    expect(find.text('Browse diagnostic tests'), findsOneWidget);
     expect(find.text('Blood Tests'), findsOneWidget);
     expect(find.text('Thyroid'), findsOneWidget);
+    expect(find.text('31 tests available'), findsOneWidget);
     expect(find.text('Complete Blood Count'), findsOneWidget);
     expect(find.text('Fasting Blood Glucose'), findsOneWidget);
-    expect(find.text('TSH'), findsOneWidget);
+    expect(find.text('TSH'), findsNothing);
     expect(find.text('Popular'), findsNothing);
-    expect(find.text('Same day'), findsNWidgets(2));
     expect(find.text('20% off'), findsNothing);
-    expect(find.byKey(const ValueKey('home-catalogue-test-cbc')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-catalogue-preview-Blood Tests')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byKey(const ValueKey('home-catalogue-category-Blood Tests')));
-    expect(openedCategory, 'Blood Tests');
+    await tester.tap(
+      find.byKey(const ValueKey('home-catalogue-category-Thyroid')),
+    );
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('home-catalogue-test-cbc')));
-    expect(openedTest, 'cbc');
+    expect(find.text('TSH'), findsOneWidget);
+    expect(find.text('Complete Blood Count'), findsNothing);
+    expect(find.text('8 tests available'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-catalogue-preview-Thyroid')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('home-catalogue-test-tsh')));
+    expect(openedTest, 'tsh');
+
+    await tester.tap(find.byKey(const ValueKey('home-catalogue-view-category')));
+    expect(openedCategory, 'Thyroid');
 
     await tester.tap(find.text('All tests'));
     expect(openedAllTests, isTrue);
   });
 
-  testWidgets('catalogue rows remain legible on a compact phone', (
-    tester,
-  ) async {
+  testWidgets('catalogue remains legible on a compact phone', (tester) async {
     tester.view.physicalSize = const Size(360, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -95,7 +109,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Specialised Hormone and Fertility Investigations'), findsOneWidget);
-    expect(find.text('Comprehensive Endocrine and Reproductive Hormone Profile'), findsOneWidget);
+    expect(
+      find.text('Comprehensive Endocrine and Reproductive Hormone Profile'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }
@@ -156,6 +173,7 @@ MedicalTest _test({
     'mrp': mrp,
     'reporting_time': 'Same day',
     'parameter_count': parameterCount,
+    'sample_source_label': 'Blood sample',
     'home_collection_available': true,
     'lab_visit_required': false,
     'special_handling_required': false,
