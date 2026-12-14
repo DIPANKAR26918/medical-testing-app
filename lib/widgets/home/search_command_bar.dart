@@ -1,76 +1,37 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+
 import '../../screens/search_screen.dart';
 import 'home_constants.dart';
 
-class SearchCommandBar extends StatefulWidget {
+/// A static search entry point: hint text stays quiet while the home feed
+/// scrolls, instead of scheduling a timer and recurring transition animations.
+class SearchCommandBar extends StatelessWidget {
   const SearchCommandBar({super.key, this.onTap});
+
   final VoidCallback? onTap;
 
-  @override
-  State<SearchCommandBar> createState() => _SearchCommandBarState();
-}
-
-class _SearchCommandBarState extends State<SearchCommandBar> {
-  final List<String> _hints = [
-    'Search for CBC, Thyroid, Vitamin D...',
-    'Search blood tests',
-    'Search diabetes screening',
-    'Search full body checkup',
-    'Search liver function tests',
-    'Search kidney profile',
-  ];
-
-  int _currentIndex = 0;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _startAnimation();
-  }
-
-  void _startAnimation() {
-    _timer = Timer.periodic(const Duration(milliseconds: 3500), (timer) {
-      if (mounted) {
-        setState(() {
-          _currentIndex = (_currentIndex + 1) % _hints.length;
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
   void _handleTap(BuildContext context) {
-    if (widget.onTap != null) {
-      widget.onTap!();
-    } else {
-      Navigator.of(context).push(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const SearchScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            const begin = Offset(1.0, 0.0);
-            const end = Offset.zero;
-            const curve = Curves.easeInOut;
-
-            var tween = Tween(
-              begin: begin,
-              end: end,
-            ).chain(CurveTween(curve: curve));
-            var offsetAnimation = animation.drive(tween);
-
-            return SlideTransition(position: offsetAnimation, child: child);
-          },
-          transitionDuration: const Duration(milliseconds: 300),
-        ),
-      );
+    final callback = onTap;
+    if (callback != null) {
+      callback();
+      return;
     }
+
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const SearchScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final offset = Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+
+          return SlideTransition(position: offset, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 300),
+      ),
+    );
   }
 
   @override
@@ -81,16 +42,17 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
       button: true,
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
+          key: const ValueKey('home-search-command-bar'),
           onTap: () => _handleTap(context),
-          borderRadius: BorderRadius.circular(16.0),
+          borderRadius: BorderRadius.circular(16),
           splashColor: HomeColors.secondary.withValues(alpha: 0.08),
           highlightColor: HomeColors.secondary.withValues(alpha: 0.04),
           child: Container(
-            height: 56.0,
+            height: 56,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16.0),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: const Color(0xFFDDE6F0)),
               boxShadow: [
                 BoxShadow(
@@ -101,50 +63,24 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                 ),
               ],
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: const Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.search_rounded,
-                  size: 22.0,
+                  size: 22,
                   color: HomeColors.secondary,
                 ),
-                const SizedBox(width: 11.0),
+                SizedBox(width: 11),
                 Expanded(
-                  child: ClipRRect(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 700),
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) {
-                            final offsetAnimation = Tween<Offset>(
-                              begin: child.key == ValueKey<int>(_currentIndex)
-                                  ? const Offset(0.0, 0.5)
-                                  : const Offset(0.0, -0.5),
-                              end: Offset.zero,
-                            ).animate(animation);
-
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: offsetAnimation,
-                                child: child,
-                              ),
-                            );
-                          },
-                      child: Align(
-                        key: ValueKey<int>(_currentIndex),
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _hints[_currentIndex],
-                          style: const TextStyle(
-                            fontSize: 14.0,
-                            fontWeight: FontWeight.w400,
-                            color: HomeColors.textMuted,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                  child: Text(
+                    'Search tests, e.g. CBC, Thyroid, Vitamin D',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: HomeColors.textMuted,
                     ),
                   ),
                 ),

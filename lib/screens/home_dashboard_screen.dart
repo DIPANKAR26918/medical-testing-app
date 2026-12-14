@@ -1,4 +1,8 @@
+import 'dart:ui' show FrameTiming;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import '../models/index.dart';
 import '../services/index.dart';
 import '../utils/app_route_observer.dart';
@@ -66,11 +70,17 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   DateTime? _tabHiddenAt;
   PageRoute<dynamic>? _pageRoute;
   int _feedRequestGeneration = 0;
+  int _loggedSlowFrameSamples = 0;
+
+  static const Duration _slowFrameThreshold = Duration(milliseconds: 16);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (kDebugMode) {
+      SchedulerBinding.instance.addTimingsCallback(_logHomeFrameTimings);
+    }
     _catalogueViewState = ValueNotifier(const _HomeCatalogueViewState());
     _activeOrders = ValueNotifier(const <Order>[]);
     _profileFuture = _loadProfile();
@@ -124,6 +134,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     _catalogueViewState.dispose();
     _activeOrders.dispose();
     appRouteObserver.unsubscribe(this);
+    if (kDebugMode) {
+      SchedulerBinding.instance.removeTimingsCallback(_logHomeFrameTimings);
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -166,6 +179,48 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       _loadActiveOrders();
     }
   }
+
+  bool _onHomeScrollNotification(ScrollNotification notification) {
+    if (kDebugMode &&
+        notification is ScrollStartNotification &&
+        notification.metrics.axis == Axis.vertical &&
+        notification.depth == 0) {
+      // Keep the first sample window focused on actual home-feed scrolling,
+      // not on unrelated startup frames.
+      _loggedSlowFrameSamples = 0;
+      debugPrint('[TESTIFIED_FRAME] home vertical scroll sampling started');
+    }
+    return false;
+  }
+
+  void _logHomeFrameTimings(List<FrameTiming> timings) {
+    if (!mounted || !widget.isVisible || _loggedSlowFrameSamples >= 30) {
+      return;
+    }
+
+    for (final timing in timings) {
+      final build = timing.buildDuration;
+      final raster = timing.rasterDuration;
+      final total = timing.totalSpan;
+
+      if (build < _slowFrameThreshold &&
+          raster < _slowFrameThreshold &&
+          total < _slowFrameThreshold) {
+        continue;
+      }
+
+      debugPrint(
+        '[TESTIFIED_FRAME] UI/build=${_milliseconds(build)}ms '
+        'raster/GPU=${_milliseconds(raster)}ms '
+        'total=${_milliseconds(total)}ms',
+      );
+      _loggedSlowFrameSamples++;
+      if (_loggedSlowFrameSamples >= 30) return;
+    }
+  }
+
+  String _milliseconds(Duration duration) =>
+      (duration.inMicroseconds / 1000).toStringAsFixed(1);
 
   DateTime _now() => widget.now?.call() ?? DateTime.now();
 
@@ -314,7 +369,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         // The home shell is independent of the catalogue request. Show
         // navigation, search and booking actions immediately, then fill in
         // catalogue-dependent content when the request completes.
-        child: _buildHomeContent(),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onHomeScrollNotification,
+          child: _buildHomeContent(),
+        ),
       ),
     );
   }
