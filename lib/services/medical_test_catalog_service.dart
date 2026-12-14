@@ -28,8 +28,8 @@ class MedicalTestCatalogService implements MedicalTestSearchRepository {
       'sample_collection_note';
 
   Future<HomeMedicalTestFeed> fetchHomeFeed({
-    int categoryLimit = 8,
-    int testsPerCategory = 4,
+    int categoryLimit = 12,
+    int testsPerCategory = 3,
   }) async {
     final response = await _client.rpc(
       'get_home_medical_test_feed',
