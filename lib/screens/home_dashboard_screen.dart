@@ -180,6 +180,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     }
   }
 
+  bool _onHomeScrollNotification(ScrollNotification notification) {
+    if (kDebugMode &&
+        notification is ScrollStartNotification &&
+        notification.metrics.axis == Axis.vertical &&
+        notification.depth == 0) {
+      // Keep the first sample window focused on actual home-feed scrolling,
+      // not on unrelated startup frames.
+      _loggedSlowFrameSamples = 0;
+      debugPrint('[TESTIFIED_FRAME] home vertical scroll sampling started');
+    }
+    return false;
+  }
+
   void _logHomeFrameTimings(List<FrameTiming> timings) {
     if (!mounted || !widget.isVisible || _loggedSlowFrameSamples >= 30) {
       return;
@@ -356,7 +369,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         // The home shell is independent of the catalogue request. Show
         // navigation, search and booking actions immediately, then fill in
         // catalogue-dependent content when the request completes.
-        child: _buildHomeContent(),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onHomeScrollNotification,
+          child: _buildHomeContent(),
+        ),
       ),
     );
   }
