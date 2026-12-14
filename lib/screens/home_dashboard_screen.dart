@@ -1,3 +1,6 @@
+import 'dart:ui' show FrameTiming;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/index.dart';
 import '../services/index.dart';
@@ -66,11 +69,17 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   DateTime? _tabHiddenAt;
   PageRoute<dynamic>? _pageRoute;
   int _feedRequestGeneration = 0;
+  int _loggedSlowFrameSamples = 0;
+
+  static const Duration _slowFrameThreshold = Duration(milliseconds: 16);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (kDebugMode) {
+      SchedulerBinding.instance.addTimingsCallback(_logHomeFrameTimings);
+    }
     _catalogueViewState = ValueNotifier(const _HomeCatalogueViewState());
     _activeOrders = ValueNotifier(const <Order>[]);
     _profileFuture = _loadProfile();
@@ -124,6 +133,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     _catalogueViewState.dispose();
     _activeOrders.dispose();
     appRouteObserver.unsubscribe(this);
+    if (kDebugMode) {
+      SchedulerBinding.instance.removeTimingsCallback(_logHomeFrameTimings);
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -166,6 +178,35 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       _loadActiveOrders();
     }
   }
+
+  void _logHomeFrameTimings(List<FrameTiming> timings) {
+    if (!mounted || !widget.isVisible || _loggedSlowFrameSamples >= 30) {
+      return;
+    }
+
+    for (final timing in timings) {
+      final build = timing.buildDuration;
+      final raster = timing.rasterDuration;
+      final total = timing.totalSpan;
+
+      if (build < _slowFrameThreshold &&
+          raster < _slowFrameThreshold &&
+          total < _slowFrameThreshold) {
+        continue;
+      }
+
+      debugPrint(
+        '[TESTIFIED_FRAME] UI/build=${_milliseconds(build)}ms '
+        'raster/GPU=${_milliseconds(raster)}ms '
+        'total=${_milliseconds(total)}ms',
+      );
+      _loggedSlowFrameSamples++;
+      if (_loggedSlowFrameSamples >= 30) return;
+    }
+  }
+
+  String _milliseconds(Duration duration) =>
+      (duration.inMicroseconds / 1000).toStringAsFixed(1);
 
   DateTime _now() => widget.now?.call() ?? DateTime.now();
 
