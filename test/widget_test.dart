@@ -23,7 +23,7 @@ import 'package:medical_diagnostic_app/utils/test_pricing.dart';
 import 'package:medical_diagnostic_app/utils/validators_helpers.dart';
 
 void main() {
-  test('Home palette stays blue-led over cool neutral surfaces', () {
+  test('Home palette balances clinical blue with a warm supporting accent', () {
     expect(HomeColors.primary, isNot(HomeColors.secondary));
     expect(HomeColors.primary, isNot(HomeColors.accent));
     expect(HomeColors.secondary, isNot(HomeColors.accent));
@@ -31,6 +31,7 @@ void main() {
     expect(HomeColors.secondary.green, greaterThan(HomeColors.secondary.red));
     expect(HomeColors.background.computeLuminance(), greaterThan(.9));
     expect(HomeColors.surfaceAlt.computeLuminance(), greaterThan(.85));
+    expect(HomeColors.accentSoft.computeLuminance(), greaterThan(.85));
   });
 
   test('Prescription approval status opens the focused review flow', () {
@@ -562,6 +563,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Have a prescription?'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Material && widget.color == HomeColors.accentSoft,
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Book a test'));
     await tester.pump();

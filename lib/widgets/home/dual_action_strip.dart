@@ -157,18 +157,18 @@ class _PrescriptionAction extends StatelessWidget {
       button: true,
       label: 'Have a prescription? Upload it for a test review.',
       child: Material(
-        color: HomeColors.secondarySoft,
+        color: HomeColors.accentSoft,
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(17),
-          splashColor: HomeColors.secondary.withValues(alpha: .08),
+          splashColor: HomeColors.accent.withValues(alpha: .10),
           child: Container(
             constraints: const BoxConstraints(minHeight: 76),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFDCE6F1)),
+              border: Border.all(color: const Color(0xFFF0DDE1)),
             ),
             child: Row(
               children: [
@@ -182,7 +182,7 @@ class _PrescriptionAction extends StatelessWidget {
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.description_outlined,
-                    color: HomeColors.secondaryDark,
+                    color: HomeColors.accentDark,
                     size: 21,
                   ),
                 ),
@@ -221,7 +221,7 @@ class _PrescriptionAction extends StatelessWidget {
                 const Text(
                   'Upload',
                   style: TextStyle(
-                    color: HomeColors.secondaryDark,
+                    color: HomeColors.accentDark,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -229,7 +229,7 @@ class _PrescriptionAction extends StatelessWidget {
                 const SizedBox(width: 3),
                 const Icon(
                   Icons.arrow_forward_rounded,
-                  color: HomeColors.secondaryDark,
+                  color: HomeColors.accentDark,
                   size: 16,
                 ),
               ],

@@ -8,9 +8,9 @@ class HomeColors {
   HomeColors._();
 
   // ── Brand / Clinical ──────────────────────────────────────────────
-  // A clear, blue-led system: clinical blue owns primary actions, slate blue
-  // provides a quieter secondary voice, and muted rose adds restrained warmth.
-  // Cool neutrals carry most of the canvas so the accents stay intentional.
+  // A balanced clinical system: blue leads primary actions, slate blue supports
+  // navigation and utility cues, and muted rose distinguishes the prescription
+  // path. Neutral surfaces keep the page calm while section accents add rhythm.
   static const Color primary = Color(0xFF2862B8);
   static const Color primaryDark = Color(0xFF1D4D99);
   static const Color primarySoft = Color(0xFFEEF3FA);
@@ -42,19 +42,19 @@ class HomeColors {
   static const Color statusBlue = Color(0xFF2862B8);
 
   // ── Backgrounds ────────────────────────────────────────────────────
-  static const Color background = Color(0xFFF6F8FC);
-  static const Color surfaceAlt = Color(0xFFF0F3F8);
-  static const Color surfaceTeal = Color(0xFFEEF3F8);
-  static const Color bgTop = Color(0xFFF0F4FA);
+  static const Color background = Color(0xFFF7F8FA);
+  static const Color surfaceAlt = Color(0xFFF1F3F6);
+  static const Color surfaceTeal = Color(0xFFEFF3F7);
+  static const Color bgTop = Color(0xFFF2F5F8);
   static const Color bgMid = background;
-  static const Color bgBottom = Color(0xFFFAFBFD);
+  static const Color bgBottom = Color(0xFFFAFBFC);
 
   // ── Surfaces ───────────────────────────────────────────────────────
   static const Color cardWhite = Color(0xFFFFFFFF);
   static const Color surfaceGlass = Color(0xD9FFFFFF); // white at ~85%
-  static const Color surfaceSoft = Color(0xFFF3F6FB);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color borderLight = Color(0xFFEDF1F6);
+  static const Color surfaceSoft = Color(0xFFF4F6F9);
+  static const Color border = Color(0xFFE4E8EE);
+  static const Color borderLight = Color(0xFFEDF0F4);
   static const Color shadow = Color(0x0C000000); // ~5% black
 
   // ── Text ───────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ class HomeDecorations {
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: colors ?? [Colors.white, const Color(0xFFF4F7FC)],
+      colors: colors ?? [Colors.white, const Color(0xFFF5F7FA)],
     ),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: HomeColors.border),
