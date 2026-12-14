@@ -1,17 +1,51 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../screens/search_screen.dart';
 import 'home_constants.dart';
 
-/// A static search entry point: hint text stays quiet while the home feed
-/// scrolls, instead of scheduling a timer and recurring transition animations.
-class SearchCommandBar extends StatelessWidget {
+/// The search hint rotates inside its own small subtree. Updating the hint
+/// does not rebuild the rest of the home header or its decorated surface.
+class SearchCommandBar extends StatefulWidget {
   const SearchCommandBar({super.key, this.onTap});
 
   final VoidCallback? onTap;
 
+  @override
+  State<SearchCommandBar> createState() => _SearchCommandBarState();
+}
+
+class _SearchCommandBarState extends State<SearchCommandBar> {
+  static const List<String> _hints = [
+    'Search for CBC, Thyroid, Vitamin D...',
+    'Search blood tests',
+    'Search diabetes screening',
+    'Search full body checkup',
+    'Search liver function tests',
+    'Search kidney profile',
+  ];
+
+  final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
+  Timer? _hintTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _hintTimer = Timer.periodic(const Duration(milliseconds: 3500), (_) {
+      _currentIndex.value = (_currentIndex.value + 1) % _hints.length;
+    });
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    _currentIndex.dispose();
+    super.dispose();
+  }
+
   void _handleTap(BuildContext context) {
-    final callback = onTap;
+    final callback = widget.onTap;
     if (callback != null) {
       callback();
       return;
@@ -64,23 +98,57 @@ class SearchCommandBar extends StatelessWidget {
               ],
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.search_rounded,
                   size: 22,
                   color: HomeColors.secondary,
                 ),
-                SizedBox(width: 11),
+                const SizedBox(width: 11),
                 Expanded(
-                  child: Text(
-                    'Search tests, e.g. CBC, Thyroid, Vitamin D',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: HomeColors.textMuted,
+                  child: RepaintBoundary(
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _currentIndex,
+                      builder: (context, currentIndex, child) {
+                        return ClipRRect(
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 700),
+                            transitionBuilder:
+                                (Widget child, Animation<double> animation) {
+                                  final offsetAnimation = Tween<Offset>(
+                                    begin:
+                                        child.key == ValueKey<int>(currentIndex)
+                                            ? const Offset(0, 0.5)
+                                            : const Offset(0, -0.5),
+                                    end: Offset.zero,
+                                  ).animate(animation);
+
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: offsetAnimation,
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                            child: Align(
+                              key: ValueKey<int>(currentIndex),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                _hints[currentIndex],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                  color: HomeColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
