@@ -18,7 +18,7 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
     'Search diabetes screening',
     'Search full body checkup',
     'Search liver function tests',
-    'Search kidney profile'
+    'Search kidney profile',
   ];
 
   int _currentIndex = 0;
@@ -52,19 +52,20 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
     } else {
       Navigator.of(context).push(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const SearchScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const SearchScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             const begin = Offset(1.0, 0.0);
             const end = Offset.zero;
             const curve = Curves.easeInOut;
 
-            var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+            var tween = Tween(
+              begin: begin,
+              end: end,
+            ).chain(CurveTween(curve: curve));
             var offsetAnimation = animation.drive(tween);
 
-            return SlideTransition(
-              position: offsetAnimation,
-              child: child,
-            );
+            return SlideTransition(position: offsetAnimation, child: child);
           },
           transitionDuration: const Duration(milliseconds: 300),
         ),
@@ -113,22 +114,23 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                   child: ClipRRect(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 700),
-                      transitionBuilder: (Widget child, Animation<double> animation) {
-                        final offsetAnimation = Tween<Offset>(
-                          begin: child.key == ValueKey<int>(_currentIndex)
-                              ? const Offset(0.0, 0.5)
-                              : const Offset(0.0, -0.5),
-                          end: Offset.zero,
-                        ).animate(animation);
+                      transitionBuilder:
+                          (Widget child, Animation<double> animation) {
+                            final offsetAnimation = Tween<Offset>(
+                              begin: child.key == ValueKey<int>(_currentIndex)
+                                  ? const Offset(0.0, 0.5)
+                                  : const Offset(0.0, -0.5),
+                              end: Offset.zero,
+                            ).animate(animation);
 
-                        return FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(
-                            position: offsetAnimation,
-                            child: child,
-                          ),
-                        );
-                      },
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: offsetAnimation,
+                                child: child,
+                              ),
+                            );
+                          },
                       child: Align(
                         key: ValueKey<int>(_currentIndex),
                         alignment: Alignment.centerLeft,
@@ -144,21 +146,6 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: HomeColors.secondary,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 17,
                   ),
                 ),
               ],
