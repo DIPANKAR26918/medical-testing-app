@@ -327,7 +327,6 @@ class _CategoryPreviewCard extends StatelessWidget {
     final categoryStyle = medicalTestCategoryStyle(category.name);
 
     return Container(
-      key: key,
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
