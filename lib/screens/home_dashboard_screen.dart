@@ -48,7 +48,7 @@ class HomeDashboardScreen extends StatefulWidget {
 }
 
 class _HomeDashboardScreenState extends State<HomeDashboardScreen>
-    with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
+    with WidgetsBindingObserver, RouteAware {
   AuthService? _authService;
   MedicalTestCatalogService? _catalogService;
   FirestoreService? _firestoreService;
@@ -67,10 +67,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
   // Active orders state
   List<Order> _activeOrders = [];
-
-  // Entrance animation
-  AnimationController? _entranceController;
-  bool _hasAnimatedEntrance = false;
 
   @override
   void initState() {
@@ -124,7 +120,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
   @override
   void dispose() {
-    _entranceController?.dispose();
     appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -211,15 +206,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     }
   }
 
-  void _animateEntrance() {
-    if (_hasAnimatedEntrance) return;
-    _hasAnimatedEntrance = true;
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..forward();
-  }
-
   Future<void> _loadMedicalTestFeed({
     bool showRefreshError = true,
     bool notifyLoading = true,
@@ -256,7 +242,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         _medicalTestFeedError = null;
         _isMedicalTestFeedLoading = false;
       });
-      _animateEntrance();
     } catch (error) {
       if (!mounted || requestGeneration != _feedRequestGeneration) return;
 
@@ -320,35 +305,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     return name.split(RegExp(r'\s+')).first;
   }
 
-  /// Wraps a child in a staggered fade+slide animation.
-  /// [delay] is 0.0-1.0 representing when in the entrance animation this zone starts.
-  Widget _staggerChild(Widget child, {required double delay}) {
-    final controller = _entranceController;
-    if (controller == null || !_hasAnimatedEntrance) return child;
-
-    final begin = delay;
-    final end = (delay + 0.35).clamp(0.0, 1.0);
-
-    final curvedAnimation = CurvedAnimation(
-      parent: controller,
-      curve: Interval(begin, end, curve: Curves.easeOutCubic),
-    );
-
-    return AnimatedBuilder(
-      animation: curvedAnimation,
-      builder: (context, child) {
-        return Opacity(
-          opacity: curvedAnimation.value,
-          child: Transform.translate(
-            offset: Offset(0, 16 * (1 - curvedAnimation.value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -370,8 +326,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     // appended separately below so it remains the final home-only element.
     final homeSections = <Widget>[
       // ─── Zone 1: Ambient Header ──────────────────────────────────
-      _staggerChild(
-        Padding(
+      Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: FutureBuilder<AppUser?>(
             future: _profileFuture,
@@ -385,40 +340,31 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
             },
           ),
         ),
-        delay: 0.0,
-      ),
 
       const SizedBox(height: 22),
 
       // ─── Zone 2: Primary Booking Actions ─────────────────────────
-      _staggerChild(
-        Padding(
+      Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: DualActionStrip(
             onUploadPrescription: widget.onUploadPrescription,
             onBookTest: widget.onBookTest,
           ),
         ),
-        delay: 0.14,
-      ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
       if (_activeOrders.isNotEmpty) ...[
-        _staggerChild(
-          ActiveBookingStrip(
+        ActiveBookingStrip(
             orders: _activeOrders,
             onOrderTap: _openOrderDetails,
           ),
-          delay: 0.22,
-        ),
         const SizedBox(height: 28),
       ],
 
       // ─── Zone 4: Promo Banner Carousel ───────────────────────────
-      _staggerChild(
-        PromoBannerCarousel(
+      PromoBannerCarousel(
           onBannerTap: (index) {
             // The reports creative is the second slide after removing the
             // retired, commented-out 2D banner asset.
@@ -429,28 +375,22 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
             }
           },
         ),
-        delay: 0.28,
-      ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 5: Category Discovery ──────────────────────────────
-      _staggerChild(
-        Padding(
+      Padding(
           padding: const EdgeInsets.only(left: 20),
           child: CategoriesSection(
             onViewAll: widget.onViewCategories,
             onCategoryTap: _openMedicalTestCategory,
           ),
         ),
-        delay: 0.38,
-      ),
 
       const SizedBox(height: 24),
 
       // ─── Zone 6: Expanded Test Catalogue ─────────────────────────
-      _staggerChild(
-        HomeTestCatalogueSection(
+      HomeTestCatalogueSection(
           feed: _medicalTestFeed,
           isLoading: _isMedicalTestFeedLoading,
           error: _medicalTestFeedError,
@@ -459,13 +399,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
           onCategoryTap: _openMedicalTestCategory,
           onAllCategoriesTap: widget.onViewCategories,
         ),
-        delay: 0.50,
-      ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 7: Service Highlights ───────────────────────────────
-      _staggerChild(const TrustSignalsStrip(), delay: 0.62),
+      const TrustSignalsStrip(),
     ];
 
     return ListView(
