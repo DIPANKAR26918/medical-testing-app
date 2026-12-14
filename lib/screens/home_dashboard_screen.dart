@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
-
 import '../models/index.dart';
 import '../services/index.dart';
 import '../utils/app_route_observer.dart';
@@ -11,7 +9,7 @@ import '../widgets/home/categories_section.dart';
 import '../widgets/home/dual_action_strip.dart';
 import '../widgets/home/home_constants.dart';
 import '../widgets/home/home_brand_footer.dart';
-import '../widgets/home/popular_tests_editorial.dart';
+import '../widgets/home/home_test_catalogue_section.dart';
 import '../widgets/home/promo_banner_carousel.dart';
 import '../widgets/home/trust_signals_strip.dart';
 import 'category_tests_screen.dart';
@@ -351,36 +349,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     );
   }
 
-  /// Collects all popular tests from the feed into a flat list.
-  List<MedicalTest> _popularTests() {
-    final feed = _medicalTestFeed;
-    if (feed == null) return [];
-
-    final all = <MedicalTest>[];
-    for (final category in feed.categories) {
-      for (final test in category.tests) {
-        if (test.isPopular && !all.any((t) => t.id == test.id)) {
-          all.add(test);
-        }
-      }
-    }
-
-    // If not enough popular tests, add first tests from each category
-    if (all.length < 5) {
-      for (final category in feed.categories) {
-        for (final test in category.tests) {
-          if (!all.any((t) => t.id == test.id)) {
-            all.add(test);
-            if (all.length >= 5) break;
-          }
-        }
-        if (all.length >= 5) break;
-      }
-    }
-
-    return all;
-  }
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -398,8 +366,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   }
 
   Widget _buildHomeContent() {
-    final popularTests = _popularTests();
-
     // Keep all extendable home modules in this list. The brand sign-off is
     // appended separately below so it remains the final home-only element.
     final homeSections = <Widget>[
@@ -482,43 +448,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
       const SizedBox(height: 24),
 
-      // ─── Zone 6: Popular Tests Editorial ─────────────────────────
-      if (popularTests.isNotEmpty)
-        _staggerChild(
-          PopularTestsEditorial(
-            tests: popularTests,
-            onTestTap: _openMedicalTest,
-            onSeeAll: widget.onViewCategories,
-          ),
-          delay: 0.50,
-        )
-      else if (_isMedicalTestFeedLoading)
-        _staggerChild(const _PopularTestsSkeleton(), delay: 0.50)
-      else if (_medicalTestFeedError != null)
-        _staggerChild(
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Popular tests are temporarily unavailable.',
-                    style: TextStyle(
-                      color: HomeColors.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () =>
-                      _loadMedicalTestFeed(showRefreshError: false),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
-          ),
-          delay: 0.50,
+      // ─── Zone 6: Expanded Test Catalogue ─────────────────────────
+      _staggerChild(
+        HomeTestCatalogueSection(
+          feed: _medicalTestFeed,
+          isLoading: _isMedicalTestFeedLoading,
+          error: _medicalTestFeedError,
+          onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
+          onTestTap: _openMedicalTest,
+          onCategoryTap: _openMedicalTestCategory,
+          onAllCategoriesTap: widget.onViewCategories,
         ),
+        delay: 0.50,
+      ),
 
       const SizedBox(height: 28),
 
@@ -536,91 +478,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
         ...homeSections,
         const HomeBrandFooter(),
       ],
-    );
-  }
-}
-
-// A small placeholder keeps the catalogue area stable without blocking
-// the rest of the dashboard on a network request.
-class _PopularTestsSkeleton extends StatelessWidget {
-  const _PopularTestsSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: const Color(0xFFECEFF1),
-      highlightColor: const Color(0xFFFAFAFA),
-      period: const Duration(milliseconds: 1400),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            _SkeletonBox(width: 130, height: 16, radius: 4),
-            SizedBox(height: 16),
-            _SkeletonTestRow(),
-            SizedBox(height: 16),
-            _SkeletonTestRow(),
-            SizedBox(height: 16),
-            _SkeletonTestRow(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Skeleton for a popular test row (icon + text lines + button).
-class _SkeletonTestRow extends StatelessWidget {
-  const _SkeletonTestRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        _SkeletonBox(width: 40, height: 40, radius: 10),
-        SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SkeletonBox(height: 16, radius: 4),
-              SizedBox(height: 6),
-              _SkeletonBox(width: 160, height: 12, radius: 3),
-            ],
-          ),
-        ),
-        SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _SkeletonBox(width: 50, height: 16, radius: 4),
-            SizedBox(height: 6),
-            _SkeletonBox(width: 60, height: 30, radius: 8),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _SkeletonBox extends StatelessWidget {
-  const _SkeletonBox({required this.height, required this.radius, this.width});
-
-  final double? width;
-  final double height;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(radius),
-      ),
     );
   }
 }
