@@ -39,13 +39,13 @@ class ActiveBookingStrip extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: HomeColors.primarySoft,
+                  color: HomeColors.secondarySoft,
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
                   '${orders.length} active',
                   style: const TextStyle(
-                    color: HomeColors.primary,
+                    color: HomeColors.secondaryDark,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
@@ -215,7 +215,7 @@ class _ActiveBookingCard extends StatelessWidget {
                         width: 28,
                         height: 28,
                         decoration: const BoxDecoration(
-                          color: HomeColors.primarySoft,
+                          color: HomeColors.secondarySoft,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
