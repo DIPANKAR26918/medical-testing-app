@@ -327,78 +327,78 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     final homeSections = <Widget>[
       // ─── Zone 1: Ambient Header ──────────────────────────────────
       Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          child: FutureBuilder<AppUser?>(
-            future: _profileFuture,
-            builder: (context, snapshot) {
-              return AmbientHeader(
-                firstName: _firstName(snapshot.data),
-                hour: _displayHour(),
-                locationWidget: widget.locationWidget,
-                onSearch: widget.onSearch,
-              );
-            },
-          ),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+        child: FutureBuilder<AppUser?>(
+          future: _profileFuture,
+          builder: (context, snapshot) {
+            return AmbientHeader(
+              firstName: _firstName(snapshot.data),
+              hour: _displayHour(),
+              locationWidget: widget.locationWidget,
+              onSearch: widget.onSearch,
+            );
+          },
         ),
+      ),
 
       const SizedBox(height: 22),
 
       // ─── Zone 2: Primary Booking Actions ─────────────────────────
       Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: DualActionStrip(
-            onUploadPrescription: widget.onUploadPrescription,
-            onBookTest: widget.onBookTest,
-          ),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: DualActionStrip(
+          onUploadPrescription: widget.onUploadPrescription,
+          onBookTest: widget.onBookTest,
         ),
+      ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
       if (_activeOrders.isNotEmpty) ...[
         ActiveBookingStrip(
-            orders: _activeOrders,
-            onOrderTap: _openOrderDetails,
-          ),
+          orders: _activeOrders,
+          onOrderTap: _openOrderDetails,
+        ),
         const SizedBox(height: 28),
       ],
 
       // ─── Zone 4: Promo Banner Carousel ───────────────────────────
       PromoBannerCarousel(
-          onBannerTap: (index) {
-            // The reports creative is the second slide after removing the
-            // retired, commented-out 2D banner asset.
-            if (index == 1) {
-              widget.onViewReports();
-            } else {
-              widget.onViewCategories();
-            }
-          },
-        ),
+        onBannerTap: (index) {
+          // The reports creative is the second slide after removing the
+          // retired, commented-out 2D banner asset.
+          if (index == 1) {
+            widget.onViewReports();
+          } else {
+            widget.onViewCategories();
+          }
+        },
+      ),
 
       const SizedBox(height: 28),
 
       // ─── Zone 5: Category Discovery ──────────────────────────────
       Padding(
-          padding: const EdgeInsets.only(left: 20),
-          child: CategoriesSection(
-            onViewAll: widget.onViewCategories,
-            onCategoryTap: _openMedicalTestCategory,
-          ),
+        padding: const EdgeInsets.only(left: 20),
+        child: CategoriesSection(
+          onViewAll: widget.onViewCategories,
+          onCategoryTap: _openMedicalTestCategory,
         ),
+      ),
 
       const SizedBox(height: 24),
 
       // ─── Zone 6: Expanded Test Catalogue ─────────────────────────
       HomeTestCatalogueSection(
-          feed: _medicalTestFeed,
-          isLoading: _isMedicalTestFeedLoading,
-          error: _medicalTestFeedError,
-          onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
-          onTestTap: _openMedicalTest,
-          onCategoryTap: _openMedicalTestCategory,
-          onAllCategoriesTap: widget.onViewCategories,
-        ),
+        feed: _medicalTestFeed,
+        isLoading: _isMedicalTestFeedLoading,
+        error: _medicalTestFeedError,
+        onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
+        onTestTap: _openMedicalTest,
+        onCategoryTap: _openMedicalTestCategory,
+        onAllCategoriesTap: widget.onViewCategories,
+      ),
 
       const SizedBox(height: 28),
 
@@ -418,4 +418,5 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       ],
     );
   }
+}
 }
