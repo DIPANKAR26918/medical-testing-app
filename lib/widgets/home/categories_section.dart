@@ -164,8 +164,9 @@ class _HealthConcernCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(18);
-    final lowerColor = Color.lerp(backgroundColor, Colors.white, .14)!;
-    final borderColor = Color.lerp(iconColor, backgroundColor, .76)!;
+    final topColor = Color.lerp(backgroundColor, iconColor, .08)!;
+    final lowerColor = Color.lerp(backgroundColor, Colors.white, .12)!;
+    final borderColor = Color.lerp(iconColor, backgroundColor, .68)!;
 
     return Semantics(
       button: onTap != null,
@@ -180,10 +181,17 @@ class _HealthConcernCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [backgroundColor, lowerColor],
+              colors: [topColor, lowerColor],
             ),
             borderRadius: radius,
             border: Border.all(color: borderColor, width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: iconColor.withValues(alpha: .13),
+                blurRadius: 13,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: InkWell(
             onTap: onTap,
@@ -194,12 +202,12 @@ class _HealthConcernCard extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _ConcernColourWashPainter(iconColor),
+                      painter: _ConcernColourArtworkPainter(iconColor),
                     ),
                   ),
                   Positioned(
-                    top: 3,
-                    right: 5,
+                    top: 0,
+                    right: 3,
                     child: _ConcernArtwork(
                       imagePath: imagePath,
                       icon: icon,
@@ -234,59 +242,71 @@ class _HealthConcernCard extends StatelessWidget {
   }
 }
 
-class _ConcernColourWashPainter extends CustomPainter {
-  const _ConcernColourWashPainter(this.accentColor);
+/// A broad, translucent colour field gives each card a visible colour identity.
+/// Its curved lower edge keeps the illustration area expressive without
+/// introducing another nested card or decorative badge.
+class _ConcernColourArtworkPainter extends CustomPainter {
+  const _ConcernColourArtworkPainter(this.accentColor);
 
   final Color accentColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
-    final washPaint = Paint()
+    final fieldPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
         colors: [
-          accentColor.withValues(alpha: .22),
-          accentColor.withValues(alpha: .035),
+          accentColor.withValues(alpha: .30),
+          accentColor.withValues(alpha: .10),
         ],
       ).createShader(bounds);
 
-    final wash = Path()
-      ..moveTo(size.width * .34, 0)
-      ..cubicTo(
-        size.width * .70,
-        size.height * .015,
-        size.width * .68,
-        size.height * .36,
-        size.width,
-        size.height * .43,
-      )
+    final colourField = Path()
+      ..moveTo(0, 0)
       ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height * .48)
+      ..cubicTo(
+        size.width * .78,
+        size.height * .39,
+        size.width * .70,
+        size.height * .70,
+        size.width * .43,
+        size.height * .63,
+      )
+      ..cubicTo(
+        size.width * .22,
+        size.height * .57,
+        size.width * .16,
+        size.height * .72,
+        0,
+        size.height * .61,
+      )
       ..close();
-    canvas.drawPath(wash, washPaint);
+    canvas.drawPath(colourField, fieldPaint);
 
-    final detailPaint = Paint()
-      ..color = accentColor.withValues(alpha: .25)
+    final strokePaint = Paint()
+      ..color = accentColor.withValues(alpha: .38)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
+      ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
 
-    final detail = Path()
-      ..moveTo(size.width * .53, size.height * .19)
+    final sweep = Path()
+      ..moveTo(size.width * .38, size.height * .18)
       ..cubicTo(
-        size.width * .66,
-        size.height * .07,
-        size.width * .79,
-        size.height * .14,
-        size.width * .91,
-        size.height * .29,
+        size.width * .54,
+        size.height * .04,
+        size.width * .76,
+        size.height * .10,
+        size.width * .92,
+        size.height * .31,
       );
-    canvas.drawPath(detail, detailPaint);
+    canvas.drawPath(sweep, strokePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _ConcernColourWashPainter oldDelegate) {
+  bool shouldRepaint(covariant _ConcernColourArtworkPainter oldDelegate) {
     return oldDelegate.accentColor != accentColor;
   }
 }
@@ -305,7 +325,7 @@ class _ConcernArtwork extends StatelessWidget {
   final Color backgroundColor;
 
   ColorFilter _duotoneFilter() {
-    final light = Color.lerp(iconColor, backgroundColor, .48)!;
+    final light = Color.lerp(iconColor, backgroundColor, .42)!;
 
     return ColorFilter.matrix([
       (light.red - iconColor.red) / 255,
@@ -335,13 +355,13 @@ class _ConcernArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     if (imagePath == null) {
       return SizedBox(
-        width: 90,
-        height: 90,
+        width: 98,
+        height: 98,
         child: Center(
           child: Icon(
             icon ?? Icons.medical_services_outlined,
             color: iconColor,
-            size: 56,
+            size: 60,
           ),
         ),
       );
@@ -351,16 +371,16 @@ class _ConcernArtwork extends StatelessWidget {
       colorFilter: _duotoneFilter(),
       child: Image.asset(
         imagePath!,
-        width: 90,
-        height: 90,
+        width: 98,
+        height: 98,
         fit: BoxFit.contain,
-        cacheWidth: 180,
+        cacheWidth: 196,
         filterQuality: FilterQuality.medium,
         errorBuilder: (context, error, stackTrace) {
           return Icon(
             icon ?? Icons.medical_services_outlined,
             color: iconColor,
-            size: 56,
+            size: 60,
           );
         },
       ),
