@@ -38,6 +38,8 @@ class HowItWorksStrip extends StatelessWidget {
               const Expanded(
                 child: _ProcessStep(
                   number: '01',
+                  accentColor: HomeColors.primary,
+                  accentSoft: HomeColors.primarySoft,
                   title: 'Choose a test',
                   description: 'Book online',
                 ),
@@ -46,6 +48,8 @@ class HowItWorksStrip extends StatelessWidget {
               const Expanded(
                 child: _ProcessStep(
                   number: '02',
+                  accentColor: HomeColors.secondary,
+                  accentSoft: HomeColors.secondarySoft,
                   title: 'Sample collection',
                   description: 'At your doorstep',
                 ),
@@ -54,6 +58,8 @@ class HowItWorksStrip extends StatelessWidget {
               const Expanded(
                 child: _ProcessStep(
                   number: '03',
+                  accentColor: HomeColors.accent,
+                  accentSoft: HomeColors.accentSoft,
                   title: 'Get your report',
                   description: 'View it in the app',
                 ),
@@ -82,11 +88,15 @@ class HowItWorksStrip extends StatelessWidget {
 class _ProcessStep extends StatelessWidget {
   const _ProcessStep({
     required this.number,
+    required this.accentColor,
+    required this.accentSoft,
     required this.title,
     required this.description,
   });
 
   final String number;
+  final Color accentColor;
+  final Color accentSoft;
   final String title;
   final String description;
 
@@ -103,13 +113,13 @@ class _ProcessStep extends StatelessWidget {
             height: 27,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: HomeColors.primarySoft,
+              color: accentSoft,
               shape: BoxShape.circle,
             ),
             child: Text(
               number,
               style: const TextStyle(
-                color: HomeColors.primaryDark,
+                color: accentColor,
                 fontSize: 9.5,
                 fontWeight: FontWeight.w800,
               ),
