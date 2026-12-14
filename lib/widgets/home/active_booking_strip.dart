@@ -221,7 +221,7 @@ class _ActiveBookingCard extends StatelessWidget {
                         child: const Icon(
                           Icons.arrow_forward_rounded,
                           size: 16,
-                          color: HomeColors.primary,
+                          color: HomeColors.secondaryDark,
                         ),
                       ),
                     ],
