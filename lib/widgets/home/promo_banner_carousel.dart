@@ -72,6 +72,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final bannerWidth = (screenWidth - 40).clamp(280.0, 720.0).toDouble();
     final bannerHeight = (bannerWidth * .56).clamp(178.0, 226.0).toDouble();
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     // The artwork is intentionally decoded near its on-screen size. Capping
     // decode density at 2x avoids allocating oversized bitmaps on high-DPI,
     // lower-memory phones while keeping the text overlay crisp.
@@ -159,7 +160,6 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
             ),
             itemBuilder: (context, index, realIndex) {
               final banner = _banners[index];
-              final pixelRatio = MediaQuery.devicePixelRatioOf(context);
 
               return RepaintBoundary(
                 child: Padding(
