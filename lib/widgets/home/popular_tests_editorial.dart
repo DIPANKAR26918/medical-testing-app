@@ -58,7 +58,7 @@ class PopularTestsEditorial extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 68, right: 14),
                         child: Container(
                           height: 1,
-                          color: const Color(0xFFEDF1F7),
+                          color: HomeColors.borderLight,
                         ),
                       ),
                   ],
