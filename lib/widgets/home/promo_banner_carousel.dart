@@ -189,7 +189,7 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
                   decoration: BoxDecoration(
                     color: isActive
                         ? HomeColors.secondary
-                        : const Color(0xFFDDE3DE),
+                        : const Color(0xFFDCE4EF),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 );
@@ -223,7 +223,7 @@ class _PromoBannerCard extends StatelessWidget {
       button: onTap != null,
       label: '${data.label}. ${data.title}. ${data.actionLabel}.',
       child: Material(
-        color: const Color(0xFFF7F8F5),
+        color: const Color(0xFFF7F9FC),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -252,7 +252,7 @@ class _PromoBannerCard extends StatelessWidget {
                   cacheHeight: cacheHeight,
                   filterQuality: FilterQuality.medium,
                   errorBuilder: (context, error, stackTrace) {
-                    return const ColoredBox(color: Color(0xFFF2F5EF));
+                    return const ColoredBox(color: Color(0xFFF1F5FA));
                   },
                 ),
                 const DecoratedBox(
@@ -261,10 +261,10 @@ class _PromoBannerCard extends StatelessWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Color(0xFFFFFCF8),
-                        Color(0xF2F8F8F2),
-                        Color(0xC9F4F6F0),
-                        Color(0x00F4F6F0),
+                        Color(0xFFFFFCFA),
+                        Color(0xF2F7F9FC),
+                        Color(0xC9F3F6FB),
+                        Color(0x00F3F6FB),
                       ],
                       stops: [0, .43, .68, 1],
                     ),

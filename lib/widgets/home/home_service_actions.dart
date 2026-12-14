@@ -34,8 +34,8 @@ class HomeServiceActions extends StatelessWidget {
             title: 'Choose a lab test',
             subtitle: 'Search the complete catalogue',
             icon: Icons.biotech_outlined,
-            accent: HomeColors.mint,
-            background: const Color(0xFFE6F7F2),
+            accent: HomeColors.secondary,
+            background: HomeColors.secondarySoft,
             onTap: onBookTest,
           ),
         ];
@@ -217,12 +217,12 @@ class _ReportsShortcut extends StatelessWidget {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: HomeColors.mintSoft,
+                    color: HomeColors.secondarySoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(
                     Icons.description_outlined,
-                    color: HomeColors.mint,
+                    color: HomeColors.secondary,
                     size: 25,
                   ),
                 ),

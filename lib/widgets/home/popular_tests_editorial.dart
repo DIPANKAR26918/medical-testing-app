@@ -210,7 +210,7 @@ class _PopularTestRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: HomeColors.secondarySoft,
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: const Color(0xFFD9EAE4)),
+                    border: Border.all(color: const Color(0xFFDCE6F1)),
                   ),
                   padding: const EdgeInsets.all(8),
                   child: MedicalCategoryIllustration(
