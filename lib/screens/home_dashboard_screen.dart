@@ -2,6 +2,7 @@ import 'dart:ui' show FrameTiming;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import '../models/index.dart';
 import '../services/index.dart';
 import '../utils/app_route_observer.dart';
