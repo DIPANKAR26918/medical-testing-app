@@ -444,6 +444,7 @@ void main() {
     expect(find.byKey(const ValueKey('home-content')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-full-skeleton')), findsNothing);
     expect(find.text('Popular Tests'), findsNothing);
+    expect(find.text('HOW IT WORKS'), findsNothing);
 
     feedCompleter.complete(_homeFeed('loaded-feed', 'Blood Tests'));
     await tester.pump();
