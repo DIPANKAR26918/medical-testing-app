@@ -164,9 +164,8 @@ class _HealthConcernCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(18);
-    final highlightColor = Color.lerp(backgroundColor, Colors.white, .06)!;
-    final lowerColor = Color.lerp(backgroundColor, Colors.white, .24)!;
-    final borderColor = Color.lerp(backgroundColor, HomeColors.border, .56)!;
+    final lowerColor = Color.lerp(backgroundColor, Colors.white, .14)!;
+    final borderColor = Color.lerp(iconColor, backgroundColor, .76)!;
 
     return Semantics(
       button: onTap != null,
@@ -181,10 +180,10 @@ class _HealthConcernCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [highlightColor, lowerColor],
+              colors: [backgroundColor, lowerColor],
             ),
             borderRadius: radius,
-            border: Border.all(color: borderColor, width: .9),
+            border: Border.all(color: borderColor, width: 1),
           ),
           child: InkWell(
             onTap: onTap,
@@ -193,13 +192,19 @@ class _HealthConcernCard extends StatelessWidget {
               height: 145,
               child: Stack(
                 children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _ConcernColourWashPainter(iconColor),
+                    ),
+                  ),
                   Positioned(
-                    top: 4,
-                    right: 7,
+                    top: 3,
+                    right: 5,
                     child: _ConcernArtwork(
                       imagePath: imagePath,
                       icon: icon,
                       iconColor: iconColor,
+                      backgroundColor: backgroundColor,
                     ),
                   ),
                   Positioned(
@@ -229,41 +234,136 @@ class _HealthConcernCard extends StatelessWidget {
   }
 }
 
+class _ConcernColourWashPainter extends CustomPainter {
+  const _ConcernColourWashPainter(this.accentColor);
+
+  final Color accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final washPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          accentColor.withValues(alpha: .22),
+          accentColor.withValues(alpha: .035),
+        ],
+      ).createShader(bounds);
+
+    final wash = Path()
+      ..moveTo(size.width * .34, 0)
+      ..cubicTo(
+        size.width * .70,
+        size.height * .015,
+        size.width * .68,
+        size.height * .36,
+        size.width,
+        size.height * .43,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+    canvas.drawPath(wash, washPaint);
+
+    final detailPaint = Paint()
+      ..color = accentColor.withValues(alpha: .25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    final detail = Path()
+      ..moveTo(size.width * .53, size.height * .19)
+      ..cubicTo(
+        size.width * .66,
+        size.height * .07,
+        size.width * .79,
+        size.height * .14,
+        size.width * .91,
+        size.height * .29,
+      );
+    canvas.drawPath(detail, detailPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConcernColourWashPainter oldDelegate) {
+    return oldDelegate.accentColor != accentColor;
+  }
+}
+
 class _ConcernArtwork extends StatelessWidget {
   const _ConcernArtwork({
     required this.imagePath,
     required this.icon,
     required this.iconColor,
+    required this.backgroundColor,
   });
 
   final String? imagePath;
   final IconData? icon;
   final Color iconColor;
+  final Color backgroundColor;
+
+  ColorFilter _duotoneFilter() {
+    final light = Color.lerp(iconColor, backgroundColor, .48)!;
+
+    return ColorFilter.matrix([
+      (light.red - iconColor.red) / 255,
+      0,
+      0,
+      0,
+      iconColor.red.toDouble(),
+      0,
+      (light.green - iconColor.green) / 255,
+      0,
+      0,
+      iconColor.green.toDouble(),
+      0,
+      0,
+      (light.blue - iconColor.blue) / 255,
+      0,
+      iconColor.blue.toDouble(),
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
     if (imagePath == null) {
-      return Icon(
-        icon ?? Icons.medical_services_outlined,
-        color: iconColor,
-        size: 52,
+      return SizedBox(
+        width: 90,
+        height: 90,
+        child: Center(
+          child: Icon(
+            icon ?? Icons.medical_services_outlined,
+            color: iconColor,
+            size: 56,
+          ),
+        ),
       );
     }
 
-    return Image.asset(
-      imagePath!,
-      width: 90,
-      height: 90,
-      fit: BoxFit.contain,
-      cacheWidth: 180,
-      filterQuality: FilterQuality.medium,
-      errorBuilder: (context, error, stackTrace) {
-        return Icon(
-          icon ?? Icons.medical_services_outlined,
-          color: iconColor,
-          size: 52,
-        );
-      },
+    return ColorFiltered(
+      colorFilter: _duotoneFilter(),
+      child: Image.asset(
+        imagePath!,
+        width: 90,
+        height: 90,
+        fit: BoxFit.contain,
+        cacheWidth: 180,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            icon ?? Icons.medical_services_outlined,
+            color: iconColor,
+            size: 56,
+          );
+        },
+      ),
     );
   }
 }
