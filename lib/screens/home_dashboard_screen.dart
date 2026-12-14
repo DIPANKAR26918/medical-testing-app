@@ -10,7 +10,6 @@ import '../widgets/home/ambient_header.dart';
 import '../widgets/home/categories_section.dart';
 import '../widgets/home/dual_action_strip.dart';
 import '../widgets/home/home_constants.dart';
-import '../widgets/home/how_it_works_strip.dart';
 import '../widgets/home/home_brand_footer.dart';
 import '../widgets/home/popular_tests_editorial.dart';
 import '../widgets/home/promo_banner_carousel.dart';
@@ -521,21 +520,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
           delay: 0.50,
         ),
 
-      const SizedBox(height: 24),
-
-      // ─── Zone 7: How It Works ────────────────────────────────────
-      _staggerChild(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: const HowItWorksStrip(),
-        ),
-        delay: 0.62,
-      ),
-
       const SizedBox(height: 28),
 
-      // ─── Zone 8: Service Highlights ───────────────────────────────
-      _staggerChild(const TrustSignalsStrip(), delay: 0.72),
+      // ─── Zone 7: Service Highlights ───────────────────────────────
+      _staggerChild(const TrustSignalsStrip(), delay: 0.62),
     ];
 
     return ListView(
