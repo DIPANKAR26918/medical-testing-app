@@ -223,7 +223,7 @@ class _PromoBannerCard extends StatelessWidget {
       button: onTap != null,
       label: '${data.label}. ${data.title}. ${data.actionLabel}.',
       child: Material(
-        color: const Color(0xFFF7F8F5),
+        color: const Color(0xFFF7F9FC),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
