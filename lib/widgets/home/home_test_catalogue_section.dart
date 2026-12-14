@@ -41,13 +41,14 @@ class _HomeTestCatalogueSectionState extends State<HomeTestCatalogueSection> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = widget.feed?.categories ?? const <HomeMedicalTestCategory>[];
+    final categories =
+        widget.feed?.categories ?? const <HomeMedicalTestCategory>[];
     final selectedCategory = categories.isEmpty
         ? null
         : categories.cast<HomeMedicalTestCategory?>().firstWhere(
-              (category) => category?.name == _selectedCategoryName,
-              orElse: () => categories.first,
-            );
+            (category) => category?.name == _selectedCategoryName,
+            orElse: () => categories.first,
+          );
 
     return Container(
       key: const ValueKey('home-test-catalogue-section'),
@@ -80,10 +81,26 @@ class _HomeTestCatalogueSectionState extends State<HomeTestCatalogueSection> {
               onSelect: _selectCategory,
             ),
             const SizedBox(height: 13),
-            _CategoryPreviewCard(
-              category: selectedCategory,
-              onCategoryTap: widget.onCategoryTap,
-              onTestTap: widget.onTestTap,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final offset = Tween<Offset>(
+                  begin: const Offset(0, .025),
+                  end: Offset.zero,
+                ).animate(animation);
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(position: offset, child: child),
+                );
+              },
+              child: _CategoryPreviewCard(
+                key: ValueKey('home-catalogue-preview-\u0024{selectedCategory.name}'),
+                category: selectedCategory,
+                onCategoryTap: widget.onCategoryTap,
+                onTestTap: widget.onTestTap,
+              ),
             ),
           ],
         ],
@@ -233,15 +250,27 @@ class _CategoryChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${category.name}, ${category.totalCount} tests',
-      child: Material(
-        color: selected ? HomeColors.primarySoft : Colors.white,
-        borderRadius: BorderRadius.circular(99),
+      label: '\u0024{category.name}, \u0024{category.totalCount} tests',
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(
+          end: selected ? HomeColors.primarySoft : Colors.white,
+        ),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        builder: (context, backgroundColor, child) {
+          return Material(
+            color: backgroundColor ?? Colors.white,
+            borderRadius: BorderRadius.circular(99),
+            child: child,
+          );
+        },
         child: InkWell(
-          key: ValueKey('home-catalogue-category-${category.name}'),
+          key: ValueKey('home-catalogue-category-\u0024{category.name}'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(99),
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(99),
@@ -266,7 +295,8 @@ class _CategoryChip extends StatelessWidget {
                       color: foreground,
                       fontSize: 11.2,
                       height: 1,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w600,
                     ),
                   ),
                 ),
@@ -284,6 +314,7 @@ class _CategoryPreviewCard extends StatelessWidget {
     required this.category,
     required this.onCategoryTap,
     required this.onTestTap,
+    super.key,
   });
 
   final HomeMedicalTestCategory category;
@@ -293,9 +324,10 @@ class _CategoryPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visibleTests = category.tests.take(3).toList(growable: false);
+    final categoryStyle = medicalTestCategoryStyle(category.name);
 
     return Container(
-      key: ValueKey('home-catalogue-preview-${category.name}'),
+      key: key,
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
@@ -312,18 +344,53 @@ class _CategoryPreviewCard extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(15, 13, 11, 12),
+            padding: const EdgeInsets.fromLTRB(14, 12, 11, 12),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    '${category.totalCount} tests available',
-                    style: const TextStyle(
-                      color: HomeColors.textSecondary,
-                      fontSize: 11.2,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: categoryStyle.soft,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(
+                      color: categoryStyle.accent.withValues(alpha: .12),
                     ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    categoryStyle.icon,
+                    color: categoryStyle.accent,
+                    size: 17,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '\u0024{category.totalCount} tests',
+                        style: const TextStyle(
+                          color: HomeColors.navy,
+                          fontSize: 12,
+                          height: 1.15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.1,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      const Text(
+                        'Available to book',
+                        style: TextStyle(
+                          color: HomeColors.textSecondary,
+                          fontSize: 10.2,
+                          height: 1.15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 TextButton(
@@ -331,7 +398,7 @@ class _CategoryPreviewCard extends StatelessWidget {
                   onPressed: () => onCategoryTap(category.name),
                   style: TextButton.styleFrom(
                     foregroundColor: HomeColors.primary,
-                    minimumSize: const Size(0, 30),
+                    minimumSize: const Size(0, 32),
                     padding: const EdgeInsets.symmetric(horizontal: 7),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -395,15 +462,23 @@ class _CatalogueTestRow extends StatelessWidget {
 
   String? get _metadata {
     final count = test.parameterCount;
-    if (count != null && count > 0) return '$count parameters';
+    if (count != null && count > 0) return '\u0024count parameters';
 
     final sample = test.sampleSourceLabel?.trim();
     if (sample != null && sample.isNotEmpty) return sample;
 
     final reportingTime = test.reportingTime?.trim();
-    if (reportingTime != null && reportingTime.isNotEmpty) return reportingTime;
+    if (reportingTime != null && reportingTime.isNotEmpty) {
+      return reportingTime;
+    }
 
     return null;
+  }
+
+  String get _collectionCaption {
+    if (test.labVisitRequired) return 'Lab visit';
+    if (test.homeCollectionAvailable) return 'Home collection';
+    return 'Check availability';
   }
 
   @override
@@ -420,12 +495,12 @@ class _CatalogueTestRow extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${test.displayName}, ${test.priceSemanticsLabel}, '
-          '${test.collectionLabel}. View test details.',
+      label: '\u0024{test.displayName}, \u0024{test.priceSemanticsLabel}, '
+          '\u0024{test.collectionLabel}. View test details.',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          key: ValueKey('home-catalogue-test-${test.id}'),
+          key: ValueKey('home-catalogue-test-\u0024{test.id}'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           splashColor: HomeColors.primary.withValues(alpha: .055),
@@ -486,24 +561,36 @@ class _CatalogueTestRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Tooltip(
-                          message: test.collectionLabel,
-                          child: Icon(
+                    Tooltip(
+                      message: test.collectionLabel,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
                             collectionIcon,
-                            size: 13,
+                            size: 11.5,
                             color: collectionColor,
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          color: HomeColors.textMuted,
-                          size: 17,
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            _collectionCaption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: collectionColor,
+                              fontSize: 9.1,
+                              height: 1.1,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 1),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: HomeColors.textMuted,
+                            size: 16,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
