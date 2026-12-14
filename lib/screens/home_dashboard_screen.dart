@@ -54,10 +54,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   FirestoreService? _firestoreService;
 
   late Future<AppUser?> _profileFuture;
-  HomeMedicalTestFeed? _medicalTestFeed;
-  Object? _medicalTestFeedError;
-  bool _isMedicalTestFeedLoading = true;
   bool _isMedicalTestFeedRequestInFlight = false;
+
+  // Network updates should rebuild only the section that consumes the data,
+  // not every widget in the vertically scrolling home feed.
+  late final ValueNotifier<_HomeCatalogueViewState> _catalogueViewState;
+  late final ValueNotifier<List<Order>> _activeOrders;
   bool _isCoveredByRoute = false;
   DateTime? _appHiddenAt;
   DateTime? _routeHiddenAt;
@@ -65,20 +67,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   PageRoute<dynamic>? _pageRoute;
   int _feedRequestGeneration = 0;
 
-  // Active orders state
-  List<Order> _activeOrders = [];
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _catalogueViewState = ValueNotifier(const _HomeCatalogueViewState());
+    _activeOrders = ValueNotifier(const <Order>[]);
     _profileFuture = _loadProfile();
 
     if (!widget.isVisible) {
       _tabHiddenAt = _now();
     }
 
-    _loadMedicalTestFeed(notifyLoading: false);
+    _loadMedicalTestFeed();
     _loadActiveOrders();
   }
 
@@ -112,7 +113,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       _tabHiddenAt = null;
 
       if (_refreshIsDue(hiddenAt)) {
-        _loadMedicalTestFeed(showRefreshError: false, notifyLoading: false);
+        _loadMedicalTestFeed(showRefreshError: false, );
         _loadActiveOrders();
       }
     }
@@ -120,6 +121,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
   @override
   void dispose() {
+    _catalogueViewState.dispose();
+    _activeOrders.dispose();
     appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -200,7 +203,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
       if (!mounted) return;
 
-      setState(() => _activeOrders = activeOrders);
+      _activeOrders.value = activeOrders;
     } catch (_) {
       // Silently fail — active orders are a nice-to-have, not critical
     }
@@ -208,24 +211,20 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
   Future<void> _loadMedicalTestFeed({
     bool showRefreshError = true,
-    bool notifyLoading = true,
   }) async {
     if (_isMedicalTestFeedRequestInFlight) return;
 
     _isMedicalTestFeedRequestInFlight = true;
     final requestGeneration = ++_feedRequestGeneration;
-    final previousFeed = _medicalTestFeed;
+    final previousFeed = _catalogueViewState.value.feed;
 
-    void markLoading() {
-      // Keep the last successful feed visible during refreshes.
-      _medicalTestFeedError = null;
-      _isMedicalTestFeedLoading = true;
-    }
-
-    if (notifyLoading && mounted) {
-      setState(markLoading);
-    } else {
-      markLoading();
+    // Keep the last successful feed visible during refreshes. This updates
+    // only the catalogue section, leaving the rest of the feed untouched.
+    if (mounted) {
+      _catalogueViewState.value = _HomeCatalogueViewState(
+        feed: previousFeed,
+        isLoading: true,
+      );
     }
 
     try {
@@ -237,19 +236,18 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
 
       if (!mounted || requestGeneration != _feedRequestGeneration) return;
 
-      setState(() {
-        _medicalTestFeed = feed;
-        _medicalTestFeedError = null;
-        _isMedicalTestFeedLoading = false;
-      });
+      _catalogueViewState.value = _HomeCatalogueViewState(
+        feed: feed,
+        isLoading: false,
+      );
     } catch (error) {
       if (!mounted || requestGeneration != _feedRequestGeneration) return;
 
-      setState(() {
-        _medicalTestFeed = previousFeed;
-        _medicalTestFeedError = error;
-        _isMedicalTestFeedLoading = false;
-      });
+      _catalogueViewState.value = _HomeCatalogueViewState(
+        feed: previousFeed,
+        error: error,
+        isLoading: false,
+      );
 
       if (previousFeed != null && showRefreshError) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -355,13 +353,23 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       const SizedBox(height: 28),
 
       // ─── Zone 3: Active Booking Pulse (conditional) ──────────────
-      if (_activeOrders.isNotEmpty) ...[
-        ActiveBookingStrip(
-          orders: _activeOrders,
-          onOrderTap: _openOrderDetails,
-        ),
-        const SizedBox(height: 28),
-      ],
+      ValueListenableBuilder<List<Order>>(
+        valueListenable: _activeOrders,
+        builder: (context, orders, child) {
+          if (orders.isEmpty) return const SizedBox.shrink();
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ActiveBookingStrip(
+                orders: orders,
+                onOrderTap: _openOrderDetails,
+              ),
+              const SizedBox(height: 28),
+            ],
+          );
+        },
+      ),
 
       // ─── Zone 4: Promo Banner Carousel ───────────────────────────
       PromoBannerCarousel(
@@ -390,14 +398,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       const SizedBox(height: 24),
 
       // ─── Zone 6: Expanded Test Catalogue ─────────────────────────
-      HomeTestCatalogueSection(
-        feed: _medicalTestFeed,
-        isLoading: _isMedicalTestFeedLoading,
-        error: _medicalTestFeedError,
-        onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
-        onTestTap: _openMedicalTest,
-        onCategoryTap: _openMedicalTestCategory,
-        onAllCategoriesTap: widget.onViewCategories,
+      ValueListenableBuilder<_HomeCatalogueViewState>(
+        valueListenable: _catalogueViewState,
+        builder: (context, catalogueState, child) {
+          return HomeTestCatalogueSection(
+            feed: catalogueState.feed,
+            isLoading: catalogueState.isLoading,
+            error: catalogueState.error,
+            onRetry: () => _loadMedicalTestFeed(showRefreshError: false),
+            onTestTap: _openMedicalTest,
+            onCategoryTap: _openMedicalTestCategory,
+            onAllCategoriesTap: widget.onViewCategories,
+          );
+        },
       ),
 
       const SizedBox(height: 28),
@@ -418,4 +431,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       ],
     );
   }
+}
+ 
+class _HomeCatalogueViewState {
+  const _HomeCatalogueViewState({
+    this.feed,
+    this.error,
+    this.isLoading = true,
+  });
+
+  final HomeMedicalTestFeed? feed;
+  final Object? error;
+  final bool isLoading;
 }
