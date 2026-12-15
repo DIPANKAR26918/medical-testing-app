@@ -100,7 +100,11 @@ export function razorpayCredentials(): RazorpayCredentials {
 
 export async function razorpayRequest<T>(
   path: string,
-  init: { method?: "GET" | "POST"; body?: Record<string, unknown> } = {},
+  init: {
+    method?: "GET" | "POST";
+    body?: Record<string, unknown>;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<T> {
   const credentials = razorpayCredentials();
   const response = await fetch(`https://api.razorpay.com/v1${path}`, {
@@ -112,6 +116,7 @@ export async function razorpayRequest<T>(
         )
       }`,
       "Content-Type": "application/json",
+      ...init.headers,
     },
     body: init.body == null ? undefined : JSON.stringify(init.body),
   });
