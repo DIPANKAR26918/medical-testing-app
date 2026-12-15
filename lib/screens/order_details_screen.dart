@@ -292,7 +292,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       setState(() => _currentOrder = cancelledOrder);
       final message = switch (cancelledOrder.cancellationRefundStatus) {
         'pending' =>
-          'Booking cancelled. Your refund request is being processed.',
+          'Booking cancelled. Your refund is being arranged to the original payment method.',
         'awaiting_payment_capture' =>
           'Booking cancelled. Any payment captured afterwards will be refunded automatically.',
         'processed' =>
@@ -620,7 +620,7 @@ class _CancellationRefundStatus extends StatelessWidget {
       ),
       'pending' => (
         'Refund in progress',
-        'Your refund has been requested to the original payment method. Bank processing times may vary.',
+        'Your refund is being arranged to the original payment method. Bank processing times may vary.',
         Icons.autorenew_rounded,
         _primary,
         _primarySoft,
