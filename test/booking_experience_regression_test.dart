@@ -47,6 +47,50 @@ void main() {
     expect(legacy.isPrescriptionBooking, isTrue);
   });
 
+  test('cancellation is available only before an agent is assigned', () {
+    final unassigned = Order.fromJson({
+      'id': 301,
+      'user_id': 'user-id',
+      'booking_source': 'direct_test',
+      'status': 'confirmed',
+      'agent_id': null,
+      'test_list': ['CBC'],
+      'price': 499,
+      'timeline': <Map<String, dynamic>>[],
+      'created_at': '2026-12-15T05:00:00Z',
+    });
+    final assigned = unassigned.copyWith(
+      status: 'assigned',
+      agentId: 'agent-id',
+    );
+    final cancelled = unassigned.copyWith(status: 'cancelled');
+    final completed = unassigned.copyWith(status: 'completed');
+
+    expect(unassigned.canCancelBeforeAgentAssignment, isTrue);
+    expect(assigned.canCancelBeforeAgentAssignment, isFalse);
+    expect(cancelled.canCancelBeforeAgentAssignment, isFalse);
+    expect(completed.canCancelBeforeAgentAssignment, isFalse);
+  });
+
+  test('Order reads cancellation refund lifecycle from Supabase', () {
+    final pendingRefund = Order.fromJson({
+      'id': 302,
+      'user_id': 'user-id',
+      'booking_source': 'direct_test',
+      'status': 'cancelled',
+      'payment_status': 'paid',
+      'cancellation_refund_status': 'pending',
+      'cancellation_refund_amount_paise': 49900,
+      'timeline': <Map<String, dynamic>>[],
+      'created_at': '2026-12-15T05:00:00Z',
+    });
+
+    expect(pendingRefund.isCancelled, isTrue);
+    expect(pendingRefund.cancellationRefundStatus, 'pending');
+    expect(pendingRefund.cancellationRefundAmountPaise, 49900);
+    expect(pendingRefund.toJson()['cancellation_refund_status'], 'pending');
+  });
+
   test('Kolkata collection windows are persisted as UTC instants', () {
     final slot = CollectionSlot.forKolkataDate(
       DateTime(2026, 7, 29),
@@ -79,6 +123,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
 
     expect(find.text('Order status'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('cancel-booking-action')),
+      findsOneWidget,
+    );
     expect(find.text('Collection scheduled'), findsOneWidget);
     expect(find.text('View all updates'), findsOneWidget);
     expect(find.text('Booked test'), findsOneWidget);
