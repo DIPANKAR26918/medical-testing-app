@@ -339,6 +339,48 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     }
   }
 
+  Future<void> _checkCancellationRefundStatus() async {
+    if (_cancelling || !order.isCancelled) return;
+
+    setState(() => _cancelling = true);
+    try {
+      final refreshedOrder = await BookingCancellationService().cancelBooking(
+        order.orderId,
+      );
+      if (!mounted) return;
+      setState(() => _currentOrder = refreshedOrder);
+
+      final message = switch (refreshedOrder.cancellationRefundStatus) {
+        'processed' => 'Your refund has been processed.',
+        'failed' =>
+          'The refund needs attention. Please contact Testified support.',
+        'awaiting_payment_capture' =>
+          'Payment is still being confirmed. Any captured amount will be refunded automatically.',
+        _ => 'Your refund status is still being updated.',
+      };
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } on BookingCancellationException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(error.message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
   void _openAllUpdates() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -486,7 +528,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               if (order.isCancelled &&
                   order.cancellationRefundStatus != 'not_requested') ...[
                 const SizedBox(height: 24),
-                _CancellationRefundStatus(order: order),
+                _CancellationRefundStatus(
+                  order: order,
+                  checking: _cancelling,
+                  onCheckStatus: _checkCancellationRefundStatus,
+                ),
               ],
 
               if (_canCancelBooking) ...[
@@ -551,9 +597,15 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 }
 
 class _CancellationRefundStatus extends StatelessWidget {
-  const _CancellationRefundStatus({required this.order});
+  const _CancellationRefundStatus({
+    required this.order,
+    required this.checking,
+    required this.onCheckStatus,
+  });
 
   final Order order;
+  final bool checking;
+  final VoidCallback onCheckStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -628,6 +680,49 @@ class _CancellationRefundStatus extends StatelessWidget {
                     fontWeight: FontWeight.w400,
                   ),
                 ),
+                if (order.cancellationRefundAmountPaise != null &&
+                    order.cancellationRefundAmountPaise! > 0) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    'Refund amount  ₹${(order.cancellationRefundAmountPaise! / 100).toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+                if (state == 'pending') ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: checking ? null : onCheckStatus,
+                      style: TextButton.styleFrom(
+                        foregroundColor: _primary,
+                        padding: const EdgeInsets.symmetric(horizontal: 0),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: checking
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _primary,
+                              ),
+                            )
+                          : const Icon(Icons.refresh_rounded, size: 16),
+                      label: Text(
+                        checking ? 'Checking…' : 'Check refund status',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
