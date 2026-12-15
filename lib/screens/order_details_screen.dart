@@ -57,8 +57,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   bool _confirming = false;
   bool _schedulingSlot = false;
   bool _paying = false;
+  bool _cancelling = false;
 
   Order get order => _currentOrder;
+  bool get _canCancelBooking => order.canCancelBeforeAgentAssignment;
   bool get _isAwaitingApproval =>
       order.isPrescriptionBooking &&
       _normalizeStatus(order.status) == 'awaiting_user_approval';
@@ -228,8 +230,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Payment verified. Your booking is confirmed.'),
+          SnackBar(
+            content: Text(
+              paidOrder.isCancelled
+                  ? 'This booking was cancelled. Any captured payment is being refunded.'
+                  : 'Payment verified. Your booking is confirmed.',
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -245,6 +251,133 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         );
     } finally {
       if (mounted) setState(() => _paying = false);
+    }
+  }
+
+  Future<void> _cancelBooking() async {
+    if (_cancelling || !_canCancelBooking) return;
+
+    final shouldCancel = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancel this booking?'),
+        content: const Text(
+          'This booking can be cancelled only before an agent is assigned. '
+          'If your payment has already been captured, a refund will be '
+          'requested to the same payment method. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Keep booking'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: _danger),
+            child: const Text('Cancel booking'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || shouldCancel != true) return;
+
+    setState(() => _cancelling = true);
+    try {
+      final cancelledOrder = await BookingCancellationService().cancelBooking(
+        order.orderId,
+      );
+      if (!mounted) return;
+
+      setState(() => _currentOrder = cancelledOrder);
+      final message = switch (cancelledOrder.cancellationRefundStatus) {
+        'pending' =>
+          'Booking cancelled. Your refund is being arranged to the original payment method.',
+        'awaiting_payment_capture' =>
+          'Booking cancelled. Any payment captured afterwards will be refunded automatically.',
+        'processed' =>
+          'Booking cancelled. Your refund has been processed to the original payment method.',
+        'failed' =>
+          'Booking cancelled, but the refund needs attention. Please contact Testified support.',
+        _ => 'Your booking has been cancelled.',
+      };
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } on BookingCancellationException catch (error) {
+      if (!mounted) return;
+
+      if (error.code == 'booking_already_assigned' ||
+          error.code == 'booking_not_cancellable') {
+        try {
+          final latest = await (_firestoreService ??= FirestoreService())
+              .getOrder(order.orderId);
+          if (mounted && latest != null) {
+            setState(() => _currentOrder = latest);
+          }
+        } catch (_) {
+          // Keep the server's cancellation decision as the source of truth.
+        }
+      }
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(error.message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  Future<void> _checkCancellationRefundStatus() async {
+    if (_cancelling || !order.isCancelled) return;
+
+    setState(() => _cancelling = true);
+    try {
+      final refreshedOrder = await BookingCancellationService().cancelBooking(
+        order.orderId,
+      );
+      if (!mounted) return;
+      setState(() => _currentOrder = refreshedOrder);
+
+      final message = switch (refreshedOrder.cancellationRefundStatus) {
+        'processed' => 'Your refund has been processed.',
+        'failed' =>
+          'The refund needs attention. Please contact Testified support.',
+        'awaiting_payment_capture' =>
+          'Payment is still being confirmed. Any captured amount will be refunded automatically.',
+        _ => 'Your refund status is still being updated.',
+      };
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } on BookingCancellationException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(error.message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
     }
   }
 
@@ -385,11 +518,60 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 ),
               ],
 
-              if (order.hasRefund) ...[
+              if (order.hasRefund && !order.isCancelled) ...[
                 const SizedBox(height: 24),
                 const _SectionTitle(title: 'Payment update'),
                 const SizedBox(height: 10),
                 _PaymentRefundCard(order: order),
+              ],
+
+              if (order.isCancelled &&
+                  order.cancellationRefundStatus != 'not_requested') ...[
+                const SizedBox(height: 24),
+                _CancellationRefundStatus(
+                  order: order,
+                  checking: _cancelling,
+                  onCheckStatus: _checkCancellationRefundStatus,
+                ),
+              ],
+
+              if (_canCancelBooking) ...[
+                const SizedBox(height: 24),
+                Align(
+                  alignment: Alignment.center,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('cancel-booking-action'),
+                    onPressed: _cancelling ? null : _cancelBooking,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _danger,
+                      side: const BorderSide(color: Color(0xFFE8C7C5)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                    ),
+                    icon: _cancelling
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: _danger,
+                            ),
+                          )
+                        : const Icon(Icons.close_rounded, size: 18),
+                    label: Text(
+                      _cancelling ? 'Cancelling…' : 'Cancel booking',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
@@ -412,6 +594,142 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
   }
 
+}
+
+class _CancellationRefundStatus extends StatelessWidget {
+  const _CancellationRefundStatus({
+    required this.order,
+    required this.checking,
+    required this.onCheckStatus,
+  });
+
+  final Order order;
+  final bool checking;
+  final VoidCallback onCheckStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = order.cancellationRefundStatus;
+    final (title, description, icon, color, background) = switch (state) {
+      'awaiting_payment_capture' => (
+        'Payment confirmation pending',
+        'We are checking the payment status. Any amount captured after cancellation will be refunded automatically.',
+        Icons.hourglass_top_rounded,
+        _primary,
+        _primarySoft,
+      ),
+      'pending' => (
+        'Refund in progress',
+        'Your refund is being arranged to the original payment method. Bank processing times may vary.',
+        Icons.autorenew_rounded,
+        _primary,
+        _primarySoft,
+      ),
+      'processed' => (
+        'Refund processed',
+        'Razorpay has processed the refund to your original payment method. Your bank may take additional time to display it.',
+        Icons.check_circle_outline_rounded,
+        _success,
+        _successSoft,
+      ),
+      _ => (
+        'Refund needs attention',
+        'The booking is cancelled, but the refund could not be initiated automatically. Please contact Testified support.',
+        Icons.info_outline_rounded,
+        _danger,
+        Color(0xFFFFECEB),
+      ),
+    };
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: state == 'failed'
+              ? const Color(0xFFE8C7C5)
+              : _border,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 21),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    color: _text,
+                    fontSize: 12,
+                    height: 1.45,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (order.cancellationRefundAmountPaise != null &&
+                    order.cancellationRefundAmountPaise! > 0) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    'Refund amount  ₹${(order.cancellationRefundAmountPaise! / 100).toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+                if (state == 'pending') ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: checking ? null : onCheckStatus,
+                      style: TextButton.styleFrom(
+                        foregroundColor: _primary,
+                        padding: const EdgeInsets.symmetric(horizontal: 0),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: checking
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _primary,
+                              ),
+                            )
+                          : const Icon(Icons.refresh_rounded, size: 16),
+                      label: Text(
+                        checking ? 'Checking…' : 'Check refund status',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PaymentRefundCard extends StatelessWidget {

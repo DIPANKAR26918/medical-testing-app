@@ -1,3 +1,5 @@
+import { refundCancelledBooking } from "../_shared/cancelled-booking-refund.ts";
+
 import {
   cleanText,
   corsHeaders,
@@ -122,18 +124,61 @@ Deno.serve(async (request: Request) => {
       const providerOrderId = cleanText(payment?.order_id, 120);
       const providerPaymentId = cleanText(payment?.id, 120);
       if (providerOrderId && providerPaymentId) {
-        const { error } = await admin
+        const { data: attempt, error: attemptLookupError } = await admin
           .from("payment_attempts")
-          .update({
-            provider_payment_id: providerPaymentId,
-            status: "authorized",
-            verification_source: "webhook",
-            updated_at: new Date().toISOString(),
-          })
+          .select("id,order_id,status,failure_code")
           .eq("provider_order_id", providerOrderId)
-          .in("status", ["created", "authorized"]);
-        if (error) throw error;
-        handled = true;
+          .maybeSingle();
+        if (attemptLookupError) throw attemptLookupError;
+
+        const canRecordAuthorization = attempt && (
+          ["created", "authorized"].includes(attempt.status) ||
+          (
+            attempt.status === "failed" &&
+            attempt.failure_code === "booking_cancelled"
+          )
+        );
+
+        if (attempt && canRecordAuthorization) {
+          const { error } = await admin
+            .from("payment_attempts")
+            .update({
+              provider_payment_id: providerPaymentId,
+              status: "authorized",
+              verification_source: "webhook",
+              failure_code: null,
+              failure_description: null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", attempt.id);
+          if (error) throw error;
+
+          const { data: booking, error: bookingLookupError } = await admin
+            .from("orders")
+            .select("status,cancellation_refund_status")
+            .eq("id", attempt.order_id)
+            .maybeSingle();
+          if (bookingLookupError) throw bookingLookupError;
+
+          if (
+            booking?.status === "cancelled" &&
+            ["not_requested", "awaiting_payment_capture"].includes(
+              booking.cancellation_refund_status,
+            )
+          ) {
+            const { error: cancellationUpdateError } = await admin
+              .from("orders")
+              .update({
+                cancellation_refund_status: "awaiting_payment_capture",
+                cancellation_refund_error: null,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", attempt.order_id)
+              .eq("status", "cancelled");
+            if (cancellationUpdateError) throw cancellationUpdateError;
+          }
+          handled = true;
+        }
       }
     } else if (eventType === "payment.captured") {
       const payment = entity(payload, "payment");
@@ -145,6 +190,13 @@ Deno.serve(async (request: Request) => {
         throw new Error("invalid_payment_captured_payload");
       }
 
+      const { data: paymentAttempt, error: attemptLookupError } = await admin
+        .from("payment_attempts")
+        .select("order_id")
+        .eq("provider_order_id", providerOrderId)
+        .maybeSingle();
+      if (attemptLookupError) throw attemptLookupError;
+
       const { error } = await admin.rpc("finalize_razorpay_payment", {
         p_provider_order_id: providerOrderId,
         p_provider_payment_id: providerPaymentId,
@@ -153,6 +205,10 @@ Deno.serve(async (request: Request) => {
         p_verification_source: "webhook",
       });
       if (error) throw error;
+
+      if (paymentAttempt?.order_id != null) {
+        await refundCancelledBooking(admin, Number(paymentAttempt.order_id));
+      }
       handled = true;
     } else if (eventType === "payment.failed") {
       const payment = entity(payload, "payment");

@@ -13,6 +13,7 @@ import '../widgets/location_selector_sheet_v5.dart';
 import '../widgets/collection_slot_picker.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
 import 'direct_booking_success_screen.dart';
+import 'order_details_screen.dart';
 
 Future<bool> startDirectTestBookingFlow(
   BuildContext context, {
@@ -32,10 +33,12 @@ Future<bool> startDirectTestBookingFlow(
 
   Navigator.of(context).pushReplacement(
     MaterialPageRoute<void>(
-      builder: (_) => DirectBookingSuccessScreen(
-        order: bookedOrder,
-        tests: tests,
-      ),
+      builder: (_) => bookedOrder.isCancelled
+          ? OrderDetailsScreen(order: bookedOrder)
+          : DirectBookingSuccessScreen(
+              order: bookedOrder,
+              tests: tests,
+            ),
     ),
   );
   return true;
@@ -202,10 +205,12 @@ class _DirectTestCheckoutScreenState extends State<DirectTestCheckoutScreen> {
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => DirectBookingSuccessScreen(
-            order: bookedOrder,
-            tests: widget.tests,
-          ),
+          builder: (_) => bookedOrder.isCancelled
+              ? OrderDetailsScreen(order: bookedOrder)
+              : DirectBookingSuccessScreen(
+                  order: bookedOrder,
+                  tests: widget.tests,
+                ),
         ),
       );
     } on DirectBookingException catch (error) {

@@ -401,6 +401,10 @@ verify_jwt = false
 # Razorpay authenticates this endpoint with its own webhook signature.
 verify_jwt = false
 
+[functions.cancel-booking]
+# The function validates the Supabase user itself before cancelling an order.
+verify_jwt = false
+
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 

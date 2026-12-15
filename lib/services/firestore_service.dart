@@ -153,7 +153,9 @@ class FirestoreService {
 
     final response = await _supabase
         .from('orders')
-        .select('id,user_id,status,test_list,created_at')
+        .select(
+          'id,user_id,status,test_list,created_at,agent_id',
+        )
         .eq('user_id', userId)
         .inFilter('status', activeStatuses)
         .order('created_at', ascending: false)
