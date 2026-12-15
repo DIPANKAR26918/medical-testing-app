@@ -165,6 +165,33 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('assigned booking does not show a cancellation action', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.getLightTheme(),
+        home: OrderDetailsScreen(
+          order: _directOrder().copyWith(
+            status: 'assigned',
+            agentId: 'assigned-agent-id',
+          ),
+          liveUpdates: false,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.byKey(const ValueKey('cancel-booking-action')), findsNothing);
+    expect(find.text('Order status'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('missing direct slot has one clear action and no fake progress', (
     tester,
   ) async {
