@@ -170,22 +170,21 @@ export async function refundCancelledBooking(
   // When Razorpay has already returned a refund ID, query its current state
   // instead of submitting the request again. This also recovers missed webhooks.
   if (attempt.cancellation_refund_id) {
+    let existingRefund: RazorpayRefund;
     try {
-      const existingRefund = await razorpayRequest<RazorpayRefund>(
+      existingRefund = await razorpayRequest<RazorpayRefund>(
         `/refunds/${encodeURIComponent(attempt.cancellation_refund_id)}`,
       );
-      return await recordRefund(admin, orderId, attempt, existingRefund);
     } catch (error) {
-      if (error instanceof RazorpayApiError && error.status >= 400 && error.status < 500) {
-        // Temporary provider lookup failures should not turn a known refund
-        // into a false failure; preserve the pending state for a later check.
-        return { status: "pending" };
-      }
-      if (error instanceof RazorpayApiError || error instanceof Error) {
-        return { status: "pending" };
-      }
+      console.warn("Could not refresh cancellation refund from Razorpay", {
+        orderId,
+        code: error instanceof RazorpayApiError
+          ? `razorpay_${error.status}_${error.providerCode}`
+          : "refund_status_lookup_failed",
+      });
       return { status: "pending" };
     }
+    return await recordRefund(admin, orderId, attempt, existingRefund);
   }
 
   let refund: RazorpayRefund;
