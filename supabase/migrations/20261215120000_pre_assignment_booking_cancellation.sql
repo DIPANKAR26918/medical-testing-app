@@ -477,7 +477,11 @@ begin
       update public.payment_attempts
       set
         provider_payment_id = trim(p_provider_payment_id),
-        status = 'captured',
+        status = case
+          when refunded_amount >= payment_attempt.amount_paise then 'refunded'
+          when refunded_amount > 0 then 'partially_refunded'
+          else 'captured'
+        end,
         verification_source = p_verification_source,
         signature_verified_at = case
           when p_verification_source = 'checkout_signature' then now()
