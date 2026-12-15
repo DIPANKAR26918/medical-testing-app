@@ -159,7 +159,8 @@ begin
     end,
     cancellation_refund_amount_paise = coalesce(
       customer_order.cancellation_refund_amount_paise,
-      target_amount
+      target_amount,
+      original_amount
     ),
     updated_at = now()
   where customer_order.id = target_order_id
