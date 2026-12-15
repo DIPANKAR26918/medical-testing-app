@@ -32,15 +32,77 @@ type RazorpayRefund = {
   status: string;
 };
 
-function normalizedRefundStatus(value: unknown): "pending" | "processed" | "failed" {
+function normalizedRefundStatus(
+  value: unknown,
+): "pending" | "processed" | "failed" {
   const status = value?.toString().trim().toLowerCase();
   if (status === "processed") return "processed";
   if (status === "failed") return "failed";
   return "pending";
 }
 
+async function recordRefund(
+  admin: SupabaseClient,
+  orderId: number,
+  attempt: RefundableAttempt,
+  refund: RazorpayRefund,
+): Promise<CancellationRefundResult> {
+  if (
+    !refund.id ||
+    refund.payment_id !== attempt.provider_payment_id ||
+    refund.amount !== attempt.cancellation_refund_amount_paise ||
+    refund.currency?.toUpperCase() !== attempt.currency.toUpperCase()
+  ) {
+    throw new Error("razorpay_refund_response_mismatch");
+  }
+
+  const refundStatus = normalizedRefundStatus(refund.status);
+  const { error: recordError } = await admin.rpc("record_razorpay_refund", {
+    p_provider_refund_id: refund.id,
+    p_provider_payment_id: refund.payment_id,
+    p_amount_paise: refund.amount,
+    p_currency: refund.currency,
+    p_status: refundStatus,
+  });
+  if (recordError) {
+    // Retry is safe: Razorpay returns the same refund for the same
+    // X-Refund-Idempotency key, and the refund ledger is keyed by refund ID.
+    throw new Error(`cancellation_refund_record_failed:${recordError.code}`);
+  }
+
+  const { error: attemptUpdateError } = await admin
+    .from("payment_attempts")
+    .update({
+      cancellation_refund_id: refund.id,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", attempt.id)
+    .is("cancellation_refund_id", null);
+  if (attemptUpdateError) {
+    // The refund ledger is already saved. A webhook or a later status refresh
+    // can reconcile the order without submitting a second provider request.
+    console.error("Could not store cancellation refund reference", {
+      orderId,
+      code: attemptUpdateError.code,
+    });
+  }
+
+  await admin
+    .from("orders")
+    .update({
+      cancellation_refund_status: refundStatus,
+      cancellation_refund_error: null,
+      cancellation_refund_amount_paise: refund.amount,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", orderId)
+    .eq("status", "cancelled");
+
+  return { status: refundStatus };
+}
+
 /**
- * Submit or safely retry the refund for a cancelled booking.
+ * Submit or safely reconcile the refund for a cancelled booking.
  *
  * The database stores a stable idempotency key before this helper is called.
  * Repeating the same provider request after a timeout therefore cannot create
@@ -57,7 +119,9 @@ export async function refundCancelledBooking(
     .eq("id", orderId)
     .maybeSingle();
 
-  if (orderError) throw new Error(`cancellation_order_lookup_failed:${orderError.code}`);
+  if (orderError) {
+    throw new Error(`cancellation_order_lookup_failed:${orderError.code}`);
+  }
   if (!order || !["cancelled", "canceled"].includes(order.status)) {
     return { status: "not_requested" };
   }
@@ -85,7 +149,9 @@ export async function refundCancelledBooking(
     .maybeSingle();
 
   if (attemptError) {
-    throw new Error(`cancellation_refund_attempt_lookup_failed:${attemptError.code}`);
+    throw new Error(
+      `cancellation_refund_attempt_lookup_failed:${attemptError.code}`,
+    );
   }
 
   const attempt = attemptData as RefundableAttempt | null;
@@ -101,10 +167,25 @@ export async function refundCancelledBooking(
     return { status: currentStatus };
   }
 
-  // A provider refund ID means Razorpay has already accepted this request.
-  // Its signed refund webhook will move a pending refund to its terminal state.
+  // When Razorpay has already returned a refund ID, query its current state
+  // instead of submitting the request again. This also recovers missed webhooks.
   if (attempt.cancellation_refund_id) {
-    return { status: currentStatus };
+    try {
+      const existingRefund = await razorpayRequest<RazorpayRefund>(
+        `/refunds/${encodeURIComponent(attempt.cancellation_refund_id)}`,
+      );
+      return await recordRefund(admin, orderId, attempt, existingRefund);
+    } catch (error) {
+      if (error instanceof RazorpayApiError && error.status >= 400 && error.status < 500) {
+        // Temporary provider lookup failures should not turn a known refund
+        // into a false failure; preserve the pending state for a later check.
+        return { status: "pending" };
+      }
+      if (error instanceof RazorpayApiError || error instanceof Error) {
+        return { status: "pending" };
+      }
+      return { status: "pending" };
+    }
   }
 
   let refund: RazorpayRefund;
@@ -151,56 +232,5 @@ export async function refundCancelledBooking(
     return { status: "pending" };
   }
 
-  if (
-    !refund.id ||
-    refund.payment_id !== attempt.provider_payment_id ||
-    refund.amount !== attempt.cancellation_refund_amount_paise ||
-    refund.currency?.toUpperCase() !== attempt.currency.toUpperCase()
-  ) {
-    throw new Error("razorpay_refund_response_mismatch");
-  }
-
-  const refundStatus = normalizedRefundStatus(refund.status);
-  const { error: recordError } = await admin.rpc("record_razorpay_refund", {
-    p_provider_refund_id: refund.id,
-    p_provider_payment_id: refund.payment_id,
-    p_amount_paise: refund.amount,
-    p_currency: refund.currency,
-    p_status: refundStatus,
-  });
-  if (recordError) {
-    // A retry is safe: the same X-Refund-Idempotency key returns the original
-    // provider refund, and record_razorpay_refund is keyed by refund ID.
-    throw new Error(`cancellation_refund_record_failed:${recordError.code}`);
-  }
-
-  const { error: attemptUpdateError } = await admin
-    .from("payment_attempts")
-    .update({
-      cancellation_refund_id: refund.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", attempt.id)
-    .is("cancellation_refund_id", null);
-  if (attemptUpdateError) {
-    // The provider refund and refund ledger are already saved. The webhook
-    // will still reconcile the order; do not submit another refund.
-    console.error("Could not store cancellation refund reference", {
-      orderId,
-      code: attemptUpdateError.code,
-    });
-  }
-
-  await admin
-    .from("orders")
-    .update({
-      cancellation_refund_status: refundStatus,
-      cancellation_refund_error: null,
-      cancellation_refund_amount_paise: refund.amount,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", orderId)
-    .eq("status", "cancelled");
-
-  return { status: refundStatus };
+  return await recordRefund(admin, orderId, attempt, refund);
 }
