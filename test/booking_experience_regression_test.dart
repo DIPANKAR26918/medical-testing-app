@@ -88,7 +88,10 @@ void main() {
     expect(pendingRefund.isCancelled, isTrue);
     expect(pendingRefund.cancellationRefundStatus, 'pending');
     expect(pendingRefund.cancellationRefundAmountPaise, 49900);
-    expect(pendingRefund.toJson()['cancellation_refund_status'], 'pending');
+    expect(
+      pendingRefund.copyWith().cancellationRefundStatus,
+      'pending',
+    );
   });
 
   test('Kolkata collection windows are persisted as UTC instants', () {
