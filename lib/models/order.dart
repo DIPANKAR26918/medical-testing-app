@@ -33,6 +33,9 @@ class Order {
   final String paymentStatus;
   final String? paymentProvider;
   final DateTime? paidAt;
+  final String cancellationRefundStatus;
+  final int? cancellationRefundAmountPaise;
+  final String? cancellationRefundError;
 
   Order({
     required this.orderId,
@@ -63,6 +66,9 @@ class Order {
     this.paymentStatus = 'not_started',
     this.paymentProvider,
     this.paidAt,
+    this.cancellationRefundStatus = 'not_requested',
+    this.cancellationRefundAmountPaise,
+    this.cancellationRefundError,
   });
 
   // Convert Supabase row to Order object
@@ -96,6 +102,13 @@ class Order {
       paymentStatus: _parsePaymentStatus(json['payment_status']),
       paymentProvider: json['payment_provider']?.toString(),
       paidAt: _parseDate(json['paid_at']),
+      cancellationRefundStatus: _parseCancellationRefundStatus(
+        json['cancellation_refund_status'],
+      ),
+      cancellationRefundAmountPaise: _parseAge(
+        json['cancellation_refund_amount_paise'],
+      ),
+      cancellationRefundError: json['cancellation_refund_error']?.toString(),
     );
   }
 
@@ -132,6 +145,9 @@ class Order {
       'payment_status': paymentStatus,
       'payment_provider': paymentProvider,
       'paid_at': paidAt == null ? null : AppTime.utcIsoString(paidAt!),
+      'cancellation_refund_status': cancellationRefundStatus,
+      'cancellation_refund_amount_paise': cancellationRefundAmountPaise,
+      'cancellation_refund_error': cancellationRefundError,
       'timeline': timeline,
       'created_at': AppTime.utcIsoString(createdAt),
     };
@@ -167,6 +183,9 @@ class Order {
     String? paymentStatus,
     String? paymentProvider,
     DateTime? paidAt,
+    String? cancellationRefundStatus,
+    int? cancellationRefundAmountPaise,
+    String? cancellationRefundError,
   }) {
     return Order(
       orderId: orderId ?? this.orderId,
@@ -202,6 +221,12 @@ class Order {
       paymentStatus: paymentStatus ?? this.paymentStatus,
       paymentProvider: paymentProvider ?? this.paymentProvider,
       paidAt: paidAt ?? this.paidAt,
+      cancellationRefundStatus:
+          cancellationRefundStatus ?? this.cancellationRefundStatus,
+      cancellationRefundAmountPaise:
+          cancellationRefundAmountPaise ?? this.cancellationRefundAmountPaise,
+      cancellationRefundError:
+          cancellationRefundError ?? this.cancellationRefundError,
     );
   }
 
@@ -228,6 +253,26 @@ class Order {
   static String _parseFulfillmentMode(dynamic value) {
     final mode = value?.toString().trim().toLowerCase();
     return mode == 'lab_visit' ? 'lab_visit' : 'home_collection';
+  }
+
+  static String _parseCancellationRefundStatus(dynamic value) {
+    final status = value?.toString().trim().toLowerCase() ?? '';
+    const supported = <String>{
+      'not_requested',
+      'awaiting_payment_capture',
+      'pending',
+      'processed',
+      'failed',
+    };
+    return supported.contains(status) ? status : 'not_requested';
+  }
+
+  static String _normalizedStatus(String value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll('-', '_')
+        .replaceAll(' ', '_');
   }
 
   static String _parsePaymentStatus(dynamic value) {
@@ -276,6 +321,22 @@ class Order {
 
   bool get hasRefund =>
       paymentStatus == 'partially_refunded' || paymentStatus == 'refunded';
+
+  bool get isCancelled => _normalizedStatus(status) == 'cancelled';
+
+  /// UI eligibility only. The cancellation RPC re-checks this atomically.
+  bool get canCancelBeforeAgentAssignment =>
+      agentId == null &&
+      const <String>{
+        'uploaded',
+        'processing',
+        'under_review',
+        'awaiting_user_approval',
+        'booking_requested',
+        'booking_confirmed',
+        'confirmed',
+        'payment_pending',
+      }.contains(_normalizedStatus(status));
 }
 
 class PrescriptionOrderTest {
