@@ -131,8 +131,7 @@ begin
     target_amount,
     original_amount
   from public.payment_attempts as attempt
-  where attempt.id = target_attempt_id
-    and attempt.cancellation_refund_idempotency_key is not null;
+  where attempt.id = target_attempt_id;
 
   if target_order_id is null then
     return new;
@@ -164,7 +163,12 @@ begin
     ),
     updated_at = now()
   where customer_order.id = target_order_id
-    and customer_order.status in ('cancelled', 'canceled');
+    and customer_order.status in ('cancelled', 'canceled')
+    and customer_order.cancellation_refund_status in (
+      'awaiting_payment_capture',
+      'pending',
+      'failed'
+    );
 
   return new;
 end;
@@ -615,6 +619,164 @@ $$;
 revoke all on function public.finalize_razorpay_payment(text, text, bigint, text, text)
   from public, anon, authenticated;
 grant execute on function public.finalize_razorpay_payment(text, text, bigint, text, text)
+  to service_role;
+
+
+
+-- Refund webhooks can also arrive for a late authorization that Razorpay
+-- automatically reverses without ever capturing the payment. In that case,
+-- keep the booking's financial state pending until the provider confirms the
+-- reversal instead of incorrectly marking an authorized payment as paid.
+create or replace function public.record_razorpay_refund(
+  p_provider_refund_id text,
+  p_provider_payment_id text,
+  p_amount_paise bigint,
+  p_currency text,
+  p_status text
+)
+returns public.orders
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  payment_attempt public.payment_attempts;
+  refunded_order public.orders;
+  refunded_total bigint;
+  resulting_payment_status text;
+begin
+  if nullif(trim(p_provider_refund_id), '') is null
+     or nullif(trim(p_provider_payment_id), '') is null
+     or p_amount_paise <= 0
+     or upper(trim(p_currency)) <> 'INR'
+     or p_status not in ('pending', 'processed', 'failed') then
+    raise exception 'The refund payload is invalid.'
+      using errcode = '22023';
+  end if;
+
+  select attempt.*
+  into payment_attempt
+  from public.payment_attempts as attempt
+  where attempt.provider_payment_id = trim(p_provider_payment_id)
+  for update;
+
+  if payment_attempt.id is null then
+    raise exception 'The payment for this refund is unavailable.'
+      using errcode = 'P0002';
+  end if;
+
+  select customer_order.*
+  into refunded_order
+  from public.orders as customer_order
+  where customer_order.id = payment_attempt.order_id
+    and customer_order.user_id = payment_attempt.user_id
+  for update;
+
+  if refunded_order.id is null then
+    raise exception 'The booking for this refund is unavailable.'
+      using errcode = 'P0002';
+  end if;
+
+  insert into public.payment_refunds (
+    payment_attempt_id,
+    order_id,
+    user_id,
+    provider_refund_id,
+    provider_payment_id,
+    amount_paise,
+    currency,
+    status,
+    processed_at,
+    updated_at
+  )
+  values (
+    payment_attempt.id,
+    payment_attempt.order_id,
+    payment_attempt.user_id,
+    trim(p_provider_refund_id),
+    trim(p_provider_payment_id),
+    p_amount_paise,
+    'INR',
+    p_status,
+    case when p_status = 'processed' then now() else null end,
+    now()
+  )
+  on conflict (provider_refund_id) do update
+  set
+    status = excluded.status,
+    processed_at = case
+      when excluded.status = 'processed'
+        then coalesce(public.payment_refunds.processed_at, now())
+      else public.payment_refunds.processed_at
+    end,
+    updated_at = now();
+
+  select coalesce(sum(refund.amount_paise), 0)
+  into refunded_total
+  from public.payment_refunds as refund
+  where refund.payment_attempt_id = payment_attempt.id
+    and refund.status = 'processed';
+
+  resulting_payment_status := case
+    when refunded_total >= payment_attempt.amount_paise then 'refunded'
+    when refunded_total > 0 then 'partially_refunded'
+    when payment_attempt.status in (
+      'captured',
+      'partially_refunded',
+      'refunded'
+    ) then 'paid'
+    else refunded_order.payment_status
+  end;
+
+  update public.payment_attempts
+  set
+    status = case
+      when resulting_payment_status = 'refunded' then 'refunded'
+      when resulting_payment_status = 'partially_refunded'
+        then 'partially_refunded'
+      else status
+    end,
+    updated_at = now()
+  where id = payment_attempt.id;
+
+  update public.orders as customer_order
+  set
+    payment_status = resulting_payment_status,
+    updated_at = now(),
+    timeline = array_append(
+      coalesce(customer_order.timeline, '{}'::jsonb[]),
+      jsonb_build_object(
+        'status', resulting_payment_status,
+        'message', case
+          when resulting_payment_status = 'refunded'
+            then 'Your payment has been refunded.'
+          when resulting_payment_status = 'partially_refunded'
+            then 'A partial refund has been processed.'
+          else 'Your refund is being processed.'
+        end,
+        'timestamp', now(),
+        'source', 'razorpay',
+        'refund_id', trim(p_provider_refund_id)
+      )
+    )
+  where customer_order.id = payment_attempt.order_id
+    and customer_order.payment_status is distinct from resulting_payment_status
+  returning customer_order.* into refunded_order;
+
+  if refunded_order.id is null then
+    select customer_order.*
+    into refunded_order
+    from public.orders as customer_order
+    where customer_order.id = payment_attempt.order_id;
+  end if;
+
+  return refunded_order;
+end;
+$;
+
+revoke all on function public.record_razorpay_refund(text, text, bigint, text, text)
+  from public, anon, authenticated;
+grant execute on function public.record_razorpay_refund(text, text, bigint, text, text)
   to service_role;
 
 comment on column public.orders.cancellation_refund_status is
