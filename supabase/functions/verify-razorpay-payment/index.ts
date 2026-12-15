@@ -1,3 +1,5 @@
+import { refundCancelledBooking } from "../_shared/cancelled-booking-refund.ts";
+
 import {
   authenticateUser,
   cleanText,
@@ -156,10 +158,28 @@ Deno.serve(async (request: Request) => {
       throw new Error(`payment_finalization_failed:${finalizeError.code}`);
     }
 
+    let finalizedOrder = finalized as Record<string, unknown>;
+
+    if (finalizedOrder.status === "cancelled" || finalizedOrder.status === "canceled") {
+      // The user may have cancelled from another device while Checkout was
+      // open. Preserve the cancellation and refund this captured payment.
+      await refundCancelledBooking(admin, bookingOrderId);
+      const { data: latestOrder, error: latestOrderError } = await admin
+        .from("orders")
+        .select("*")
+        .eq("id", bookingOrderId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (latestOrderError) {
+        throw new Error(`cancelled_payment_refresh_failed:${latestOrderError.code}`);
+      }
+      if (latestOrder) finalizedOrder = latestOrder as Record<string, unknown>;
+    }
+
     return jsonResponse({
       payment_status: "paid",
       booking_order_id: bookingOrderId,
-      order: finalized,
+      order: finalizedOrder,
     });
   } catch (error) {
     if (error instanceof PaymentConfigurationError) {
