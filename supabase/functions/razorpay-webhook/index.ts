@@ -1,3 +1,5 @@
+import { refundCancelledBooking } from "../_shared/cancelled-booking-refund.ts";
+
 import {
   cleanText,
   corsHeaders,
@@ -145,6 +147,13 @@ Deno.serve(async (request: Request) => {
         throw new Error("invalid_payment_captured_payload");
       }
 
+      const { data: paymentAttempt, error: attemptLookupError } = await admin
+        .from("payment_attempts")
+        .select("order_id")
+        .eq("provider_order_id", providerOrderId)
+        .maybeSingle();
+      if (attemptLookupError) throw attemptLookupError;
+
       const { error } = await admin.rpc("finalize_razorpay_payment", {
         p_provider_order_id: providerOrderId,
         p_provider_payment_id: providerPaymentId,
@@ -153,6 +162,10 @@ Deno.serve(async (request: Request) => {
         p_verification_source: "webhook",
       });
       if (error) throw error;
+
+      if (paymentAttempt?.order_id != null) {
+        await refundCancelledBooking(admin, Number(paymentAttempt.order_id));
+      }
       handled = true;
     } else if (eventType === "payment.failed") {
       const payment = entity(payload, "payment");
