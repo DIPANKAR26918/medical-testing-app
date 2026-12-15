@@ -145,9 +145,6 @@ class Order {
       'payment_status': paymentStatus,
       'payment_provider': paymentProvider,
       'paid_at': paidAt == null ? null : AppTime.utcIsoString(paidAt!),
-      'cancellation_refund_status': cancellationRefundStatus,
-      'cancellation_refund_amount_paise': cancellationRefundAmountPaise,
-      'cancellation_refund_error': cancellationRefundError,
       'timeline': timeline,
       'created_at': AppTime.utcIsoString(createdAt),
     };
