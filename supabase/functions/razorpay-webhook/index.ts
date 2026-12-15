@@ -124,18 +124,61 @@ Deno.serve(async (request: Request) => {
       const providerOrderId = cleanText(payment?.order_id, 120);
       const providerPaymentId = cleanText(payment?.id, 120);
       if (providerOrderId && providerPaymentId) {
-        const { error } = await admin
+        const { data: attempt, error: attemptLookupError } = await admin
           .from("payment_attempts")
-          .update({
-            provider_payment_id: providerPaymentId,
-            status: "authorized",
-            verification_source: "webhook",
-            updated_at: new Date().toISOString(),
-          })
+          .select("id,order_id,status,failure_code")
           .eq("provider_order_id", providerOrderId)
-          .in("status", ["created", "authorized"]);
-        if (error) throw error;
-        handled = true;
+          .maybeSingle();
+        if (attemptLookupError) throw attemptLookupError;
+
+        const canRecordAuthorization = attempt && (
+          ["created", "authorized"].includes(attempt.status) ||
+          (
+            attempt.status === "failed" &&
+            attempt.failure_code === "booking_cancelled"
+          )
+        );
+
+        if (attempt && canRecordAuthorization) {
+          const { error } = await admin
+            .from("payment_attempts")
+            .update({
+              provider_payment_id: providerPaymentId,
+              status: "authorized",
+              verification_source: "webhook",
+              failure_code: null,
+              failure_description: null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", attempt.id);
+          if (error) throw error;
+
+          const { data: booking, error: bookingLookupError } = await admin
+            .from("orders")
+            .select("status,cancellation_refund_status")
+            .eq("id", attempt.order_id)
+            .maybeSingle();
+          if (bookingLookupError) throw bookingLookupError;
+
+          if (
+            booking?.status === "cancelled" &&
+            ["not_requested", "awaiting_payment_capture"].includes(
+              booking.cancellation_refund_status,
+            )
+          ) {
+            const { error: cancellationUpdateError } = await admin
+              .from("orders")
+              .update({
+                cancellation_refund_status: "awaiting_payment_capture",
+                cancellation_refund_error: null,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", attempt.order_id)
+              .eq("status", "cancelled");
+            if (cancellationUpdateError) throw cancellationUpdateError;
+          }
+          handled = true;
+        }
       }
     } else if (eventType === "payment.captured") {
       const payment = entity(payload, "payment");
