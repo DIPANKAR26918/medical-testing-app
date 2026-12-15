@@ -89,8 +89,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       _preparePrescriptionUrl();
     }
 
-    if (oldWidget.order.status != widget.order.status ||
-        orderChanged) {
+    if (oldWidget.order.status != widget.order.status || orderChanged) {
       _preparePrescriptionTests();
     }
 
@@ -181,9 +180,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     if (_confirming) return;
     setState(() => _confirming = true);
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => PrescriptionReviewScreen(order: order),
-      ),
+      MaterialPageRoute(builder: (_) => PrescriptionReviewScreen(order: order)),
     );
     if (mounted) setState(() => _confirming = false);
   }
@@ -305,10 +302,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
-            content: Text(message),
-            behavior: SnackBarBehavior.floating,
-          ),
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
         );
     } on BookingCancellationException catch (error) {
       if (!mounted) return;
@@ -325,6 +319,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           // Keep the server's cancellation decision as the source of truth.
         }
       }
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -361,10 +357,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
-            content: Text(message),
-            behavior: SnackBarBehavior.floating,
-          ),
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
         );
     } on BookingCancellationException catch (error) {
       if (!mounted) return;
@@ -508,8 +501,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 ),
               ],
 
-              if (order.isPrescriptionBooking &&
-                  _signedUrlFuture != null) ...[
+              if (order.isPrescriptionBooking && _signedUrlFuture != null) ...[
                 const SizedBox(height: 24),
                 _PrescriptionPreview(
                   signedUrlFuture: _signedUrlFuture!,
@@ -593,7 +585,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           : null,
     );
   }
-
 }
 
 class _CancellationRefundStatus extends StatelessWidget {
@@ -648,9 +639,7 @@ class _CancellationRefundStatus extends StatelessWidget {
         color: background,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(
-          color: state == 'failed'
-              ? const Color(0xFFE8C7C5)
-              : _border,
+          color: state == 'failed' ? const Color(0xFFE8C7C5) : _border,
         ),
       ),
       child: Row(
@@ -897,8 +886,7 @@ class _CompactTrackingCard extends StatelessWidget {
                             Text(
                               presentation.title,
                               style: TextStyle(
-                                color:
-                                    presentation.isCancelled || actionFailed
+                                color: presentation.isCancelled || actionFailed
                                     ? _danger
                                     : _ink,
                                 fontSize: 16.5,
@@ -1075,12 +1063,12 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
 
   void _subscribe() {
     _subscription?.cancel();
-    _subscription = FirestoreService()
-        .streamOrder(_order.orderId)
-        .listen((updated) {
-          if (!mounted || updated == null) return;
-          setState(() => _order = updated);
-        });
+    _subscription = FirestoreService().streamOrder(_order.orderId).listen((
+      updated,
+    ) {
+      if (!mounted || updated == null) return;
+      setState(() => _order = updated);
+    });
   }
 
   @override
@@ -1139,9 +1127,7 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
               updatedAt: stageTimes[currentIndex] ?? order.createdAt,
             ),
             const SizedBox(height: 22),
-            _TimelineSectionHeader(
-              directBooking: order.isDirectTestBooking,
-            ),
+            _TimelineSectionHeader(directBooking: order.isDirectTestBooking),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
@@ -1201,8 +1187,7 @@ class _TrackingSummaryCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label:
-          '${presentation.title}. Step ${currentIndex + 1} of $totalSteps.',
+      label: '${presentation.title}. Step ${currentIndex + 1} of $totalSteps.',
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: PrescriptionFlowTheme.card(
@@ -2061,11 +2046,7 @@ class _PrescriptionApprovalSection extends StatelessWidget {
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.verified_user_outlined,
-                color: _primary,
-                size: 20,
-              ),
+              Icon(Icons.verified_user_outlined, color: _primary, size: 20),
               SizedBox(width: 9),
               Expanded(
                 child: Text(
@@ -2370,9 +2351,7 @@ class _CollectionSlotRow extends StatelessWidget {
     final title = order.isLabVisit
         ? 'Lab appointment slot'
         : 'Sample collection slot';
-    final accent = slot == null
-        ? PrescriptionFlowTheme.warning
-        : _success;
+    final accent = slot == null ? PrescriptionFlowTheme.warning : _success;
     final accentSurface = slot == null
         ? PrescriptionFlowTheme.warningContainer
         : _successSoft;
@@ -2627,9 +2606,7 @@ class _ApprovalBottomBar extends StatelessWidget {
                         ),
                       )
                     : const Icon(Icons.check_circle_outline_rounded, size: 19),
-                label: Text(
-                  confirming ? 'Opening…' : 'Choose slot & confirm',
-                ),
+                label: Text(confirming ? 'Opening…' : 'Choose slot & confirm'),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primary,
                   shape: RoundedRectangleBorder(
@@ -2878,10 +2855,7 @@ class _OrderTestArtwork extends StatelessWidget {
         color: _primarySoft,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: MedicalCategoryIllustration(
-        category: testName,
-        color: _primary,
-      ),
+      child: MedicalCategoryIllustration(category: testName, color: _primary),
     );
   }
 }
@@ -2958,7 +2932,8 @@ const List<_TrackingStage> _trackingStages = [
     title: 'Agent on the way',
     shortTitle: 'On the way',
     description: 'Your collection agent is travelling to your location.',
-    futureDescription: 'The agent will update you after leaving for collection.',
+    futureDescription:
+        'The agent will update you after leaving for collection.',
     icon: Icons.route_outlined,
   ),
   _TrackingStage(
@@ -3024,7 +2999,8 @@ const List<_TrackingStage> _directTrackingStages = [
     title: 'Agent on the way',
     shortTitle: 'On the way',
     description: 'Your collection agent is travelling to your location.',
-    futureDescription: 'The agent will update you after leaving for collection.',
+    futureDescription:
+        'The agent will update you after leaving for collection.',
     icon: Icons.route_outlined,
   ),
   _TrackingStage(
@@ -3201,13 +3177,9 @@ const List<_TrackingStage> _directLabTrackingStages = [
 
 List<_TrackingStage> _trackingStagesFor(Order order) {
   if (order.isDirectTestBooking) {
-    return order.isLabVisit
-        ? _directLabTrackingStages
-        : _directTrackingStages;
+    return order.isLabVisit ? _directLabTrackingStages : _directTrackingStages;
   }
-  return order.isLabVisit
-      ? _prescriptionLabTrackingStages
-      : _trackingStages;
+  return order.isLabVisit ? _prescriptionLabTrackingStages : _trackingStages;
 }
 
 class _TrackingEvent {
@@ -3417,8 +3389,7 @@ _OrderStatusPresentation _directPresentationFor(
     case 'confirmed':
       return const _OrderStatusPresentation(
         title: 'Collection scheduled',
-        description:
-            'Your tests and selected appointment slot are confirmed.',
+        description: 'Your tests and selected appointment slot are confirmed.',
         stageIndex: 0,
       );
 
@@ -3543,8 +3514,7 @@ _OrderStatusPresentation? _prescriptionLabPresentationFor(String status) {
     case 'collection_agent_assigned':
       return const _OrderStatusPresentation(
         title: 'Agent assigned',
-        description:
-            'A verified agent has accepted your lab appointment.',
+        description: 'A verified agent has accepted your lab appointment.',
         stageIndex: 4,
       );
 
@@ -3622,8 +3592,7 @@ _OrderStatusPresentation? _directLabPresentationFor(String status) {
     case 'collection_agent_assigned':
       return const _OrderStatusPresentation(
         title: 'Agent assigned',
-        description:
-            'A verified agent has accepted your lab appointment.',
+        description: 'A verified agent has accepted your lab appointment.',
         stageIndex: 1,
       );
 
