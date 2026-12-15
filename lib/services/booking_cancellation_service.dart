@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/order.dart';
@@ -18,9 +20,20 @@ class BookingCancellationService {
       );
     }
 
+    final session = _client.auth.currentSession;
+    if (session == null) {
+      throw const BookingCancellationException(
+        'Your session has expired. Sign in again before cancelling.',
+        code: 'authentication_required',
+      );
+    }
+
     try {
       final response = await _client.functions.invoke(
         'cancel-booking',
+        headers: <String, String>{
+          'Authorization': 'Bearer ${session.accessToken}',
+        },
         body: <String, dynamic>{'order_id': parsedOrderId},
       );
       final payload = _asMap(response.data);
@@ -53,6 +66,14 @@ class BookingCancellationService {
 
   static Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map) return Map<String, dynamic>.from(value);
+    if (value is String) {
+      try {
+        final decoded = jsonDecode(value);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {
+        return const <String, dynamic>{};
+      }
+    }
     return const <String, dynamic>{};
   }
 
