@@ -638,7 +638,7 @@ returns public.orders
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   payment_attempt public.payment_attempts;
   refunded_order public.orders;
@@ -772,7 +772,7 @@ begin
 
   return refunded_order;
 end;
-$;
+$$;
 
 revoke all on function public.record_razorpay_refund(text, text, bigint, text, text)
   from public, anon, authenticated;
