@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/index.dart';
 import '../services/index.dart';
@@ -18,6 +19,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  static const String _websiteHost = 'unrivaled-cuchufli-614fde.netlify.app';
   final AuthService _authService = AuthService();
   final SupabaseClient _supabase = Supabase.instance.client;
 
@@ -62,6 +64,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
         duration: const Duration(milliseconds: 900),
       ),
     );
+  }
+
+  Future<void> _openWebsitePage({
+    required String path,
+    required String pageName,
+  }) async {
+    final uri = Uri.https(_websiteHost, path);
+
+    try {
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!mounted || opened) return;
+      _showAction('Could not open $pageName. Please try again.');
+    } catch (_) {
+      if (mounted) {
+        _showAction('Could not open $pageName. Check your internet connection.');
+      }
+    }
   }
 
   void _openManageAccount() {
@@ -777,9 +800,23 @@ class _AccountActionsCard extends StatelessWidget {
           ),
           const _ActionDivider(),
           _AccountActionRow(
-            title: 'Privacy and security',
-            subtitle: 'Reports, OTP, and account controls',
-            onTap: () => onAction('Privacy controls will open here'),
+            title: 'Privacy Policy',
+            subtitle: 'How your account and health data are handled',
+            opensWebsite: true,
+            onTap: () => _openWebsitePage(
+              path: 'privacy',
+              pageName: 'Privacy Policy',
+            ),
+          ),
+          const _ActionDivider(),
+          _AccountActionRow(
+            title: 'Terms of Service',
+            subtitle: 'Terms that apply when using Testified',
+            opensWebsite: true,
+            onTap: () => _openWebsitePage(
+              path: 'terms',
+              pageName: 'Terms of Service',
+            ),
           ),
           const _ActionDivider(),
           _AccountActionRow(
@@ -789,9 +826,23 @@ class _AccountActionsCard extends StatelessWidget {
           ),
           const _ActionDivider(),
           _AccountActionRow(
-            title: 'Help and support',
-            subtitle: 'Support for bookings and reports',
-            onTap: () => onAction('Help center will open here'),
+            title: 'Cancellation & refunds',
+            subtitle: 'Cancellation rules and refund information',
+            opensWebsite: true,
+            onTap: () => _openWebsitePage(
+              path: 'refunds',
+              pageName: 'Cancellation & refunds',
+            ),
+          ),
+          const _ActionDivider(),
+          _AccountActionRow(
+            title: 'Help & Support',
+            subtitle: 'Help with bookings, payments, and reports',
+            opensWebsite: true,
+            onTap: () => _openWebsitePage(
+              path: 'help',
+              pageName: 'Help & Support',
+            ),
           ),
           const _ActionDivider(),
           _AccountActionRow(
@@ -876,11 +927,13 @@ class _AccountActionRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.opensWebsite = false,
   });
 
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final bool opensWebsite;
 
   @override
   Widget build(BuildContext context) {
@@ -921,10 +974,10 @@ class _AccountActionRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const Icon(
-                Icons.chevron_right_rounded,
+              Icon(
+                opensWebsite ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
                 color: _ProfilePalette.softMuted,
-                size: 22,
+                size: opensWebsite ? 18 : 22,
               ),
             ],
           ),
