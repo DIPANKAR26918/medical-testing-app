@@ -69,8 +69,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _openWebsitePage({
     required String path,
     required String pageName,
+    String? fragment,
   }) async {
-    final uri = Uri.https(_websiteHost, path);
+    final uri = Uri(
+      scheme: 'https',
+      host: _websiteHost,
+      path: path,
+      fragment: fragment,
+    );
 
     try {
       final opened = await launchUrl(
@@ -773,6 +779,7 @@ class _AccountActionsCard extends StatelessWidget {
   final Future<void> Function({
     required String path,
     required String pageName,
+    String? fragment,
   }) onWebsitePage;
 
   @override
@@ -828,9 +835,14 @@ class _AccountActionsCard extends StatelessWidget {
           ),
           const _ActionDivider(),
           _AccountActionRow(
-            title: 'Payments and coupons',
-            subtitle: 'Invoices, offers, and saved benefits',
-            onTap: () => onAction('Payments and coupons will open here'),
+            title: 'Payments & billing',
+            subtitle: 'Payment methods and checkout guidance',
+            opensWebsite: true,
+            onTap: () => onWebsitePage(
+              path: 'faq',
+              pageName: 'Payments & billing',
+              fragment: 'payments',
+            ),
           ),
           const _ActionDivider(),
           _AccountActionRow(
