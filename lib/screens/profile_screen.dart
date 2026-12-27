@@ -82,7 +82,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _showAction('Could not open $pageName. Please try again.');
     } catch (_) {
       if (mounted) {
-        _showAction('Could not open $pageName. Check your internet connection.');
+        _showAction(
+          'Could not open $pageName. Check your internet connection.',
+        );
       }
     }
   }
@@ -303,6 +305,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onAction: _showAction,
                     onSavedAddresses: _openSavedAddresses,
                     onManageAccount: _openManageAccount,
+                    onWebsitePage: _openWebsitePage,
                   ),
                 ],
               ],
@@ -758,6 +761,7 @@ class _AccountActionsCard extends StatelessWidget {
     required this.onAction,
     required this.onSavedAddresses,
     required this.onManageAccount,
+    required this.onWebsitePage,
   });
 
   final AppUser profile;
@@ -766,6 +770,10 @@ class _AccountActionsCard extends StatelessWidget {
   final ValueChanged<String> onAction;
   final VoidCallback onSavedAddresses;
   final VoidCallback onManageAccount;
+  final Future<void> Function({
+    required String path,
+    required String pageName,
+  }) onWebsitePage;
 
   @override
   Widget build(BuildContext context) {
@@ -803,7 +811,7 @@ class _AccountActionsCard extends StatelessWidget {
             title: 'Privacy Policy',
             subtitle: 'How your account and health data are handled',
             opensWebsite: true,
-            onTap: () => _openWebsitePage(
+            onTap: () => onWebsitePage(
               path: 'privacy',
               pageName: 'Privacy Policy',
             ),
@@ -813,7 +821,7 @@ class _AccountActionsCard extends StatelessWidget {
             title: 'Terms of Service',
             subtitle: 'Terms that apply when using Testified',
             opensWebsite: true,
-            onTap: () => _openWebsitePage(
+            onTap: () => onWebsitePage(
               path: 'terms',
               pageName: 'Terms of Service',
             ),
@@ -829,7 +837,7 @@ class _AccountActionsCard extends StatelessWidget {
             title: 'Cancellation & refunds',
             subtitle: 'Cancellation rules and refund information',
             opensWebsite: true,
-            onTap: () => _openWebsitePage(
+            onTap: () => onWebsitePage(
               path: 'refunds',
               pageName: 'Cancellation & refunds',
             ),
@@ -839,7 +847,7 @@ class _AccountActionsCard extends StatelessWidget {
             title: 'Help & Support',
             subtitle: 'Help with bookings, payments, and reports',
             opensWebsite: true,
-            onTap: () => _openWebsitePage(
+            onTap: () => onWebsitePage(
               path: 'help',
               pageName: 'Help & Support',
             ),
@@ -975,7 +983,9 @@ class _AccountActionRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Icon(
-                opensWebsite ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
+                opensWebsite
+                    ? Icons.open_in_new_rounded
+                    : Icons.chevron_right_rounded,
                 color: _ProfilePalette.softMuted,
                 size: opensWebsite ? 18 : 22,
               ),
