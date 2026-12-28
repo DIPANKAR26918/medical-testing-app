@@ -740,7 +740,7 @@ class _BookingSuccessCelebrationState extends State<_BookingSuccessCelebration>
                                               fontSize: 24,
                                               height: 1.12,
                                               fontWeight: FontWeight.w900,
-                                              letterSpacing: -.35,
+                                              letterSpacing: -.15,
                                             ),
                                           ),
                                           const SizedBox(height: 8),
