@@ -304,7 +304,7 @@ class _CategoryHeader extends StatelessWidget {
                                   fontSize: 21,
                                   height: 1.14,
                                   fontWeight: FontWeight.w900,
-                                  letterSpacing: -.38,
+                                  letterSpacing: -.15,
                                 ),
                               ),
                               const SizedBox(height: 5),
