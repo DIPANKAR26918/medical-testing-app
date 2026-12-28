@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/auth_service.dart';
 
@@ -11,10 +13,57 @@ class AuthenticationScreen extends StatefulWidget {
 }
 
 class _AuthenticationScreenState extends State<AuthenticationScreen> {
+  static const String _websiteHost = 'unrivaled-cuchufli-614fde.netlify.app';
+
   final _phoneController = TextEditingController();
   final AuthService _authService = AuthService();
 
+  late final TapGestureRecognizer _termsTapRecognizer;
+  late final TapGestureRecognizer _privacyTapRecognizer;
+
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsTapRecognizer = TapGestureRecognizer()
+      ..onTap = () {
+        _openLegalPage(path: 'terms', pageName: 'Terms and Conditions');
+      };
+    _privacyTapRecognizer = TapGestureRecognizer()
+      ..onTap = () {
+        _openLegalPage(path: 'privacy', pageName: 'Privacy Policy');
+      };
+  }
+
+  Future<void> _openLegalPage({
+    required String path,
+    required String pageName,
+  }) async {
+    final uri = Uri.https(_websiteHost, '/$path');
+
+    try {
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!mounted || opened) return;
+      _showLegalLinkError(pageName);
+    } catch (_) {
+      if (mounted) {
+        _showLegalLinkError(pageName);
+      }
+    }
+  }
+
+  void _showLegalLinkError(String pageName) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Could not open $pageName. Please try again.'),
+      ),
+    );
+  }
 
   Future<void> _handleGoogleSignIn() async {
     try {
@@ -77,6 +126,8 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   @override
   void dispose() {
     _phoneController.dispose();
+    _termsTapRecognizer.dispose();
+    _privacyTapRecognizer.dispose();
     super.dispose();
   }
 
@@ -190,6 +241,46 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text.rich(
+                      TextSpan(
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.55,
+                          color: Color(0xFF64748B),
+                          fontWeight: FontWeight.w500,
+                        ),
+                        children: [
+                          const TextSpan(
+                            text: 'By continuing, you agree to our ',
+                          ),
+                          TextSpan(
+                            text: 'Terms and Conditions',
+                            style: const TextStyle(
+                              color: Color(0xFF1D5F91),
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
+                            recognizer: _termsTapRecognizer,
+                          ),
+                          const TextSpan(text: ' and acknowledge our '),
+                          TextSpan(
+                            text: 'Privacy Policy',
+                            style: const TextStyle(
+                              color: Color(0xFF1D5F91),
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
+                            recognizer: _privacyTapRecognizer,
+                          ),
+                          const TextSpan(text: '.'),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ],
