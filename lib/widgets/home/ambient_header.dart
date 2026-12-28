@@ -75,7 +75,7 @@ class AmbientHeader extends StatelessWidget {
                   fontSize: 23,
                   height: 1.12,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.45,
+                  letterSpacing: -0.15,
                 ),
               ),
             ),

@@ -213,7 +213,7 @@ class _DirectBookingSuccessScreenState
                                   fontSize: 26,
                                   height: 1.15,
                                   fontWeight: FontWeight.w900,
-                                  letterSpacing: -.45,
+                                  letterSpacing: -.15,
                                 ),
                               ),
                               const SizedBox(height: 8),

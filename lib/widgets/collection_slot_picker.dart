@@ -241,7 +241,7 @@ class _TimeWindowSheet extends StatelessWidget {
                 color: Color(0xFF101828),
                 fontSize: 21,
                 fontWeight: FontWeight.w900,
-                letterSpacing: -.35,
+                letterSpacing: -.15,
               ),
             ),
             const SizedBox(height: 5),

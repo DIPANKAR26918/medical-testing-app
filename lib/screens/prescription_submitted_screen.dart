@@ -89,7 +89,7 @@ class _SuccessHero extends StatelessWidget {
             fontSize: 24,
             height: 1.16,
             fontWeight: FontWeight.w900,
-            letterSpacing: -.5,
+            letterSpacing: -.2,
           ),
         ),
         SizedBox(height: 7),

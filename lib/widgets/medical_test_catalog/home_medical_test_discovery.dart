@@ -104,7 +104,7 @@ class _DiscoveryHeading extends StatelessWidget {
                   fontSize: 22,
                   height: 1.12,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: -.42,
+                  letterSpacing: -.15,
                 ),
               ),
               SizedBox(height: 6),

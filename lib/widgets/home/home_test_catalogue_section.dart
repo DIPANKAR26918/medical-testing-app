@@ -140,7 +140,7 @@ class _CatalogueHeading extends StatelessWidget {
                   fontSize: 20,
                   height: 1.12,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -.35,
+                  letterSpacing: -.15,
                 ),
               ),
               SizedBox(height: 4),

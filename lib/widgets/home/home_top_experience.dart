@@ -78,7 +78,7 @@ class HomeTopExperience extends StatelessWidget {
                     fontSize: 25,
                     height: 1.08,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -.45,
+                    letterSpacing: -.15,
                   ),
                 ),
                 const SizedBox(height: 7),

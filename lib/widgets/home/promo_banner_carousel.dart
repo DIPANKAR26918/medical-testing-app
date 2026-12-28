@@ -309,7 +309,7 @@ class _PromoBannerCard extends StatelessWidget {
                               fontSize: 20,
                               height: 1.12,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -.55,
+                              letterSpacing: -.2,
                             ),
                           ),
                           const SizedBox(height: 7),

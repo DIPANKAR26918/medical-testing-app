@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/auth_service.dart';
+import '../utils/app_theme.dart';
 
 class AuthenticationScreen extends StatefulWidget {
   const AuthenticationScreen({super.key});
@@ -299,6 +300,14 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _sendOtp(),
+      style: const TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 21,
+        height: 1.2,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.35,
+        color: Color(0xFF0B2538),
+      ),
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(10),

@@ -42,7 +42,7 @@ class UploadPrescriptionScreen extends StatelessWidget {
                 fontSize: 19,
                 height: 1.15,
                 fontWeight: FontWeight.w900,
-                letterSpacing: -.4,
+                letterSpacing: -.15,
               ),
             ),
             SizedBox(height: 2),

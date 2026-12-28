@@ -188,7 +188,7 @@ class _CareSlide extends StatelessWidget {
                                   fontSize: 19,
                                   height: 1.13,
                                   fontWeight: FontWeight.w800,
-                                  letterSpacing: -.32,
+                                  letterSpacing: -.15,
                                 ),
                               ),
                             ],
