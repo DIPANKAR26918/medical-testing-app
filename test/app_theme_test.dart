@@ -17,6 +17,26 @@ void main() {
       AppTheme.fontFamily,
     );
     expect(
+      lightTheme.textTheme.displayLarge?.fontFamily,
+      AppTheme.fontFamily,
+    );
+    expect(
+      lightTheme.inputDecorationTheme.labelStyle?.fontFamily,
+      AppTheme.fontFamily,
+    );
+    expect(
+      lightTheme.inputDecorationTheme.hintStyle?.fontFamily,
+      AppTheme.fontFamily,
+    );
+    expect(
+      lightTheme.inputDecorationTheme.prefixStyle?.fontFamily,
+      AppTheme.fontFamily,
+    );
+    expect(
+      lightTheme.inputDecorationTheme.suffixStyle?.fontFamily,
+      AppTheme.fontFamily,
+    );
+    expect(
       lightTheme.appBarTheme.titleTextStyle?.fontFamily,
       AppTheme.fontFamily,
     );
