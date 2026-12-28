@@ -1406,7 +1406,7 @@ class _ReviewHelpSheet extends StatelessWidget {
               color: PrescriptionFlowTheme.ink,
               fontSize: 20,
               fontWeight: FontWeight.w900,
-              letterSpacing: -.35,
+              letterSpacing: -.15,
             ),
           ),
           SizedBox(height: 18),
