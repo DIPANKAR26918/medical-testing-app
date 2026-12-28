@@ -175,7 +175,7 @@ class _BookingsHeader extends StatelessWidget {
               fontSize: 28,
               height: 1.08,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.65,
+              letterSpacing: -0.2,
             ),
           ),
         ),
