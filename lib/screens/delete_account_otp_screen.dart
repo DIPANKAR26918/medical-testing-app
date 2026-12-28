@@ -269,7 +269,7 @@ class _DeleteAccountOtpScreenState extends State<DeleteAccountOtpScreen> {
                     fontSize: 24,
                     height: 1.15,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
+                    letterSpacing: -0.15,
                   ),
                 ),
                 const SizedBox(height: 9),
