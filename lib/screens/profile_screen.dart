@@ -338,7 +338,7 @@ class _ProfileHeader extends StatelessWidget {
             fontSize: 26,
             height: 1.05,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
+            letterSpacing: -0.2,
           ),
         ),
         SizedBox(height: 6),
@@ -519,7 +519,7 @@ class _Avatar extends StatelessWidget {
           color: _ProfilePalette.primary,
           fontSize: 23,
           fontWeight: FontWeight.w800,
-          letterSpacing: -0.4,
+          letterSpacing: -0.15,
         ),
       ),
     );
