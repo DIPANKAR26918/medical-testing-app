@@ -23,7 +23,7 @@ class HomeBrandFooter extends StatelessWidget {
             fontSize: 44,
             height: 0.96,
             fontWeight: FontWeight.w900,
-            letterSpacing: -1.5,
+            letterSpacing: -0.2,
             color: Color(0xFFAEB7BF),
           ),
         ),
