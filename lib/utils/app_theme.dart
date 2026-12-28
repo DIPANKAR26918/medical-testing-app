@@ -202,6 +202,16 @@ class AppTheme {
           color: textLight,
           fontFamily: fontFamily,
         ),
+        prefixStyle: const TextStyle(
+          color: textLight,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          fontFamily: fontFamily,
+        ),
+        suffixStyle: const TextStyle(
+          color: textLight,
+          fontFamily: fontFamily,
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadiusLarge),
           borderSide: const BorderSide(color: borderColor),
