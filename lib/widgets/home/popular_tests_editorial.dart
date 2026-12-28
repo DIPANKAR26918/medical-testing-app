@@ -103,7 +103,7 @@ class _PopularTestsHeader extends StatelessWidget {
                   fontSize: 20,
                   height: 1.1,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.35,
+                  letterSpacing: -0.15,
                 ),
               ),
               SizedBox(height: 5),
