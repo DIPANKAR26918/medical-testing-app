@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show debugDumpRenderTree;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medical_diagnostic_app/models/medical_test.dart';
 import 'package:medical_diagnostic_app/models/order.dart';
@@ -198,13 +197,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 120));
 
-      final layoutException = tester.takeException();
-      if (layoutException != null) {
-        debugPrint(layoutException.toString());
-        debugDumpRenderTree();
-      }
       expect(
-        layoutException,
+        tester.takeException(),
         isNull,
         reason: 'Tracking updates overflowed at ${size.width} logical pixels.',
       );
