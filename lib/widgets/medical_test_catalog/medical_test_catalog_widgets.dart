@@ -89,26 +89,48 @@ IconData _medicalTestCategoryIcon(String name) {
 TestifiedGlyphType testifiedGlyphForCategory(String category) {
   final name = category.toLowerCase();
 
-  if (name.contains('blood') || name.contains('coagulation')) {
+  if (name.contains('blood') ||
+      name.contains('coagulation') ||
+      name.contains('cbc') ||
+      name.contains('hemoglobin') ||
+      name.contains('haemoglobin') ||
+      name.contains('platelet') ||
+      name.contains('anemia') ||
+      name.contains('anaemia')) {
     return TestifiedGlyphType.blood;
   }
-  if (name.contains('heart') || name.contains('cardiac') || name.contains('lipid')) {
+  if (name.contains('heart') ||
+      name.contains('cardiac') ||
+      name.contains('lipid') ||
+      name.contains('cholesterol') ||
+      name.contains('triglyceride')) {
     return TestifiedGlyphType.heart;
   }
   if (name.contains('kidney') ||
       name.contains('renal') ||
-      name.contains('urine')) {
+      name.contains('urine') ||
+      name.contains('creatinine') ||
+      name.contains('urea')) {
     return TestifiedGlyphType.kidney;
   }
   if (name.contains('liver') ||
       name.contains('hepatic') ||
-      name.contains('digestive')) {
+      name.contains('digestive') ||
+      name.contains('bilirubin') ||
+      name.contains('sgpt') ||
+      name.contains('sgot')) {
     return TestifiedGlyphType.liver;
   }
-  if (name.contains('diabetes') || name.contains('sugar')) {
+  if (name.contains('diabet') ||
+      name.contains('sugar') ||
+      name.contains('glucose') ||
+      name.contains('hba1c') ||
+      name.contains('insulin') ||
+      name.contains('peptide')) {
     return TestifiedGlyphType.diabetes;
   }
   if (name.contains('thyroid') ||
+      name.contains('tsh') ||
       name.contains('hormone') ||
       name.contains('fertility')) {
     return TestifiedGlyphType.lab;
@@ -117,13 +139,20 @@ TestifiedGlyphType testifiedGlyphForCategory(String category) {
     return TestifiedGlyphType.women;
   }
   if (name.contains('men')) return TestifiedGlyphType.men;
-  if (name.contains('infection') || name.contains('sexual')) {
+  if (name.contains('infection') ||
+      name.contains('fever') ||
+      name.contains('dengue') ||
+      name.contains('malaria') ||
+      name.contains('typhoid') ||
+      name.contains('covid') ||
+      name.contains('sexual')) {
     return TestifiedGlyphType.infection;
   }
   if (name.contains('vitamin') ||
       name.contains('electrolyte') ||
       name.contains('mineral') ||
-      name.contains('bone')) {
+      name.contains('bone') ||
+      name.contains('calcium')) {
     return TestifiedGlyphType.vitamins;
   }
   if (name.contains('allergy') ||

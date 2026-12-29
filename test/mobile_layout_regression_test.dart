@@ -201,7 +201,7 @@ void main() {
       expect(find.text('My bookings'), findsOneWidget);
       expect(find.text('Active'), findsNothing);
       expect(find.text('History'), findsNothing);
-      final statusText = find.textContaining('Confirmed ·');
+      final statusText = find.text('Confirmed');
       final bookingContextText = find.textContaining(
         'Comprehensive Complete Blood Count',
       );
@@ -209,28 +209,28 @@ void main() {
       expect(bookingContextText, findsOneWidget);
       expect(
         tester.widget<Text>(statusText).style?.color,
-        const Color(0xFF111827),
+        const Color(0xFF2563EB),
       );
       expect(
         tester.widget<Text>(statusText).style?.fontWeight,
-        FontWeight.w600,
+        FontWeight.w700,
       );
       expect(
         tester.widget<Text>(bookingContextText).style?.color,
-        const Color(0xFF111827),
+        const Color(0xFF0F172A),
       );
       expect(
         tester.widget<Text>(bookingContextText).style?.fontWeight,
-        FontWeight.w400,
+        FontWeight.w700,
       );
       final firstRow = find.byKey(const ValueKey('booking-row-93'));
       final secondRow = find.byKey(const ValueKey('booking-row-92'));
       final rowGap =
           tester.getTopLeft(secondRow).dy - tester.getBottomLeft(firstRow).dy;
-      expect(rowGap, greaterThanOrEqualTo(12));
+      expect(rowGap, greaterThanOrEqualTo(10));
       expect(
         tester.getSize(firstRow).height,
-        greaterThanOrEqualTo(108),
+        greaterThanOrEqualTo(88),
       );
     }
 

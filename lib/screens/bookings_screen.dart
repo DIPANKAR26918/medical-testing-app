@@ -5,6 +5,7 @@ import '../models/index.dart';
 import '../services/index.dart';
 import '../utils/app_time.dart';
 import '../utils/app_theme.dart';
+import '../widgets/home/home_constants.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
 
 class BookingsScreen extends StatefulWidget {
@@ -84,37 +85,25 @@ class _BookingsScreenState extends State<BookingsScreen> {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return ColoredBox(
-      color: Colors.white,
+      color: _BookingPalette.background,
       child: ListView(
         physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(0, 24, 0, 28),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: _BookingsHeader(onBookNewTest: widget.onBookNewTest),
-          ),
-          const SizedBox(height: 28),
+          _BookingsHeader(onBookNewTest: widget.onBookNewTest),
+          const SizedBox(height: 18),
           if (isLoading) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: _OrdersLoadingState(),
-            ),
+            const _OrdersLoadingState(),
           ] else if (error != null) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _OrdersErrorState(
-                onRetry: () {
-                  setState(() {});
-                },
-              ),
+            _OrdersErrorState(
+              onRetry: () {
+                setState(() {});
+              },
             ),
           ] else if (newestFirstOrders.isEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _EmptyBookingsState(
-                onUploadPrescription: _openUploadPrescription,
-                onBookTest: widget.onBookNewTest,
-              ),
+            _EmptyBookingsState(
+              onUploadPrescription: _openUploadPrescription,
+              onBookTest: widget.onBookNewTest,
             ),
           ] else ...[
             _OrdersListSurface(
@@ -169,21 +158,38 @@ class _BookingsHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const Expanded(
-          child: Text(
-            'My bookings',
-            style: TextStyle(
-              color: _BookingPalette.ink,
-              fontSize: 28,
-              height: 1.08,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'My bookings',
+                style: TextStyle(
+                  color: _BookingPalette.ink,
+                  fontSize: 26,
+                  height: 1.05,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              SizedBox(height: 6),
+              Text(
+                'Track your lab tests & prescription reviews',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _BookingPalette.muted,
+                  fontSize: 13,
+                  height: 1.3,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         SizedBox(
-          width: 48,
-          height: 48,
+          width: 42,
+          height: 42,
           child: Tooltip(
             message: 'Book a new test',
             child: Semantics(
@@ -191,14 +197,14 @@ class _BookingsHeader extends StatelessWidget {
               label: 'Book a new test',
               child: Material(
                 color: _BookingPalette.primarySoft,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(13),
                 child: InkWell(
                   onTap: onBookNewTest,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(13),
                   child: const Icon(
                     Icons.add_rounded,
                     color: _BookingPalette.primary,
-                    size: 25,
+                    size: 22,
                   ),
                 ),
               ),
@@ -227,7 +233,7 @@ class _OrdersListSurface extends StatelessWidget {
       key: const ValueKey('bookings-flat-list'),
       children: [
         for (var index = 0; index < orders.length; index++) ...[
-          if (index > 0) const SizedBox(height: 12),
+          if (index > 0) const SizedBox(height: 10),
           _OrderRow(
             order: orders[index],
             isPast: isPastOrder(orders[index]),
@@ -258,12 +264,13 @@ class _OrderRow extends StatelessWidget {
     final patientText = _patientLabel(order);
     final status = _OrderStatusPresentation.forOrder(order, isPast: isPast);
     final patientLabel = patientText == 'You' ? 'For you' : 'For $patientText';
-    final statusHeadline = '${status.label} · $dateText';
+    final modeLabel = order.isLabVisit ? 'Lab visit' : 'Home collection';
+    final isCancelled = status.tone == _StatusTone.cancelled;
 
     return Semantics(
       key: ValueKey<String>('booking-row-${order.orderId}'),
       button: true,
-      label: '$statusHeadline. $title. Patient $patientText.',
+      label: '${status.label} · $dateText. $title. Patient $patientText.',
       hint: needsApproval
           ? 'Review and confirm the suggested tests'
           : 'View booking details',
@@ -271,51 +278,87 @@ class _OrderRow extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 14, 18),
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(13, 13, 11, 13),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: needsApproval
+                    ? const Color(0xFFF3D49B)
+                    : _BookingPalette.border,
+              ),
+              boxShadow: _BookingPalette.cardShadow,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                _BookingThumbnail(order: order, title: title),
-                const SizedBox(width: 18),
+                _BookingThumbnail(
+                  order: order,
+                  title: title,
+                  muted: isCancelled,
+                ),
+                const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: _StatusIndicator(status: status),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            dateText,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              color: _BookingPalette.softMuted,
+                              fontSize: 11.2,
+                              height: 1.1,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
                       Text(
-                        statusHeadline,
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isCancelled
+                              ? _BookingPalette.muted
+                              : _BookingPalette.ink,
+                          fontSize: 14.2,
+                          height: 1.26,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.15,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '$patientLabel · $modeLabel',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: _BookingPalette.ink,
-                          fontSize: 16,
-                          height: 1.25,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.18,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        '$title  •  $patientLabel',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _BookingPalette.ink,
-                          fontSize: 13,
-                          height: 1.4,
-                          fontWeight: FontWeight.w400,
+                          color: _BookingPalette.muted,
+                          fontSize: 11.8,
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 6),
                 const Icon(
                   Icons.chevron_right_rounded,
-                  color: _BookingPalette.ink,
-                  size: 22,
+                  color: _BookingPalette.softMuted,
+                  size: 20,
                 ),
               ],
             ),
@@ -380,51 +423,112 @@ class _OrderRow extends StatelessWidget {
   }
 }
 
-class _BookingThumbnail extends StatelessWidget {
-  const _BookingThumbnail({required this.order, required this.title});
+class _StatusIndicator extends StatelessWidget {
+  const _StatusIndicator({required this.status});
 
-  final Order order;
-  final String title;
+  final _OrderStatusPresentation status;
 
   @override
   Widget build(BuildContext context) {
-    final prescription = order.isPrescriptionBooking;
+    final (foreground, background) = switch (status.tone) {
+      _StatusTone.active => (_BookingPalette.primary, _BookingPalette.primarySoft),
+      _StatusTone.attention => (_BookingPalette.warning, const Color(0xFFFFF7E8)),
+      _StatusTone.completed => (_BookingPalette.success, const Color(0xFFEAF7EF)),
+      _StatusTone.cancelled => (_BookingPalette.muted, const Color(0xFFF1F5F9)),
+    };
 
     return Container(
-      width: 76,
-      height: 76,
-      padding: EdgeInsets.all(prescription ? 8 : 15),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       decoration: BoxDecoration(
-        color: prescription
-            ? const Color(0xFFF7F1E8)
-            : _BookingPalette.primarySoft,
-        borderRadius: BorderRadius.circular(18),
+        color: background,
+        borderRadius: BorderRadius.circular(999),
       ),
-      child: prescription
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                'assets/images/prescription_upload_icon.jpeg',
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => const TestifiedGlyph(
-                  type: TestifiedGlyphType.cases,
-                  size: 32,
-                ),
-              ),
-            )
-          : MedicalCategoryIllustration(
-              category: title,
-              color: _BookingPalette.primary,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5.5,
+            height: 5.5,
+            decoration: BoxDecoration(
+              color: foreground,
+              shape: BoxShape.circle,
             ),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              status.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: foreground,
+                fontSize: 10.8,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
+class _BookingThumbnail extends StatelessWidget {
+  const _BookingThumbnail({
+    required this.order,
+    required this.title,
+    this.muted = false,
+  });
+
+  final Order order;
+  final String title;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final prescription = order.isPrescriptionBooking;
+    final glyph = prescription
+        ? TestifiedGlyphType.prescription
+        : testifiedGlyphForCategory(
+            order.testList.isNotEmpty ? order.testList.first : title,
+          );
+    final background = muted
+        ? const Color(0xFFF1F5F9)
+        : prescription
+        ? HomeColors.accentSoft
+        : _BookingPalette.primarySoft;
+    final borderColor = muted
+        ? const Color(0xFFE2E8F0)
+        : prescription
+        ? const Color(0xFFF0DDE1)
+        : const Color(0xFFDCE7F9);
+
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor),
+      ),
+      alignment: Alignment.center,
+      child: TestifiedGlyph(
+        type: glyph,
+        size: 25,
+        muted: muted,
+      ),
+    );
+  }
+}
+
+enum _StatusTone { active, attention, completed, cancelled }
+
 class _OrderStatusPresentation {
-  const _OrderStatusPresentation({required this.label});
+  const _OrderStatusPresentation({required this.label, required this.tone});
 
   final String label;
+  final _StatusTone tone;
 
   factory _OrderStatusPresentation.forOrder(
     Order order, {
@@ -437,7 +541,10 @@ class _OrderStatusPresentation {
         .replaceAll(' ', '_');
 
     if (order.isPrescriptionBooking && status == 'awaiting_user_approval') {
-      return const _OrderStatusPresentation(label: 'Action needed');
+      return const _OrderStatusPresentation(
+        label: 'Action needed',
+        tone: _StatusTone.attention,
+      );
     }
 
     if (status == 'payment_pending') {
@@ -445,46 +552,79 @@ class _OrderStatusPresentation {
         label: order.paymentStatus == 'failed'
             ? 'Payment failed'
             : 'Payment pending',
+        tone: order.paymentStatus == 'failed'
+            ? _StatusTone.cancelled
+            : _StatusTone.attention,
       );
     }
 
     if (status == 'cancelled' || status == 'canceled') {
-      return const _OrderStatusPresentation(label: 'Cancelled');
+      return const _OrderStatusPresentation(
+        label: 'Cancelled',
+        tone: _StatusTone.cancelled,
+      );
     }
 
     if (isPast ||
         status == 'completed' ||
         status == 'done' ||
         status == 'report_delivered') {
-      return const _OrderStatusPresentation(label: 'Completed');
+      return const _OrderStatusPresentation(
+        label: 'Completed',
+        tone: _StatusTone.completed,
+      );
     }
 
     return switch (status) {
-      'uploaded' ||
-      'processing' => const _OrderStatusPresentation(label: 'In progress'),
-      'confirmed' => const _OrderStatusPresentation(label: 'Confirmed'),
+      'uploaded' || 'processing' => const _OrderStatusPresentation(
+        label: 'In progress',
+        tone: _StatusTone.attention,
+      ),
+      'confirmed' => const _OrderStatusPresentation(
+        label: 'Confirmed',
+        tone: _StatusTone.active,
+      ),
       'booking_requested' => const _OrderStatusPresentation(
         label: 'Confirming',
+        tone: _StatusTone.attention,
       ),
-      'booking_confirmed' => const _OrderStatusPresentation(label: 'Confirmed'),
-      'assigned' => const _OrderStatusPresentation(label: 'Agent assigned'),
+      'booking_confirmed' => const _OrderStatusPresentation(
+        label: 'Confirmed',
+        tone: _StatusTone.active,
+      ),
+      'assigned' => const _OrderStatusPresentation(
+        label: 'Agent assigned',
+        tone: _StatusTone.active,
+      ),
       'agent_out_for_collection' => const _OrderStatusPresentation(
         label: 'On the way',
+        tone: _StatusTone.active,
       ),
       'collected' || 'sample_collected' => const _OrderStatusPresentation(
         label: 'Sample collected',
+        tone: _StatusTone.active,
       ),
       'sample_out_for_testing' || 'sample_received_at_lab' =>
-        const _OrderStatusPresentation(label: 'At the lab'),
+        const _OrderStatusPresentation(
+          label: 'At the lab',
+          tone: _StatusTone.active,
+        ),
       'testing' || 'sample_processing' => const _OrderStatusPresentation(
         label: 'Lab processing',
+        tone: _StatusTone.active,
       ),
-      'sample_processed' ||
-      'report_ready' => const _OrderStatusPresentation(label: 'Report ready'),
+      'sample_processed' || 'report_ready' => const _OrderStatusPresentation(
+        label: 'Report ready',
+        tone: _StatusTone.completed,
+      ),
       'report_out_for_delivery' => const _OrderStatusPresentation(
         label: 'Report on the way',
+        tone: _StatusTone.active,
       ),
-      _ => const _OrderStatusPresentation(label: 'In progress'),
+      _ => const _OrderStatusPresentation(
+        label: 'In progress',
+        tone: _StatusTone.attention,
+      ),
     };
   }
 }
@@ -627,21 +767,26 @@ class _OrdersErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _BookingPalette.border),
+      ),
       child: Row(
         children: [
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              color: _BookingPalette.danger.withValues(alpha: 0.08),
+            decoration: const BoxDecoration(
+              color: _BookingPalette.primarySoft,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.error_outline_rounded,
-              color: _BookingPalette.danger,
-              size: 21,
+            alignment: Alignment.center,
+            child: const TestifiedGlyph(
+              type: TestifiedGlyphType.cloudOff,
+              size: 22,
             ),
           ),
           const SizedBox(width: 12),
@@ -667,11 +812,22 @@ class _OrdersErrorState extends StatelessWidget {
 class _BookingPalette {
   const _BookingPalette._();
 
-  static const Color ink = Color(0xFF111827);
-  static const Color muted = Color(0xFF6B778C);
-  static const Color border = Color(0xFFE3E9F2);
+  static const Color background = Color(0xFFFAFBFC);
+  static const Color ink = Color(0xFF0F172A);
+  static const Color muted = Color(0xFF64748B);
+  static const Color softMuted = Color(0xFF94A3B8);
+  static const Color border = Color(0xFFE6EAF0);
 
   static const Color primary = Color(0xFF2563EB);
-  static const Color primarySoft = Color(0xFFEEF4FF);
-  static const Color danger = Color(0xFFCB3A53);
+  static const Color primarySoft = Color(0xFFEEF3FA);
+  static const Color success = Color(0xFF15803D);
+  static const Color warning = Color(0xFFB45309);
+
+  static List<BoxShadow> get cardShadow => [
+    BoxShadow(
+      color: Colors.black.withValues(alpha: .022),
+      blurRadius: 14,
+      offset: const Offset(0, 5),
+    ),
+  ];
 }
