@@ -206,10 +206,16 @@ void main() {
         find.byKey(const ValueKey('tracking-summary-card')),
         findsOneWidget,
       );
-      expect(
-        find.byKey(const ValueKey('tracking-timeline-card')),
-        findsOneWidget,
+
+      final timelineCard = find.byKey(
+        const ValueKey('tracking-timeline-card'),
       );
+      await tester.scrollUntilVisible(
+        timelineCard,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(timelineCard, findsOneWidget);
       expect(
         find.byKey(const ValueKey('tracking-current-stage')),
         findsOneWidget,
