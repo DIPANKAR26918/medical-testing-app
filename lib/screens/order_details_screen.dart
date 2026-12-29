@@ -511,7 +511,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ],
 
               if (order.isPrescriptionBooking && _signedUrlFuture != null) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 _PrescriptionPreview(
                   signedUrlFuture: _signedUrlFuture!,
                   heroTag:
@@ -520,7 +520,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ],
 
               if (order.hasRefund && !order.isCancelled) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 const _SectionTitle(title: 'Payment update'),
                 const SizedBox(height: 10),
                 _PaymentRefundCard(order: order),
@@ -528,7 +528,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
               if (order.isCancelled &&
                   order.cancellationRefundStatus != 'not_requested') ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 _CancellationRefundStatus(
                   order: order,
                   checking: _cancelling,
