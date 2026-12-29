@@ -21,6 +21,7 @@ const Color _muted = PrescriptionFlowTheme.muted;
 
 const Color _primary = PrescriptionFlowTheme.primary;
 const Color _primarySoft = PrescriptionFlowTheme.primaryContainer;
+const Color _primaryOutline = PrescriptionFlowTheme.primaryOutline;
 
 const Color _success = PrescriptionFlowTheme.success;
 const Color _successSoft = PrescriptionFlowTheme.successContainer;
