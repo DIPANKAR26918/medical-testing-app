@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../testified_glyph.dart';
 import 'home_constants.dart';
 
 class TrustSignalsStrip extends StatelessWidget {
@@ -11,26 +12,23 @@ class TrustSignalsStrip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       child: Row(
         children: [
-          Expanded(
+          const Expanded(
             child: _ServiceHighlight(
-              icon: Icons.home_outlined,
-              accentColor: HomeColors.primary,
+              icon: TestifiedGlyphType.collection,
               label: 'Home sample collection',
             ),
           ),
           _divider(),
           const Expanded(
             child: _ServiceHighlight(
-              icon: Icons.apartment_outlined,
-              accentColor: HomeColors.secondary,
+              icon: TestifiedGlyphType.lab,
               label: 'Lab visit options',
             ),
           ),
           _divider(),
           const Expanded(
             child: _ServiceHighlight(
-              icon: Icons.description_outlined,
-              accentColor: HomeColors.accent,
+              icon: TestifiedGlyphType.cases,
               label: 'Digital reports',
             ),
           ),
@@ -52,12 +50,10 @@ class TrustSignalsStrip extends StatelessWidget {
 class _ServiceHighlight extends StatelessWidget {
   const _ServiceHighlight({
     required this.icon,
-    required this.accentColor,
     required this.label,
   });
 
-  final IconData icon;
-  final Color accentColor;
+  final TestifiedGlyphType icon;
   final String label;
 
   @override
@@ -67,7 +63,7 @@ class _ServiceHighlight extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 17, color: accentColor),
+          TestifiedGlyph(type: icon, size: 23),
           const SizedBox(height: 6),
           Text(
             label,

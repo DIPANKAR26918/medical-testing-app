@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
+import '../widgets/testified_glyph.dart';
 
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({
@@ -127,7 +128,7 @@ class _ReportsHeader extends StatelessWidget {
             height: 42,
             child: OutlinedButton.icon(
               onPressed: onUploadPrescription,
-              icon: const Icon(Icons.upload_file_rounded, size: 18),
+              icon: const TestifiedGlyph(type: TestifiedGlyphType.prescription, size: 20),
               label: const Text('Upload'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _ReportsPalette.primary,
@@ -179,10 +180,9 @@ class _EmptyReportsState extends StatelessWidget {
               color: _ReportsPalette.primary.withValues(alpha: .08),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.assignment_rounded,
-              color: _ReportsPalette.primary,
-              size: 30,
+            child: const TestifiedGlyph(
+              type: TestifiedGlyphType.cases,
+              size: 34,
             ),
           ),
           const SizedBox(height: 18),
@@ -369,10 +369,9 @@ class _ReportCard extends StatelessWidget {
                       color: _ReportsPalette.primary.withValues(alpha: .08),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
-                      Icons.description_rounded,
-                      color: _ReportsPalette.primary,
-                      size: 23,
+                    child: const TestifiedGlyph(
+                      type: TestifiedGlyphType.cases,
+                      size: 27,
                     ),
                   ),
                   const SizedBox(width: 12),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'testified_glyph.dart';
 
 import '../models/location_data.dart';
 import '../services/location_service.dart';
@@ -112,12 +113,11 @@ class _LocationCardState extends State<LocationCard> {
                           strokeWidth: 1.8,
                         ),
                       )
-                    : Icon(
-                        _location.label.toLowerCase() == 'work'
-                            ? Icons.work_outline_rounded
-                            : Icons.location_on_rounded,
-                        color: HomeColors.secondary,
-                        size: 19,
+                    : TestifiedGlyph(
+                        type: _location.label.toLowerCase() == 'work'
+                            ? TestifiedGlyphType.work
+                            : TestifiedGlyphType.location,
+                        size: 20,
                       ),
               ),
               const SizedBox(width: 8),

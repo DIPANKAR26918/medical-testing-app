@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/testified_glyph.dart';
 
 import '../models/medical_test.dart';
 import '../services/medical_test_catalog_service.dart';
@@ -428,10 +429,9 @@ class _IntroCard extends StatelessWidget {
               color: _Palette.primarySoft,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
-              Icons.science_outlined,
-              color: _Palette.primary,
-              size: 25,
+            child: const TestifiedGlyph(
+              type: TestifiedGlyphType.lab,
+              size: 30,
             ),
           ),
           const SizedBox(width: 14),
@@ -466,7 +466,7 @@ class _IntroCard extends StatelessWidget {
                     minimumSize: const Size(0, 34),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  icon: const Icon(Icons.upload_file_outlined, size: 18),
+                  icon: const TestifiedGlyph(type: TestifiedGlyphType.prescription, size: 20),
                   label: const Text('Have a prescription? Upload it'),
                 ),
               ],

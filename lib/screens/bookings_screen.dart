@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/testified_glyph.dart';
 
 import '../models/index.dart';
 import '../services/index.dart';
@@ -406,10 +407,9 @@ class _BookingThumbnail extends StatelessWidget {
                 'assets/images/prescription_upload_icon.jpeg',
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.description_outlined,
-                  color: _BookingPalette.primary,
-                  size: 30,
+                errorBuilder: (_, _, _) => const TestifiedGlyph(
+                  type: TestifiedGlyphType.cases,
+                  size: 32,
                 ),
               ),
             )
@@ -511,10 +511,9 @@ class _EmptyBookingsState extends StatelessWidget {
               color: _BookingPalette.primary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.assignment_rounded,
-              color: _BookingPalette.primary,
-              size: 31,
+            child: const TestifiedGlyph(
+              type: TestifiedGlyphType.calendar,
+              size: 36,
             ),
           ),
           const SizedBox(height: 20),
