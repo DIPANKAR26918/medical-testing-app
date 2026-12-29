@@ -173,6 +173,59 @@ void main() {
     await tester.binding.setSurfaceSize(null);
   });
 
+  testWidgets('Tracking updates have no overflow across mobile widths', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppMobileViewport.maximumTextScale;
+    addTearDown(
+      tester.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+
+    for (final size in mobileSizes) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey('tracking-mobile-${size.width}'),
+          builder: (context, child) {
+            return AppMobileViewport(child: child ?? const SizedBox.shrink());
+          },
+          home: TrackingUpdatesScreen(
+            order: _responsiveOrder,
+            liveUpdates: false,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Tracking updates overflowed at ${size.width} logical pixels.',
+      );
+      expect(
+        find.byKey(const ValueKey('tracking-summary-card')),
+        findsOneWidget,
+      );
+
+      final timelineCard = find.byKey(
+        const ValueKey('tracking-timeline-card'),
+      );
+      await tester.scrollUntilVisible(
+        timelineCard,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(timelineCard, findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tracking-current-stage')),
+        findsOneWidget,
+      );
+    }
+
+    await tester.binding.setSurfaceSize(null);
+  });
+
   testWidgets('Bookings list has no overflow across mobile widths', (
     tester,
   ) async {

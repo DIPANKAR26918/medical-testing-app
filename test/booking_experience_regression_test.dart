@@ -287,6 +287,77 @@ void main() {
     expect(find.text('Medical review'), findsNothing);
     expect(find.text('Your approval'), findsNothing);
 
+    expect(
+      find.byKey(const ValueKey('tracking-summary-card')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('tracking-timeline-card')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('tracking-current-stage')),
+      findsOneWidget,
+    );
+    expect(find.text('CURRENT STATUS'), findsOneWidget);
+    expect(find.text('Booking progress'), findsOneWidget);
+    expect(find.text('Booking timeline'), findsOneWidget);
+    expect(find.text('9 steps'), findsOneWidget);
+
+    final summaryTop = tester
+        .getTopLeft(find.byKey(const ValueKey('tracking-summary-card')))
+        .dy;
+    final timelineHeadingTop = tester.getTopLeft(
+      find.text('Booking timeline'),
+    ).dy;
+    final currentStageTop = tester
+        .getTopLeft(find.byKey(const ValueKey('tracking-current-stage')))
+        .dy;
+    expect(summaryTop, lessThan(timelineHeadingTop));
+    expect(timelineHeadingTop, lessThan(currentStageTop));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('tracking distinguishes completed and cancelled bookings', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.getLightTheme(),
+        home: TrackingUpdatesScreen(
+          order: _directOrder().copyWith(status: 'completed'),
+          liveUpdates: false,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('COMPLETED'), findsOneWidget);
+    expect(find.text('9 of 9 steps'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.getLightTheme(),
+        home: TrackingUpdatesScreen(
+          order: _directOrder().copyWith(
+            orderId: '92',
+            status: 'cancelled',
+          ),
+          liveUpdates: false,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('CANCELLED'), findsWidgets);
+    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Booking cancelled'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
