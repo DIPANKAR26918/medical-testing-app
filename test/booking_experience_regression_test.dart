@@ -287,6 +287,36 @@ void main() {
     expect(find.text('Medical review'), findsNothing);
     expect(find.text('Your approval'), findsNothing);
 
+    expect(
+      find.byKey(const ValueKey('tracking-summary-card')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('tracking-timeline-card')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('tracking-current-stage')),
+      findsOneWidget,
+    );
+    expect(find.text('CURRENT STATUS'), findsOneWidget);
+    expect(find.text('Booking progress'), findsOneWidget);
+    expect(find.text('Booking timeline'), findsOneWidget);
+    expect(find.text('9 steps'), findsOneWidget);
+
+    final summaryTop = tester
+        .getTopLeft(find.byKey(const ValueKey('tracking-summary-card')))
+        .dy;
+    final timelineHeadingTop = tester.getTopLeft(
+      find.text('Booking timeline'),
+    ).dy;
+    final currentStageTop = tester
+        .getTopLeft(find.byKey(const ValueKey('tracking-current-stage')))
+        .dy;
+    expect(summaryTop, lessThan(timelineHeadingTop));
+    expect(timelineHeadingTop, lessThan(currentStageTop));
+    expect(tester.takeException(), isNull);
+
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
