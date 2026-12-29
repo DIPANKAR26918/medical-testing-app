@@ -5,7 +5,6 @@ import '../models/index.dart';
 import '../services/index.dart';
 import '../utils/app_time.dart';
 import '../utils/app_theme.dart';
-import '../utils/test_pricing.dart';
 import '../widgets/home/home_constants.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
 
@@ -174,7 +173,7 @@ class _BookingsHeader extends StatelessWidget {
               ),
               SizedBox(height: 6),
               Text(
-                'Track tests, reviews & past history',
+                'Track your lab tests & prescription reviews',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -228,142 +227,20 @@ class _OrdersListSurface extends StatelessWidget {
   final bool Function(Order) isPastOrder;
   final ValueChanged<Order> onOrderTap;
 
-  bool _needsAction(Order order) {
-    final status = _OrderRow._normalizeStatus(order.status);
-    return (order.isPrescriptionBooking &&
-            status == 'awaiting_user_approval') ||
-        status == 'payment_pending';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final actionOrders = <Order>[];
-    final ongoingOrders = <Order>[];
-    final pastOrders = <Order>[];
-
-    for (final order in orders) {
-      if (isPastOrder(order)) {
-        pastOrders.add(order);
-      } else if (_needsAction(order)) {
-        actionOrders.add(order);
-      } else {
-        ongoingOrders.add(order);
-      }
-    }
-
-    // Prioritize soonest scheduled appointment among ongoing bookings;
-    // unscheduled ones follow newest-first order.
-    ongoingOrders.sort((a, b) {
-      final aSlot = a.collectionSlot?.startUtc;
-      final bSlot = b.collectionSlot?.startUtc;
-      if (aSlot != null && bSlot != null) return aSlot.compareTo(bSlot);
-      if (aSlot != null) return -1;
-      if (bSlot != null) return 1;
-      return b.createdAt.compareTo(a.createdAt);
-    });
-
-    final sections = <Widget>[];
-    void addSection({
-      required String title,
-      required List<Order> items,
-      bool accent = false,
-    }) {
-      if (items.isEmpty) return;
-      if (sections.isNotEmpty) sections.add(const SizedBox(height: 22));
-      sections.add(
-        _SectionLabel(
-          title: title,
-          count: items.length,
-          accent: accent,
-        ),
-      );
-      sections.add(const SizedBox(height: 10));
-      for (var index = 0; index < items.length; index++) {
-        if (index > 0) sections.add(const SizedBox(height: 10));
-        final order = items[index];
-        sections.add(
-          _OrderRow(
-            order: order,
-            isPast: isPastOrder(order),
-            onTap: () => onOrderTap(order),
-          ),
-        );
-      }
-    }
-
-    addSection(
-      title: 'Needs attention',
-      items: actionOrders,
-      accent: true,
-    );
-    addSection(
-      title: 'Ongoing',
-      items: ongoingOrders,
-    );
-    addSection(
-      title: 'Past',
-      items: pastOrders,
-    );
-
     return Column(
       key: const ValueKey('bookings-flat-list'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: sections,
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({
-    required this.title,
-    required this.count,
-    this.accent = false,
-  });
-
-  final String title;
-  final int count;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = accent ? _BookingPalette.warning : _BookingPalette.muted;
-    final badgeBg = accent
-        ? const Color(0xFFFFF1DA)
-        : const Color(0xFFEDF1F6);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: accent ? _BookingPalette.warning : _BookingPalette.ink,
-              fontSize: 13.5,
-              height: 1.2,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.1,
-            ),
-          ),
-          const SizedBox(width: 7),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(
-              color: badgeBg,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              '$count',
-              style: TextStyle(
-                color: color,
-                fontSize: 10.8,
-                height: 1.1,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+      children: [
+        for (var index = 0; index < orders.length; index++) ...[
+          if (index > 0) const SizedBox(height: 10),
+          _OrderRow(
+            order: orders[index],
+            isPast: isPastOrder(orders[index]),
+            onTap: () => onOrderTap(orders[index]),
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -382,21 +259,18 @@ class _OrderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final needsApproval = _needsApproval(order);
-    final isPaymentPending = _normalizeStatus(order.status) == 'payment_pending';
     final title = titleFor(order);
-    final whenLabel = _whenLabel(order);
+    final dateText = _formatDate(order.createdAt);
     final patientText = _patientLabel(order);
     final status = _OrderStatusPresentation.forOrder(order, isPast: isPast);
+    final patientLabel = patientText == 'You' ? 'For you' : 'For $patientText';
     final modeLabel = order.isLabVisit ? 'Lab visit' : 'Home collection';
-    final subtitle = '$patientText · $modeLabel';
     final isCancelled = status.tone == _StatusTone.cancelled;
-    final showPrice = order.price > 0 && !isCancelled;
 
     return Semantics(
       key: ValueKey<String>('booking-row-${order.orderId}'),
       button: true,
-      label:
-          '$title. ${status.label}. $whenLabel. Patient $patientText. $modeLabel.',
+      label: '${status.label} · $dateText. $title. Patient $patientText.',
       hint: needsApproval
           ? 'Review and confirm the suggested tests'
           : 'View booking details',
@@ -409,138 +283,82 @@ class _OrderRow extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
           child: Container(
+            padding: const EdgeInsets.fromLTRB(13, 13, 11, 13),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: needsApproval || isPaymentPending
+                color: needsApproval
                     ? const Color(0xFFF3D49B)
                     : _BookingPalette.border,
               ),
               boxShadow: _BookingPalette.cardShadow,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // ── Top: WHAT (test) + WHO & HOW (patient · mode) ──
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 13, 11, 11),
-                  child: Row(
+                _BookingThumbnail(
+                  order: order,
+                  title: title,
+                  muted: isCancelled,
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _BookingThumbnail(
-                        order: order,
-                        title: title,
-                        muted: isCancelled,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: _StatusIndicator(status: status),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            dateText,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              color: _BookingPalette.softMuted,
+                              fontSize: 11.2,
+                              height: 1.1,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: isCancelled
-                                    ? const Color(0xFF475569)
-                                    : _BookingPalette.ink,
-                                fontSize: 14.2,
-                                height: 1.28,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.15,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: _BookingPalette.muted,
-                                fontSize: 12,
-                                height: 1.3,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
+                      const SizedBox(height: 6),
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isCancelled
+                              ? _BookingPalette.muted
+                              : _BookingPalette.ink,
+                          fontSize: 14.2,
+                          height: 1.26,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.15,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
-                        child: Icon(
-                          Icons.chevron_right_rounded,
-                          color: _BookingPalette.softMuted,
-                          size: 19,
+                      const SizedBox(height: 4),
+                      Text(
+                        '$patientLabel · $modeLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: _BookingPalette.muted,
+                          fontSize: 11.8,
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                 ),
-                // ── Subtle divider separating identity from status/schedule ──
-                const Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 13,
-                  endIndent: 13,
-                  color: Color(0xFFF1F5F9),
-                ),
-                // ── Footer: STATUS left | WHEN & PRICE / CTA right ──
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: _StatusIndicator(status: status),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: needsApproval
-                              ? const Text(
-                                  'Review & confirm →',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: _BookingPalette.warning,
-                                    fontSize: 11.4,
-                                    height: 1.15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                )
-                              : isPaymentPending && order.price > 0
-                              ? Text(
-                                  'Pay ${TestPricing.formatCurrency(order.price)} →',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: _BookingPalette.warning,
-                                    fontSize: 11.4,
-                                    height: 1.15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                )
-                              : Text(
-                                  showPrice
-                                      ? '$whenLabel · ${TestPricing.formatCurrency(order.price)}'
-                                      : whenLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: isCancelled
-                                        ? _BookingPalette.softMuted
-                                        : _BookingPalette.muted,
-                                    fontSize: 11.4,
-                                    height: 1.15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: _BookingPalette.softMuted,
+                  size: 20,
                 ),
               ],
             ),
@@ -548,16 +366,6 @@ class _OrderRow extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _whenLabel(Order order) {
-    final slot = order.collectionSlot;
-    if (slot != null) {
-      final date = AppTime.formatKolkata(slot.startUtc, pattern: 'dd MMM');
-      final time = AppTime.formatKolkata(slot.startUtc, pattern: 'h:mm a');
-      return '$date, $time';
-    }
-    return _formatDate(order.createdAt);
   }
 
   static String titleFor(Order order) {
@@ -697,17 +505,17 @@ class _BookingThumbnail extends StatelessWidget {
         : const Color(0xFFDCE7F9);
 
     return Container(
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor),
       ),
       alignment: Alignment.center,
       child: TestifiedGlyph(
         type: glyph,
-        size: 23,
+        size: 25,
         muted: muted,
       ),
     );
@@ -921,130 +729,33 @@ class _EmptyBookingsState extends StatelessWidget {
   }
 }
 
-class _OrdersLoadingState extends StatefulWidget {
+class _OrdersLoadingState extends StatelessWidget {
   const _OrdersLoadingState();
 
   @override
-  State<_OrdersLoadingState> createState() => _OrdersLoadingStateState();
-}
-
-class _OrdersLoadingStateState extends State<_OrdersLoadingState>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1250),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Widget _shimmerBar({
-    double? width,
-    required double height,
-    double radius = 6,
-  }) {
-    final box = Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE7ECF3),
-        borderRadius: BorderRadius.circular(radius),
-      ),
-    );
-    return AnimatedBuilder(
-      animation: _controller,
-      child: box,
-      builder: (context, child) {
-        final shift = -1.2 + (_controller.value * 2.4);
-        return ShaderMask(
-          blendMode: BlendMode.srcATop,
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              begin: Alignment(shift - 0.85, 0),
-              end: Alignment(shift + 0.85, 0),
-              colors: const [
-                Color(0xFFE7ECF3),
-                Color(0xFFF6F8FC),
-                Color(0xFFE7ECF3),
-              ],
-            ).createShader(bounds);
-          },
-          child: child,
-        );
-      },
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _shimmerBar(width: 96, height: 14, radius: 5),
-        const SizedBox(height: 10),
-        for (var i = 0; i < 3; i++) ...[
-          if (i > 0) const SizedBox(height: 10),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _BookingPalette.border),
-            ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 13, 11, 11),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _shimmerBar(width: 44, height: 44, radius: 13),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: i.isEven ? 0.78 : 0.62,
-                              child: _shimmerBar(height: 14, radius: 5),
-                            ),
-                            const SizedBox(height: 7),
-                            FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: 0.54,
-                              child: _shimmerBar(height: 11, radius: 4),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 13,
-                  endIndent: 13,
-                  color: Color(0xFFF1F5F9),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 10, 13, 10),
-                  child: Row(
-                    children: [
-                      _shimmerBar(width: 78, height: 19, radius: 99),
-                      const Spacer(),
-                      _shimmerBar(width: 92, height: 11, radius: 4),
-                    ],
-                  ),
-                ),
-              ],
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 18),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Loading bookings',
+              style: TextStyle(
+                color: _BookingPalette.ink,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }
