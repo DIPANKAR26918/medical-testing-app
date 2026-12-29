@@ -1474,10 +1474,12 @@ class _FullTimelineRow extends StatelessWidget {
     final stateLabel = isCancelled
         ? 'Cancelled'
         : isFinalCompleted
-        ? 'Completed'
+        ? 'Done'
         : 'Current';
     final semanticState = isCurrent
-        ? stateLabel
+        ? isFinalCompleted
+              ? 'Completed'
+              : stateLabel
         : isCompleted
         ? 'Completed'
         : 'Upcoming';
