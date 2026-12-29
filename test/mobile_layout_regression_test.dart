@@ -186,6 +186,7 @@ void main() {
       await tester.binding.setSurfaceSize(size);
       await tester.pumpWidget(
         MaterialApp(
+          key: ValueKey('tracking-mobile-${size.width}'),
           builder: (context, child) {
             return AppMobileViewport(child: child ?? const SizedBox.shrink());
           },
