@@ -57,6 +57,9 @@ class _SearchScreenState extends State<SearchScreen> {
       prefs.getStringList(_recentKey) ?? const <String>[],
     );
     await prefs.remove(legacyMedicalTestRecentSearchesStorageKey);
+    if (mounted && recent.isNotEmpty) {
+      setState(() => _recentSearches = recent);
+    }
 
     try {
       final values = await Future.wait<dynamic>([
@@ -190,12 +193,19 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const _SearchSkeleton();
-    if (_error != null && _results.isEmpty) {
+    if (_loading) {
+      if (_hasQuery) return const _SuggestionListSkeleton();
+      if (_categories.isEmpty) {
+        return _IdleSearchSkeleton(
+          hasRecentSearches: _recentSearches.isNotEmpty,
+        );
+      }
+    }
+    if (_error != null && _results.isEmpty && (_hasQuery || _categories.isEmpty)) {
       return _SearchError(onRetry: _search);
     }
 
-    if (_results.isEmpty) {
+    if (!_loading && _results.isEmpty && _hasQuery) {
       return _EmptySearchState(
         query: _controller.text.trim(),
         onUpload: () => Navigator.pushNamed(context, '/upload'),
@@ -287,10 +297,20 @@ class _SearchScreenState extends State<SearchScreen> {
                     : () => _selectCategory(null),
               ),
               const SizedBox(height: 14),
-              _PopularTestGrid(
-                results: _results,
-                onTap: _openTest,
-              ),
+              if (_loading)
+                const _SearchShimmerScope(child: _PopularTestGridSkeleton())
+              else if (_error != null && _results.isEmpty)
+                _SearchError(onRetry: _search)
+              else if (_results.isEmpty)
+                _EmptySearchState(
+                  query: '',
+                  onUpload: () => Navigator.pushNamed(context, '/upload'),
+                )
+              else
+                _PopularTestGrid(
+                  results: _results,
+                  onTap: _openTest,
+                ),
               const SizedBox(height: 20),
               _PrescriptionSearchCard(
                 onTap: () => Navigator.pushNamed(context, '/upload'),
@@ -1094,64 +1114,428 @@ class _PrescriptionSearchCard extends StatelessWidget {
   }
 }
 
-class _SearchSkeleton extends StatelessWidget {
-  const _SearchSkeleton();
+class _SearchShimmerScope extends StatefulWidget {
+  const _SearchShimmerScope({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SearchShimmerScope> createState() => _SearchShimmerScopeState();
+}
+
+class _SearchShimmerScopeState extends State<_SearchShimmerScope>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1250),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _SearchShimmerInherited(
+      animation: _controller,
+      child: widget.child,
+    );
+  }
+}
+
+class _SearchShimmerInherited extends InheritedNotifier<Animation<double>> {
+  const _SearchShimmerInherited({
+    required Animation<double> animation,
+    required super.child,
+  }) : super(notifier: animation);
+
+  static Animation<double>? of(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<_SearchShimmerInherited>()
+        ?.notifier;
+  }
+}
+
+class _ShimmerBar extends StatelessWidget {
+  const _ShimmerBar({
+    required this.height,
+    this.width,
+    this.radius = 6,
+  });
+
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = _SearchShimmerInherited.of(context);
+    final box = Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: _SearchPalette.shimmerBase,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+
+    if (animation == null) return box;
+
+    return AnimatedBuilder(
+      animation: animation,
+      child: box,
+      builder: (context, child) {
+        final shift = -1.2 + (animation.value * 2.4);
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment(shift - 0.85, 0),
+              end: Alignment(shift + 0.85, 0),
+              colors: const [
+                _SearchPalette.shimmerBase,
+                _SearchPalette.shimmerHighlight,
+                _SearchPalette.shimmerBase,
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ).createShader(bounds);
+          },
+          child: child,
+        );
+      },
+    );
+  }
+}
+
+class _IdleSearchSkeleton extends StatelessWidget {
+  const _IdleSearchSkeleton({required this.hasRecentSearches});
+
+  final bool hasRecentSearches;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SearchShimmerScope(
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        children: [
+          if (hasRecentSearches) ...[
+            const _SearchSection(
+              padding: EdgeInsets.fromLTRB(16, 18, 16, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ShimmerBar(width: 132, height: 18, radius: 6),
+                  SizedBox(height: 12),
+                  _RecentSearchStripSkeleton(),
+                ],
+              ),
+            ),
+            const _SearchSectionDivider(),
+          ],
+          const _SearchSection(
+            padding: EdgeInsets.fromLTRB(16, 18, 16, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBar(width: 158, height: 18, radius: 6),
+                SizedBox(height: 6),
+                _ShimmerBar(width: 224, height: 12, radius: 5),
+                SizedBox(height: 14),
+                _CategoryGridSkeleton(),
+              ],
+            ),
+          ),
+          const _SearchSectionDivider(),
+          const _SearchSection(
+            padding: EdgeInsets.fromLTRB(16, 20, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBar(width: 118, height: 18, radius: 6),
+                SizedBox(height: 6),
+                _ShimmerBar(width: 242, height: 12, radius: 5),
+                SizedBox(height: 14),
+                _PopularTestGridSkeleton(),
+                SizedBox(height: 20),
+                _PrescriptionCardSkeleton(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentSearchStripSkeleton extends StatelessWidget {
+  const _RecentSearchStripSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 112,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 4,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (_, _) => const SizedBox(
+          width: 82,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+            child: Column(
+              children: [
+                _ShimmerBar(width: 54, height: 54, radius: 16),
+                SizedBox(height: 8),
+                _ShimmerBar(width: 60, height: 10, radius: 4),
+                SizedBox(height: 5),
+                _ShimmerBar(width: 42, height: 10, radius: 4),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryGridSkeleton extends StatelessWidget {
+  const _CategoryGridSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 10.0;
+        final tileWidth = (constraints.maxWidth - spacing) / 2;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (var index = 0; index < 6; index++)
+              SizedBox(
+                width: tileWidth,
+                child: const _CategoryTileSkeleton(),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CategoryTileSkeleton extends StatelessWidget {
+  const _CategoryTileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: _SearchPalette.tile,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _SearchPalette.border),
+      ),
+      child: const Row(
+        children: [
+          _ShimmerBar(width: 34, height: 34, radius: 10),
+          SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBar(height: 11, radius: 4),
+                SizedBox(height: 5),
+                FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 0.62,
+                  child: _ShimmerBar(height: 10, radius: 4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PopularTestGridSkeleton extends StatelessWidget {
+  const _PopularTestGridSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 4,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        mainAxisExtent: 184,
+      ),
+      itemBuilder: (_, _) => const _PopularTestCardSkeleton(),
+    );
+  }
+}
+
+class _PopularTestCardSkeleton extends StatelessWidget {
+  const _PopularTestCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _SearchPalette.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _SearchPalette.border),
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ShimmerBar(width: 38, height: 38, radius: 12),
+              Spacer(),
+              _ShimmerBar(width: 26, height: 26, radius: 8),
+            ],
+          ),
+          SizedBox(height: 11),
+          _ShimmerBar(height: 13, radius: 4),
+          SizedBox(height: 6),
+          FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: 0.68,
+            child: _ShimmerBar(height: 13, radius: 4),
+          ),
+          SizedBox(height: 8),
+          FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: 0.52,
+            child: _ShimmerBar(height: 10, radius: 4),
+          ),
+          Spacer(),
+          Row(
+            children: [
+              _ShimmerBar(width: 44, height: 14, radius: 5),
+              SizedBox(width: 6),
+              _ShimmerBar(width: 30, height: 11, radius: 4),
+              Spacer(),
+              _ShimmerBar(width: 26, height: 26, radius: 9),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrescriptionCardSkeleton extends StatelessWidget {
+  const _PrescriptionCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: HomeColors.accentSoft.withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: const Color(0xFFF0DDE1)),
+      ),
+      child: const Row(
+        children: [
+          _ShimmerBar(width: 40, height: 40, radius: 12),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 0.58,
+                  child: _ShimmerBar(height: 13, radius: 4),
+                ),
+                SizedBox(height: 6),
+                FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 0.88,
+                  child: _ShimmerBar(height: 10, radius: 4),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8),
+          _ShimmerBar(width: 20, height: 20, radius: 6),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestionListSkeleton extends StatelessWidget {
+  const _SuggestionListSkeleton();
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
       color: _SearchPalette.surface,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            width: 150,
-            height: 18,
-            margin: const EdgeInsets.only(right: 140, bottom: 14),
-            decoration: _skeletonDecoration(8),
+      child: _SearchShimmerScope(
+        child: ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 28),
+          itemCount: 6,
+          separatorBuilder: (_, _) => const Divider(
+            height: 1,
+            indent: 68,
+            endIndent: 8,
+            color: _SearchPalette.borderLight,
           ),
-          for (var row = 0; row < 3; row++) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: 60,
-                    decoration: _skeletonDecoration(14),
-                  ),
+          itemBuilder: (_, index) {
+            final titleFactor = index.isEven ? 0.72 : 0.56;
+            final subFactor = index.isEven ? 0.44 : 0.36;
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 70),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                child: Row(
+                  children: [
+                    const _ShimmerBar(width: 44, height: 44, radius: 12),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FractionallySizedBox(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: titleFactor,
+                            child: const _ShimmerBar(height: 14, radius: 5),
+                          ),
+                          const SizedBox(height: 7),
+                          FractionallySizedBox(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: subFactor,
+                            child: const _ShimmerBar(height: 11, radius: 4),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    const _ShimmerBar(width: 22, height: 22, radius: 6),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    height: 60,
-                    decoration: _skeletonDecoration(14),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-          ],
-          const SizedBox(height: 16),
-          for (var row = 0; row < 2; row++) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: 184,
-                    decoration: _skeletonDecoration(18),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    height: 184,
-                    decoration: _skeletonDecoration(18),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-          ],
-        ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -1293,11 +1677,6 @@ class _SearchPalette {
   static const primaryDark = HomeColors.primaryDark;
   static const primarySoft = HomeColors.primarySoft;
   static const searchBorder = Color(0xFFB7CBE6);
-}
-
-BoxDecoration _skeletonDecoration(double radius) {
-  return BoxDecoration(
-    color: const Color(0xFFECEFF4),
-    borderRadius: BorderRadius.circular(radius),
-  );
+  static const shimmerBase = Color(0xFFE7ECF3);
+  static const shimmerHighlight = Color(0xFFF6F8FC);
 }
