@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/medical_test.dart';
 import '../models/recent_test_search.dart';
 import '../services/medical_test_catalog_service.dart';
+import '../widgets/home/home_constants.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../widgets/testified_glyph.dart';
 import 'medical_test_detail_screen.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -164,9 +166,10 @@ class _SearchScreenState extends State<SearchScreen> {
         statusBarBrightness: Brightness.light,
         systemNavigationBarColor: _SearchPalette.surface,
         systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
       ),
       child: Scaffold(
-        backgroundColor: _SearchPalette.surface,
+        backgroundColor: _SearchPalette.background,
         body: Column(
           children: [
             _SearchHeader(
@@ -200,24 +203,28 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     if (_hasQuery) {
-      return ListView.separated(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 28),
-        itemCount: _results.length,
-        separatorBuilder: (_, _) => const Divider(
-          height: 1,
-          indent: 72,
-          color: _SearchPalette.border,
+      return ColoredBox(
+        color: _SearchPalette.surface,
+        child: ListView.separated(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const ClampingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 28),
+          itemCount: _results.length,
+          separatorBuilder: (_, _) => const Divider(
+            height: 1,
+            indent: 68,
+            endIndent: 8,
+            color: _SearchPalette.borderLight,
+          ),
+          itemBuilder: (context, index) {
+            final result = _results[index];
+            return _SearchSuggestionRow(
+              result: result,
+              onTap: () => _openTest(result),
+              onUseSuggestion: () => _useSearchPhrase(result.test.displayName),
+            );
+          },
         ),
-        itemBuilder: (context, index) {
-          final result = _results[index];
-          return _SearchSuggestionRow(
-            result: result,
-            onTap: () => _openTest(result),
-            onUseSuggestion: () => _useSearchPhrase(result.test.displayName),
-          );
-        },
       );
     }
 
@@ -228,12 +235,12 @@ class _SearchScreenState extends State<SearchScreen> {
       children: [
         if (_recentSearches.isNotEmpty) ...[
           _SearchSection(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const _SectionHeading(title: 'Recent searches'),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 _RecentSearchStrip(
                   searches: _recentSearches,
                   onTap: (item) => _useSearchPhrase(item.name),
@@ -245,11 +252,14 @@ class _SearchScreenState extends State<SearchScreen> {
         ],
         if (_categories.isNotEmpty) ...[
           _SearchSection(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SectionHeading(title: 'Browse by category'),
+                const _SectionHeading(
+                  title: 'Browse by category',
+                  subtitle: 'Pick a focus area to filter available tests',
+                ),
                 const SizedBox(height: 14),
                 _CategoryGrid(
                   categories: _categories,
@@ -262,7 +272,7 @@ class _SearchScreenState extends State<SearchScreen> {
           const _SearchSectionDivider(),
         ],
         _SearchSection(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 30),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -271,13 +281,17 @@ class _SearchScreenState extends State<SearchScreen> {
                 subtitle: _selectedCategory == null
                     ? 'Frequently booked tests with home collection'
                     : 'Available tests in this category',
+                actionLabel: _selectedCategory == null ? null : 'Show all',
+                onAction: _selectedCategory == null
+                    ? null
+                    : () => _selectCategory(null),
               ),
               const SizedBox(height: 14),
               _PopularTestGrid(
                 results: _results,
                 onTap: _openTest,
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               _PrescriptionSearchCard(
                 onTap: () => Navigator.pushNamed(context, '/upload'),
               ),
@@ -307,10 +321,10 @@ class _SearchHeader extends StatelessWidget {
     return Container(
       key: const ValueKey('medical-test-search-header'),
       padding: EdgeInsets.fromLTRB(
-        safePadding.left + 8,
-        safePadding.top + 10,
-        safePadding.right + 14,
-        15,
+        safePadding.left + 6,
+        safePadding.top + 8,
+        safePadding.right + 16,
+        12,
       ),
       decoration: const BoxDecoration(
         color: _SearchPalette.header,
@@ -322,30 +336,30 @@ class _SearchHeader extends StatelessWidget {
             onPressed: () => Navigator.maybePop(context),
             tooltip: 'Back',
             color: _SearchPalette.ink,
-            iconSize: 28,
+            iconSize: 24,
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-          const SizedBox(width: 3),
+          const SizedBox(width: 2),
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: focusNode.requestFocus,
               child: Container(
                 key: const ValueKey('medical-test-search-surface'),
-                height: 56,
-                padding: const EdgeInsets.only(left: 16, right: 17),
+                height: 50,
+                padding: const EdgeInsets.only(left: 15, right: 16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: _SearchPalette.searchBorder,
                     width: 1.2,
                   ),
                   boxShadow: const [
                     BoxShadow(
-                      color: Color(0x337DAAF0),
+                      color: Color(0x1C2862B8),
                       blurRadius: 8,
-                      spreadRadius: .6,
+                      spreadRadius: 0.5,
                       offset: Offset.zero,
                     ),
                   ],
@@ -354,10 +368,10 @@ class _SearchHeader extends StatelessWidget {
                   children: [
                     const Icon(
                       Icons.search_rounded,
-                      color: _SearchPalette.muted,
-                      size: 26,
+                      color: _SearchPalette.primary,
+                      size: 21,
                     ),
-                    const SizedBox(width: 11),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: TextField(
                         key: const ValueKey('medical-test-search-field'),
@@ -371,13 +385,14 @@ class _SearchHeader extends StatelessWidget {
                         textCapitalization: TextCapitalization.none,
                         style: const TextStyle(
                           color: _SearchPalette.ink,
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                         decoration: const InputDecoration(
                           hintText: 'Search tests or test codes',
                           hintStyle: TextStyle(
                             color: _SearchPalette.muted,
+                            fontSize: 14.5,
                             fontWeight: FontWeight.w500,
                           ),
                           filled: false,
@@ -428,9 +443,14 @@ class _SearchSectionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 10,
-      child: ColoredBox(color: _SearchPalette.background),
+    return Container(
+      height: 8,
+      decoration: const BoxDecoration(
+        color: _SearchPalette.background,
+        border: Border.symmetric(
+          horizontal: BorderSide(color: _SearchPalette.borderLight),
+        ),
+      ),
     );
   }
 }
@@ -494,61 +514,70 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? _SearchPalette.primarySoft : _SearchPalette.tile,
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: () => onTap(category),
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 64),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(
-              color: selected
-                  ? _SearchPalette.searchBorder
-                  : _SearchPalette.border,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: selected ? Colors.white : _SearchPalette.primarySoft,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: category == null
-                    ? const Icon(
-                        Icons.biotech_rounded,
-                        color: _SearchPalette.primary,
-                        size: 21,
-                      )
-                    : MedicalCategoryIllustration(
-                        category: category!,
-                        color: _SearchPalette.primary,
-                      ),
+    final iconData = category == null
+        ? Icons.grid_view_rounded
+        : medicalTestCategoryStyle(category!).icon;
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: category ?? 'All tests',
+      child: Material(
+        color: selected ? _SearchPalette.primarySoft : _SearchPalette.tile,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: () => onTap(category),
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: HomeAnimations.fast,
+            curve: HomeAnimations.standard,
+            height: 60,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected
+                    ? _SearchPalette.primary.withValues(alpha: .42)
+                    : _SearchPalette.border,
+                width: selected ? 1.2 : 1,
               ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  category ?? 'All tests',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: selected ? Colors.white : _SearchPalette.primarySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    iconData,
                     color: selected
-                        ? _SearchPalette.primary
-                        : _SearchPalette.ink,
-                    fontSize: 12.4,
-                    height: 1.15,
-                    fontWeight: FontWeight.w600,
+                        ? _SearchPalette.primaryDark
+                        : _SearchPalette.primary,
+                    size: 18,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    category ?? 'All tests',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: selected
+                          ? _SearchPalette.primaryDark
+                          : _SearchPalette.ink,
+                      fontSize: 12.2,
+                      height: 1.18,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -560,34 +589,71 @@ class _SectionHeading extends StatelessWidget {
   const _SectionHeading({
     required this.title,
     this.subtitle,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String title;
   final String? subtitle;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: _SearchPalette.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -.2,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: _SearchPalette.ink,
+                  fontSize: 17.5,
+                  height: 1.18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.22,
+                ),
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  subtitle!,
+                  style: const TextStyle(
+                    color: _SearchPalette.text,
+                    fontSize: 12.2,
+                    height: 1.32,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            subtitle!,
-            style: const TextStyle(
-              color: _SearchPalette.muted,
-              fontSize: 12.2,
-              height: 1.35,
-              fontWeight: FontWeight.w400,
+        if (actionLabel != null && onAction != null) ...[
+          const SizedBox(width: 10),
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: _SearchPalette.primaryDark,
+              backgroundColor: _SearchPalette.primarySoft,
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            child: Text(
+              actionLabel!,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -608,36 +674,44 @@ class _RecentSearchStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 116,
+      height: 112,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: searches.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final search = searches[index];
+          final iconData = medicalTestCategoryStyle(search.category).icon;
+
           return SizedBox(
-            width: 88,
+            width: 82,
             child: Material(
               color: Colors.transparent,
               child: InkWell(
                 onTap: () => onTap(search),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 4,
+                  ),
                   child: Column(
                     children: [
                       Container(
-                        width: 64,
-                        height: 64,
-                        padding: const EdgeInsets.all(14),
+                        width: 54,
+                        height: 54,
                         decoration: BoxDecoration(
-                          color: _SearchPalette.tile,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: _SearchPalette.border),
+                          color: _SearchPalette.primarySoft,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _SearchPalette.borderLight,
+                          ),
                         ),
-                        child: MedicalCategoryIllustration(
-                          category: search.category,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          iconData,
                           color: _SearchPalette.primary,
+                          size: 24,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -648,7 +722,7 @@ class _RecentSearchStrip extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: _SearchPalette.ink,
-                          fontSize: 11.4,
+                          fontSize: 11.2,
                           height: 1.2,
                           fontWeight: FontWeight.w600,
                         ),
@@ -679,29 +753,35 @@ class _SearchSuggestionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final test = result.test;
+    final iconData = medicalTestCategoryStyle(test.category).icon;
+    final subtitle = test.sellingPrice == null
+        ? test.category
+        : '${test.category} · ${test.priceLabel}';
 
     return Material(
       color: _SearchPalette.surface,
       child: InkWell(
         key: ValueKey('search-result-${test.id}'),
         onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 74),
+          constraints: const BoxConstraints(minHeight: 70),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
             child: Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
-                  padding: const EdgeInsets.all(9),
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
                     color: _SearchPalette.primarySoft,
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: MedicalCategoryIllustration(
-                    category: test.category,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    iconData,
                     color: _SearchPalette.primary,
+                    size: 21,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -716,20 +796,20 @@ class _SearchSuggestionRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: _SearchPalette.ink,
-                          fontSize: 15,
-                          height: 1.2,
+                          fontSize: 14.5,
+                          height: 1.22,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
-                        test.category,
+                        subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: _SearchPalette.primary,
-                          fontSize: 11.8,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 11.6,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -741,7 +821,7 @@ class _SearchSuggestionRow extends StatelessWidget {
                     onPressed: onUseSuggestion,
                     tooltip: 'Use ${test.displayName}',
                     color: _SearchPalette.muted,
-                    icon: const Icon(Icons.north_west_rounded, size: 24),
+                    icon: const Icon(Icons.north_west_rounded, size: 22),
                   )
                 else
                   const Padding(
@@ -749,7 +829,7 @@ class _SearchSuggestionRow extends StatelessWidget {
                     child: Icon(
                       Icons.chevron_right_rounded,
                       color: _SearchPalette.muted,
-                      size: 24,
+                      size: 22,
                     ),
                   ),
               ],
@@ -780,7 +860,7 @@ class _PopularTestGrid extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        mainAxisExtent: 154,
+        mainAxisExtent: 184,
       ),
       itemBuilder: (context, index) {
         final result = results[index];
@@ -805,60 +885,134 @@ class _PopularTestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final test = result.test;
+    final iconData = medicalTestCategoryStyle(test.category).icon;
 
-    return Material(
-      color: _SearchPalette.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        key: ValueKey('popular-test-${test.id}'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _SearchPalette.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: _SearchPalette.primarySoft,
-                  borderRadius: BorderRadius.circular(15),
+    return Semantics(
+      button: true,
+      label: 'Open ${test.displayName} details',
+      child: Material(
+        color: _SearchPalette.surface,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          key: ValueKey('popular-test-${test.id}'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Ink(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _SearchPalette.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _SearchPalette.border),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0A0F2D59),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
                 ),
-                child: MedicalCategoryIllustration(
-                  category: test.category,
-                  color: _SearchPalette.primary,
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: _SearchPalette.primarySoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        iconData,
+                        color: _SearchPalette.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const Spacer(),
+                    Tooltip(
+                      message: test.labVisitRequired
+                          ? 'Lab visit required'
+                          : 'Home collection',
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: _SearchPalette.tile,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: _SearchPalette.borderLight,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          test.labVisitRequired
+                              ? Icons.apartment_rounded
+                              : Icons.home_outlined,
+                          color: _SearchPalette.text,
+                          size: 14,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const Spacer(),
-              Text(
-                test.displayName,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _SearchPalette.ink,
-                  fontSize: 13,
-                  height: 1.18,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 9),
+                Text(
+                  test.displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _SearchPalette.ink,
+                    fontSize: 13.2,
+                    height: 1.22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -.12,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                test.category,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _SearchPalette.primary,
-                  fontSize: 10.8,
-                  fontWeight: FontWeight.w500,
+                const SizedBox(height: 4),
+                Text(
+                  test.category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _SearchPalette.primary,
+                    fontSize: 10.8,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+                const Spacer(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: MedicalTestPrice(
+                        test: test,
+                        showMrpLabel: false,
+                        mrpFontSize: 9.2,
+                        priceFontSize: 13.8,
+                        priceColor: _SearchPalette.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: _SearchPalette.primarySoft,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: _SearchPalette.primaryDark,
+                        size: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -874,36 +1028,35 @@ class _PrescriptionSearchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _SearchPalette.primarySoft,
-      borderRadius: BorderRadius.circular(18),
+      color: HomeColors.accentSoft,
+      borderRadius: BorderRadius.circular(17),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(17),
+        splashColor: HomeColors.accent.withValues(alpha: .10),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _SearchPalette.searchBorder),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: const Color(0xFFF0DDE1)),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              SizedBox(
+              Container(
                 width: 40,
                 height: 40,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.description_rounded,
-                    color: _SearchPalette.primary,
-                    size: 21,
-                  ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: const TestifiedGlyph(
+                  type: TestifiedGlyphType.prescription,
+                  size: 24,
                 ),
               ),
-              SizedBox(width: 12),
-              Expanded(
+              const SizedBox(width: 12),
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -911,26 +1064,27 @@ class _PrescriptionSearchCard extends StatelessWidget {
                       'Not sure which test?',
                       style: TextStyle(
                         color: _SearchPalette.ink,
-                        fontSize: 14.5,
+                        fontSize: 13.8,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    SizedBox(height: 3),
                     Text(
                       'Upload a prescription for a verified test list.',
                       style: TextStyle(
                         color: _SearchPalette.text,
-                        fontSize: 11.8,
-                        height: 1.35,
+                        fontSize: 11.6,
+                        height: 1.32,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(
+              const SizedBox(width: 8),
+              const Icon(
                 Icons.arrow_forward_rounded,
-                color: _SearchPalette.primary,
-                size: 22,
+                color: HomeColors.accentDark,
+                size: 20,
               ),
             ],
           ),
@@ -945,14 +1099,60 @@ class _SearchSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        for (var index = 0; index < 6; index++) ...[
-          Container(height: 78, decoration: _skeletonDecoration(14)),
-          const SizedBox(height: 1),
+    return ColoredBox(
+      color: _SearchPalette.surface,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            width: 150,
+            height: 18,
+            margin: const EdgeInsets.only(right: 140, bottom: 14),
+            decoration: _skeletonDecoration(8),
+          ),
+          for (var row = 0; row < 3; row++) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 60,
+                    decoration: _skeletonDecoration(14),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 60,
+                    decoration: _skeletonDecoration(14),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 16),
+          for (var row = 0; row < 2; row++) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 184,
+                    decoration: _skeletonDecoration(18),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 184,
+                    decoration: _skeletonDecoration(18),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -964,34 +1164,40 @@ class _SearchError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.cloud_off_rounded,
-              color: _SearchPalette.muted,
-              size: 48,
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Search is temporarily unavailable',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: _SearchPalette.ink,
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
+    return ColoredBox(
+      color: _SearchPalette.surface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.cloud_off_rounded,
+                color: _SearchPalette.muted,
+                size: 46,
               ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try again'),
-            ),
-          ],
+              const SizedBox(height: 14),
+              const Text(
+                'Search is temporarily unavailable',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _SearchPalette.ink,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: onRetry,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _SearchPalette.primary,
+                ),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Try again'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1006,53 +1212,64 @@ class _EmptySearchState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: _SearchPalette.primarySoft,
-                shape: BoxShape.circle,
+    return ColoredBox(
+      color: _SearchPalette.surface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: const BoxDecoration(
+                  color: _SearchPalette.primarySoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.search_off_rounded,
+                  color: _SearchPalette.primary,
+                  size: 32,
+                ),
               ),
-              child: const Icon(
-                Icons.search_off_rounded,
-                color: _SearchPalette.primary,
-                size: 34,
+              const SizedBox(height: 18),
+              Text(
+                query.isEmpty
+                    ? 'No tests in this category'
+                    : 'No test found for “$query”',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: _SearchPalette.ink,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              query.isEmpty
-                  ? 'No tests in this category'
-                  : 'No test found for “$query”',
-              style: const TextStyle(
-                color: _SearchPalette.ink,
-                fontSize: 19,
-                fontWeight: FontWeight.w900,
+              const SizedBox(height: 7),
+              const Text(
+                'Try the test’s full name or code, or upload your prescription.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _SearchPalette.text,
+                  fontSize: 13,
+                  height: 1.45,
+                ),
               ),
-            ),
-            const SizedBox(height: 7),
-            const Text(
-              'Try the test’s full name or code, or upload your prescription.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: _SearchPalette.muted,
-                fontSize: 13,
-                height: 1.45,
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                onPressed: onUpload,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _SearchPalette.primary,
+                  side: const BorderSide(color: _SearchPalette.border),
+                ),
+                icon: const TestifiedGlyph(
+                  type: TestifiedGlyphType.prescription,
+                  size: 19,
+                ),
+                label: const Text('Upload prescription'),
               ),
-            ),
-            const SizedBox(height: 18),
-            OutlinedButton.icon(
-              onPressed: onUpload,
-              icon: const Icon(Icons.upload_file_rounded),
-              label: const Text('Upload prescription'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1062,23 +1279,25 @@ class _EmptySearchState extends StatelessWidget {
 class _SearchPalette {
   const _SearchPalette._();
 
-  static const background = Color(0xFFF4F6FA);
-  static const surface = Colors.white;
-  static const tile = Color(0xFFF8FAFD);
-  static const header = Color(0xFFD9E8FF);
-  static const headerBorder = Color(0xFFC7DCF9);
-  static const ink = Color(0xFF101828);
-  static const text = Color(0xFF475467);
-  static const muted = Color(0xFF7C8AA3);
-  static const border = Color(0xFFE3E8F1);
-  static const primary = Color(0xFF1769E8);
-  static const primarySoft = Color(0xFFEAF2FF);
-  static const searchBorder = Color(0xFF91B9F3);
+  static const background = HomeColors.background;
+  static const surface = HomeColors.cardWhite;
+  static const tile = HomeColors.surfaceSoft;
+  static const header = HomeColors.cardWhite;
+  static const headerBorder = HomeColors.border;
+  static const ink = HomeColors.navy;
+  static const text = HomeColors.textSecondary;
+  static const muted = HomeColors.textMuted;
+  static const border = HomeColors.border;
+  static const borderLight = HomeColors.borderLight;
+  static const primary = HomeColors.primary;
+  static const primaryDark = HomeColors.primaryDark;
+  static const primarySoft = HomeColors.primarySoft;
+  static const searchBorder = Color(0xFFB7CBE6);
 }
 
 BoxDecoration _skeletonDecoration(double radius) {
   return BoxDecoration(
-    color: const Color(0xFFE8ECF2),
+    color: const Color(0xFFECEFF4),
     borderRadius: BorderRadius.circular(radius),
   );
 }
