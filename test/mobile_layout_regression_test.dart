@@ -199,7 +199,7 @@ void main() {
       );
       expect(find.text('Search your tests'), findsNothing);
       expect(find.text('My bookings'), findsOneWidget);
-      expect(find.text('Active'), findsNothing);
+      expect(find.text('Ongoing'), findsOneWidget);
       expect(find.text('History'), findsNothing);
       final statusText = find.text('Confirmed');
       final bookingContextText = find.textContaining(
@@ -230,7 +230,7 @@ void main() {
       expect(rowGap, greaterThanOrEqualTo(10));
       expect(
         tester.getSize(firstRow).height,
-        greaterThanOrEqualTo(88),
+        greaterThanOrEqualTo(96),
       );
     }
 

@@ -481,17 +481,11 @@ void main() {
     expect(bookings, isNot(contains('_selectedTab')));
     expect(bookings, contains("ValueKey('bookings-flat-list')"));
     expect(bookings, contains("'My bookings'"));
-    expect(
-      bookings,
-      contains('if (index > 0) const SizedBox(height: 12)'),
-    );
-    expect(bookings, isNot(contains('const Divider(')));
-    expect(
-      bookings,
-      contains('padding: const EdgeInsets.fromLTRB(20, 18, 14, 18)'),
-    );
-    expect(bookings, contains("final statusHeadline = '\${status.label}"));
-    expect(bookings, contains('MedicalCategoryIllustration('));
+    expect(bookings, contains("title: 'Needs attention'"));
+    expect(bookings, contains("title: 'Ongoing'"));
+    expect(bookings, contains("title: 'Past'"));
+    expect(bookings, contains('TestifiedGlyph('));
+    expect(bookings, isNot(contains('MedicalCategoryIllustration(')));
     expect(localNotifications, contains('importance: Importance.max'));
     expect(localNotifications, contains('priority: Priority.max'));
     expect(
