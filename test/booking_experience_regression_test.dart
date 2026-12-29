@@ -320,6 +320,44 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('tracking distinguishes completed and cancelled bookings', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.getLightTheme(),
+        home: TrackingUpdatesScreen(
+          order: _directOrder().copyWith(status: 'completed'),
+          liveUpdates: false,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('COMPLETED'), findsOneWidget);
+    expect(find.text('9 of 9 steps'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.getLightTheme(),
+        home: TrackingUpdatesScreen(
+          order: _directOrder().copyWith(status: 'cancelled'),
+          liveUpdates: false,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('CANCELLED'), findsWidgets);
+    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Booking cancelled'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('lab appointment tracking skips home collection stages', (
     tester,
   ) async {
