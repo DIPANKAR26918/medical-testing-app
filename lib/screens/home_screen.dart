@@ -283,7 +283,7 @@ class _NavButton extends StatelessWidget {
                       scale: selected ? 1.06 : 1,
                       child: TestifiedGlyph(
                         type: item.glyph,
-                        size: 26,
+                        size: 24,
                         muted: !selected,
                       ),
                     ),
