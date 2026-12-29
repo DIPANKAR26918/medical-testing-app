@@ -108,7 +108,7 @@ void main() {
     });
   });
 
-  testWidgets('direct order details lead with status, then logistics', (
+  testWidgets('direct order details lead with status, tests, then logistics', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -134,7 +134,7 @@ void main() {
     expect(find.text('View all updates'), findsOneWidget);
     expect(find.text('Booked test'), findsOneWidget);
     expect(find.text('Blood Sugar Test'), findsOneWidget);
-    expect(find.text('Booking total'), findsOneWidget);
+    expect(find.text('Total amount'), findsOneWidget);
     expect(find.text('Estimated total'), findsNothing);
     expect(find.textContaining('C9CH+J7Q'), findsNothing);
     expect(find.text('Collection details'), findsOneWidget);
@@ -160,10 +160,10 @@ void main() {
     );
 
     final statusTop = tester.getTopLeft(find.text('Collection scheduled')).dy;
-    final collectionTop = tester.getTopLeft(find.text('Collection details')).dy;
     final testTop = tester.getTopLeft(find.text('Blood Sugar Test')).dy;
-    expect(statusTop, lessThan(collectionTop));
-    expect(collectionTop, lessThan(testTop));
+    final collectionTop = tester.getTopLeft(find.text('Collection details')).dy;
+    expect(statusTop, lessThan(testTop));
+    expect(testTop, lessThan(collectionTop));
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -255,10 +255,10 @@ void main() {
 
     final statusTop =
         tester.getTopLeft(find.text('Payment needed to confirm')).dy;
-    final collectionTop = tester.getTopLeft(find.text('Collection details')).dy;
     final testTop = tester.getTopLeft(find.text('Blood Sugar Test')).dy;
-    expect(statusTop, lessThan(collectionTop));
-    expect(collectionTop, lessThan(testTop));
+    final collectionTop = tester.getTopLeft(find.text('Collection details')).dy;
+    expect(statusTop, lessThan(testTop));
+    expect(testTop, lessThan(collectionTop));
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -483,15 +483,16 @@ void main() {
     expect(bookings, contains("'My bookings'"));
     expect(
       bookings,
-      contains('if (index > 0) const SizedBox(height: 12)'),
+      contains('if (index > 0) const SizedBox(height: 10)'),
     );
     expect(bookings, isNot(contains('const Divider(')));
     expect(
       bookings,
-      contains('padding: const EdgeInsets.fromLTRB(20, 18, 14, 18)'),
+      contains('padding: const EdgeInsets.fromLTRB(13, 13, 11, 13)'),
     );
-    expect(bookings, contains("final statusHeadline = '\${status.label}"));
-    expect(bookings, contains('MedicalCategoryIllustration('));
+    expect(bookings, contains('_StatusIndicator(status: status)'));
+    expect(bookings, contains('TestifiedGlyph('));
+    expect(bookings, isNot(contains('MedicalCategoryIllustration(')));
     expect(localNotifications, contains('importance: Importance.max'));
     expect(localNotifications, contains('priority: Priority.max'));
     expect(
