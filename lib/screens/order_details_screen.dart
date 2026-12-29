@@ -1201,7 +1201,8 @@ class _TrackingSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isComplete = !presentation.isCancelled && currentIndex == totalSteps - 1;
+    final isComplete =
+        !presentation.isCancelled && currentIndex == totalSteps - 1;
     final accent = presentation.isCancelled
         ? _danger
         : isComplete
@@ -1212,7 +1213,9 @@ class _TrackingSummaryCard extends StatelessWidget {
         : isComplete
         ? _successSoft
         : _primarySoft;
-    final progress = presentation.isCancelled ? 0.0 : (currentIndex + 1) / totalSteps;
+    final progress = presentation.isCancelled
+        ? 0.0
+        : (currentIndex + 1) / totalSteps;
     final stateLabel = presentation.isCancelled
         ? 'CANCELLED'
         : isComplete
@@ -1249,7 +1252,11 @@ class _TrackingSummaryCard extends StatelessWidget {
                   child: presentation.isCancelled
                       ? Icon(Icons.cancel_outlined, color: accent, size: 22)
                       : isComplete
-                      ? Icon(Icons.check_circle_rounded, color: accent, size: 23)
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          color: accent,
+                          size: 23,
+                        )
                       : TestifiedGlyph(type: stage.glyph, size: 23),
                 ),
                 const SizedBox(width: 13),
@@ -1465,14 +1472,17 @@ class _FullTimelineRow extends StatelessWidget {
         : isFinalCompleted
         ? 'Completed'
         : 'Current';
+    final semanticState = isCurrent
+        ? stateLabel
+        : isCompleted
+        ? 'Completed'
+        : 'Upcoming';
 
     return Semantics(
       container: true,
-      label: 'Step $stepNumber, ${stage.title}, ${isCurrent ? stateLabel : isCompleted ? 'Completed' : 'Upcoming'}',
-      child: Padding(
-        padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-        child: IntrinsicHeight(
-          child: Row(
+      label: 'Step $stepNumber, ${stage.title}, $semanticState',
+      child: IntrinsicHeight(
+        child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
@@ -1509,7 +1519,10 @@ class _FullTimelineRow extends StatelessWidget {
                       : ValueKey('tracking-stage-$stepNumber'),
                   padding: isCurrent
                       ? const EdgeInsets.all(12)
-                      : const EdgeInsets.symmetric(vertical: 5),
+                      : EdgeInsets.only(
+                          top: 5,
+                          bottom: isLast ? 5 : 18,
+                        ),
                   decoration: isCurrent
                       ? BoxDecoration(
                           color: isCancelled
@@ -1629,9 +1642,9 @@ class _TimelineTimeLabel extends StatelessWidget {
   }
 }
 
-/// Animated green wave/ripple marker for the running stage.
+/// Subtle animated ripple marker for the active timeline stage.
 class _ActiveRippleMarker extends StatefulWidget {
-  const _ActiveRippleMarker({this.color = _success});
+  const _ActiveRippleMarker({this.color = _primary});
 
   final Color color;
 
