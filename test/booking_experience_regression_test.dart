@@ -342,7 +342,10 @@ void main() {
       MaterialApp(
         theme: AppTheme.getLightTheme(),
         home: TrackingUpdatesScreen(
-          order: _directOrder().copyWith(status: 'cancelled'),
+          order: _directOrder().copyWith(
+            orderId: '92',
+            status: 'cancelled',
+          ),
           liveUpdates: false,
         ),
       ),
