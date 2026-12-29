@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'testified_glyph.dart';
 import '../models/index.dart';
 import '../utils/index.dart';
 import 'status_badge.dart';
@@ -75,10 +76,9 @@ class OrderCard extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.science,
-                            color: AppTheme.primaryColor,
-                            size: 18,
+                          const TestifiedGlyph(
+                            type: TestifiedGlyphType.lab,
+                            size: 20,
                           ),
                           const SizedBox(width: AppTheme.paddingSmall),
                           Expanded(

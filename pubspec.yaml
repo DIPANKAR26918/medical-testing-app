@@ -63,6 +63,7 @@ flutter:
   uses-material-design: true
   
   assets:
+     - assets/icons/
      - assets/images/testified_wordmark.webp
     #- assets/images/onboarding1.png
     #- assets/images/onboarding2.png

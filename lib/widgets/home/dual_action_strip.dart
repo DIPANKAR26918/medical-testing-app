@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../testified_glyph.dart';
 
 import 'home_constants.dart';
 
@@ -67,17 +68,16 @@ class _PrimaryBookingAction extends StatelessWidget {
                     width: 43,
                     height: 43,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .15),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: .18),
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.biotech_rounded,
-                      color: Colors.white,
-                      size: 23,
+                    child: const TestifiedGlyph(
+                      type: TestifiedGlyphType.lab,
+                      size: 28,
                     ),
                   ),
                   const SizedBox(width: 13),
@@ -180,10 +180,9 @@ class _PrescriptionAction extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.description_outlined,
-                    color: HomeColors.accentDark,
-                    size: 21,
+                  child: const TestifiedGlyph(
+                    type: TestifiedGlyphType.prescription,
+                    size: 25,
                   ),
                 ),
                 const SizedBox(width: 11),

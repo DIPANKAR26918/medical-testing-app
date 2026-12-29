@@ -9,6 +9,7 @@ import 'home_dashboard_screen.dart';
 import 'profile_screen.dart';
 import 'reports_screen.dart';
 import '../services/index.dart';
+import '../widgets/testified_glyph.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({this.initialIndex = 0, super.key});
@@ -203,26 +204,10 @@ class _MedicalBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const _items = [
-    _NavItem(
-      selectedIcon: Icons.home_rounded,
-      icon: Icons.home_outlined,
-      label: 'Home',
-    ),
-    _NavItem(
-      selectedIcon: Icons.calendar_month_rounded,
-      icon: Icons.calendar_month_outlined,
-      label: 'Bookings',
-    ),
-    _NavItem(
-      selectedIcon: Icons.description_rounded,
-      icon: Icons.description_outlined,
-      label: 'Reports',
-    ),
-    _NavItem(
-      selectedIcon: Icons.person_rounded,
-      icon: Icons.person_outline_rounded,
-      label: 'Profile',
-    ),
+    _NavItem(glyph: TestifiedGlyphType.home, label: 'Home'),
+    _NavItem(glyph: TestifiedGlyphType.calendar, label: 'Bookings'),
+    _NavItem(glyph: TestifiedGlyphType.cases, label: 'Reports'),
+    _NavItem(glyph: TestifiedGlyphType.profile, label: 'Profile'),
   ];
 
   @override
@@ -289,37 +274,31 @@ class _NavButton extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  width: selected ? 56 : 24,
+                SizedBox(
                   height: 30,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? _NavPalette.primary.withValues(alpha: 0.10)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    size: 24,
-                    color: selected ? _NavPalette.primary : _NavPalette.muted,
+                  child: Center(
+                    child: AnimatedScale(
+                      duration: const Duration(milliseconds: 210),
+                      curve: Curves.easeOutCubic,
+                      scale: selected ? 1.06 : 1,
+                      child: TestifiedGlyph(
+                        type: item.glyph,
+                        size: 26,
+                        muted: !selected,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 220),
-                  style: TextStyle(
-                    color: selected ? _NavPalette.primary : _NavPalette.muted,
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _NavPalette.muted,
                     fontSize: 11,
                     height: 1.1,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -332,21 +311,14 @@ class _NavButton extends StatelessWidget {
 }
 
 class _NavItem {
-  const _NavItem({
-    required this.selectedIcon,
-    required this.icon,
-    required this.label,
-  });
+  const _NavItem({required this.glyph, required this.label});
 
-  final IconData selectedIcon;
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String label;
 }
 
 class _NavPalette {
   const _NavPalette._();
-  static const Color background = Colors.white;
-  static const Color border = Color(0xFFF0F1F3);
   static const Color primary = Color(0xFF2563EB);
   static const Color muted = Color(0xFF9AA0A6);
 }
