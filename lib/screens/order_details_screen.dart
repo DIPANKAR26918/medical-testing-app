@@ -432,9 +432,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             16,
-            8,
+            12,
             16,
-            _isAwaitingApproval || _canPayNow ? 132 : 36,
+            _isAwaitingApproval || _canPayNow ? 132 : 32,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,7 +453,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ],
 
               if (_isAwaitingApproval && _prescriptionTestsFuture != null) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 FutureBuilder<List<PrescriptionOrderTest>>(
                   future: _prescriptionTestsFuture,
                   builder: (context, snapshot) {
@@ -474,9 +474,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 ),
               ],
 
-              if (showCollectionDetails) ...[
-                if (!waitingForDirectSlot || _isAwaitingApproval)
-                  const SizedBox(height: 24),
+              if (waitingForDirectSlot && showCollectionDetails) ...[
+                const SizedBox(height: 20),
                 _CollectionDetailsSection(
                   order: order,
                   schedulingSlot: _schedulingSlot,
@@ -485,7 +484,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ],
 
               if (order.isDirectTestBooking && order.testList.isNotEmpty) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 _TestListSection(
                   tests: order.testList,
                   price: order.price,
@@ -494,11 +493,20 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ] else if (order.isPrescriptionBooking &&
                   !_isAwaitingApproval &&
                   order.testList.isNotEmpty) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 _TestListSection(
                   tests: order.testList,
                   price: order.price,
                   isDirectBooking: false,
+                ),
+              ],
+
+              if (!waitingForDirectSlot && showCollectionDetails) ...[
+                const SizedBox(height: 20),
+                _CollectionDetailsSection(
+                  order: order,
+                  schedulingSlot: _schedulingSlot,
+                  onChooseSlot: _scheduleDirectSlot,
                 ),
               ],
 
@@ -529,21 +537,24 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ],
 
               if (_canCancelBooking) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: _border),
+                const SizedBox(height: 8),
                 Align(
-                  alignment: Alignment.center,
-                  child: OutlinedButton.icon(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
                     key: const ValueKey('cancel-booking-action'),
                     onPressed: _cancelling ? null : _cancelBooking,
-                    style: OutlinedButton.styleFrom(
+                    style: TextButton.styleFrom(
                       foregroundColor: _danger,
-                      side: const BorderSide(color: Color(0xFFE8C7C5)),
+                      minimumSize: const Size(0, 48),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
+                        horizontal: 8,
                         vertical: 12,
                       ),
+                      alignment: Alignment.centerLeft,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     icon: _cancelling
@@ -2798,7 +2809,7 @@ class _TestListSection extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   isDirectBooking
-                                      ? 'Booked for this appointment'
+                                      ? 'Part of this booking'
                                       : 'Included in this booking',
                                   style: const TextStyle(
                                     color: _text,
@@ -2827,7 +2838,7 @@ class _TestListSection extends StatelessWidget {
                     children: [
                       const Expanded(
                         child: Text(
-                          'Booking total',
+                          'Total amount',
                           style: TextStyle(
                             color: _text,
                             fontSize: 12,
@@ -2889,8 +2900,8 @@ class _SectionTitle extends StatelessWidget {
         color: _ink,
         fontSize: 15.5,
         height: 1.25,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.12,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.18,
       ),
     );
   }
