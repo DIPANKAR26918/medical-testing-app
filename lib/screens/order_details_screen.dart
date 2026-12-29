@@ -1483,130 +1483,129 @@ class _FullTimelineRow extends StatelessWidget {
       label: 'Step $stepNumber, ${stage.title}, $semanticState',
       child: IntrinsicHeight(
         child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 28,
-                child: Column(
-                  children: [
-                    if (isCompleted || isFinalCompleted)
-                      const _CompletedMarker()
-                    else if (isCurrent)
-                      _ActiveRippleMarker(color: markerColor)
-                    else
-                      _NumberedFutureMarker(number: stepNumber),
-                    if (!isLast)
-                      Expanded(
-                        child: Container(
-                          width: 2,
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          decoration: BoxDecoration(
-                            color: isCompleted || isFinalCompleted
-                                ? _successLine
-                                : _futureLine,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 28,
+              child: Column(
+                children: [
+                  if (isCompleted || isFinalCompleted)
+                    const _CompletedMarker()
+                  else if (isCurrent)
+                    _ActiveRippleMarker(color: markerColor)
+                  else
+                    _NumberedFutureMarker(number: stepNumber),
+                  if (!isLast)
+                    Expanded(
+                      child: Container(
+                        width: 2,
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        decoration: BoxDecoration(
+                          color: isCompleted || isFinalCompleted
+                              ? _successLine
+                              : _futureLine,
+                          borderRadius: BorderRadius.circular(99),
                         ),
                       ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Container(
+                key: isCurrent
+                    ? const ValueKey('tracking-current-stage')
+                    : ValueKey('tracking-stage-$stepNumber'),
+                padding: isCurrent
+                    ? const EdgeInsets.all(12)
+                    : EdgeInsets.only(
+                        top: 5,
+                        bottom: isLast ? 5 : 18,
+                      ),
+                decoration: isCurrent
+                    ? BoxDecoration(
+                        color: isCancelled
+                            ? const Color(0xFFFFF5F4)
+                            : _primarySoft.withValues(alpha: .58),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isCancelled
+                              ? const Color(0xFFF1C7C2)
+                              : _primaryOutline,
+                        ),
+                      )
+                    : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            stage.title,
+                            style: TextStyle(
+                              color: titleColor,
+                              fontSize: isCurrent ? 14.5 : 13.6,
+                              height: 1.25,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w800
+                                  : isCompleted
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (isCurrent) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: markerColor.withValues(alpha: .10),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              stateLabel.toUpperCase(),
+                              style: TextStyle(
+                                color: markerColor,
+                                fontSize: 9,
+                                height: 1.1,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (isCurrent) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        currentDescription,
+                        style: const TextStyle(
+                          color: _text,
+                          fontSize: 11.8,
+                          height: 1.42,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (detailTime != null) ...[
+                        const SizedBox(height: 7),
+                        _TimelineTimeLabel(time: detailTime),
+                      ],
+                    ] else if (isCompleted && detailTime != null) ...[
+                      const SizedBox(height: 5),
+                      _TimelineTimeLabel(time: detailTime),
+                    ],
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Container(
-                  key: isCurrent
-                      ? const ValueKey('tracking-current-stage')
-                      : ValueKey('tracking-stage-$stepNumber'),
-                  padding: isCurrent
-                      ? const EdgeInsets.all(12)
-                      : EdgeInsets.only(
-                          top: 5,
-                          bottom: isLast ? 5 : 18,
-                        ),
-                  decoration: isCurrent
-                      ? BoxDecoration(
-                          color: isCancelled
-                              ? const Color(0xFFFFF5F4)
-                              : _primarySoft.withValues(alpha: .58),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isCancelled
-                                ? const Color(0xFFF1C7C2)
-                                : _primaryOutline,
-                          ),
-                        )
-                      : null,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              stage.title,
-                              style: TextStyle(
-                                color: titleColor,
-                                fontSize: isCurrent ? 14.5 : 13.6,
-                                height: 1.25,
-                                fontWeight: isCurrent
-                                    ? FontWeight.w800
-                                    : isCompleted
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (isCurrent) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: markerColor.withValues(alpha: .10),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                              child: Text(
-                                stateLabel.toUpperCase(),
-                                style: TextStyle(
-                                  color: markerColor,
-                                  fontSize: 9,
-                                  height: 1.1,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.35,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (isCurrent) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          currentDescription,
-                          style: const TextStyle(
-                            color: _text,
-                            fontSize: 11.8,
-                            height: 1.42,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (detailTime != null) ...[
-                          const SizedBox(height: 7),
-                          _TimelineTimeLabel(time: detailTime),
-                        ],
-                      ] else if (isCompleted && detailTime != null) ...[
-                        const SizedBox(height: 5),
-                        _TimelineTimeLabel(time: detailTime),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
