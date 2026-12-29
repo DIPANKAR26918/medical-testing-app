@@ -285,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               physics: const AlwaysScrollableScrollPhysics(
                 parent: ClampingScrollPhysics(),
               ),
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 116),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               children: [
                 const _ProfileHeader(),
                 const SizedBox(height: 18),

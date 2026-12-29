@@ -7,11 +7,11 @@ class HomeBrandFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
       key: const ValueKey('home-brand-footer'),
-      padding: EdgeInsets.fromLTRB(24, 64, 20, bottomInset + 104),
+      padding: EdgeInsets.fromLTRB(24, 64, 20, bottomInset + 36),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(

@@ -27,7 +27,7 @@ class ReportsScreen extends StatelessWidget {
       color: _ReportsPalette.background,
       child: ListView(
         physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 116),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         children: [
           _ReportsHeader(
             hasReports: hasReports,

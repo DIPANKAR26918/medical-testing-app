@@ -87,7 +87,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
       color: Colors.white,
       child: ListView(
         physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(0, 24, 0, 116),
+        padding: const EdgeInsets.fromLTRB(0, 24, 0, 28),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

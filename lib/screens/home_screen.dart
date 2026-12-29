@@ -26,16 +26,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late final PageController _pageController;
   int _currentIndex = 0;
 
+  static const SystemUiOverlayStyle _systemUiOverlayStyle =
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+      );
+
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-      systemNavigationBarColor: Colors.white,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(_systemUiOverlayStyle);
     _currentIndex = widget.initialIndex.clamp(0, 3).toInt();
     _pageController = PageController(initialPage: _currentIndex);
 
@@ -146,29 +151,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      body: SafeArea(
-        bottom: false,
-        child: PageView.builder(
-          controller: _pageController,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 4,
-          onPageChanged: (index) {
-            if (_currentIndex != index) {
-              setState(() => _currentIndex = index);
-            }
-          },
-          itemBuilder: (context, index) {
-            return _KeepAlivePage(child: _pageForIndex(index));
-          },
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _systemUiOverlayStyle,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        extendBodyBehindAppBar: true,
+        body: SafeArea(
+          bottom: false,
+          child: PageView.builder(
+            controller: _pageController,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 4,
+            onPageChanged: (index) {
+              if (_currentIndex != index) {
+                setState(() => _currentIndex = index);
+              }
+            },
+            itemBuilder: (context, index) {
+              return _KeepAlivePage(child: _pageForIndex(index));
+            },
+          ),
         ),
-      ),
-      bottomNavigationBar: _MedicalBottomNav(
-        currentIndex: _currentIndex,
-        onTap: _onNavTap,
+        bottomNavigationBar: _MedicalBottomNav(
+          currentIndex: _currentIndex,
+          onTap: _onNavTap,
+        ),
       ),
     );
   }
@@ -212,32 +219,38 @@ class _MedicalBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        height: 72,
-        padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x0A000000),
-              blurRadius: 20,
-              offset: Offset(0, -4),
+    return DecoratedBox(
+      key: const ValueKey('medical-bottom-nav'),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 16,
+            offset: Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 62,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  Expanded(
+                    child: _NavButton(
+                      item: _items[i],
+                      selected: currentIndex == i,
+                      onTap: () => onTap(i),
+                    ),
+                  ),
+              ],
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            for (var i = 0; i < _items.length; i++)
-              Expanded(
-                child: _NavButton(
-                  item: _items[i],
-                  selected: currentIndex == i,
-                  onTap: () => onTap(i),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
