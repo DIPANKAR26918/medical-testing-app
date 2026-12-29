@@ -1224,7 +1224,11 @@ class _TrackingSummaryCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: '${presentation.title}. Step ${currentIndex + 1} of $totalSteps.',
+      label: presentation.isCancelled
+          ? '${presentation.title}. Booking closed.'
+          : isComplete
+          ? '${presentation.title}. All $totalSteps steps completed.'
+          : '${presentation.title}. Step ${currentIndex + 1} of $totalSteps.',
       child: Container(
         key: const ValueKey('tracking-summary-card'),
         width: double.infinity,
@@ -1491,6 +1495,8 @@ class _FullTimelineRow extends StatelessWidget {
                 children: [
                   if (isCompleted || isFinalCompleted)
                     const _CompletedMarker()
+                  else if (isCancelled)
+                    const _CancelledMarker()
                   else if (isCurrent)
                     _ActiveRippleMarker(color: markerColor)
                   else
@@ -1770,6 +1776,28 @@ class _CompletedMarker extends StatelessWidget {
       height: 21,
       decoration: const BoxDecoration(color: _success, shape: BoxShape.circle),
       child: const Icon(Icons.check_rounded, color: Colors.white, size: 14),
+    );
+  }
+}
+
+class _CancelledMarker extends StatelessWidget {
+  const _CancelledMarker();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 21,
+      height: 21,
+      decoration: const BoxDecoration(
+        color: Color(0xFFFFECEB),
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.close_rounded,
+        color: _danger,
+        size: 13,
+      ),
     );
   }
 }
