@@ -7,6 +7,7 @@ import '../models/medical_test.dart';
 import '../models/order.dart';
 import '../utils/app_theme.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../widgets/testified_glyph.dart';
 import 'order_details_screen.dart';
 
 /// A short, full-screen hand-off between confirmation and the new booking.
@@ -263,9 +264,10 @@ class _DirectBookingSuccessScreenState
                                             borderRadius:
                                                 BorderRadius.circular(16),
                                           ),
-                                          child: const Icon(
-                                            Icons.science_outlined,
-                                            color: Color(0xFF2563EB),
+                                          alignment: Alignment.center,
+                                          child: const TestifiedGlyph(
+                                            type: TestifiedGlyphType.science,
+                                            size: 28,
                                           ),
                                         ),
                                       const SizedBox(width: 13),

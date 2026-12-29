@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/medical_test.dart';
 import '../medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../testified_glyph.dart';
 import 'home_constants.dart';
 
 /// A focused home catalogue: browse categories horizontally, then see a short
@@ -215,12 +216,11 @@ class _CategorySelector extends StatelessWidget {
         itemBuilder: (context, index) {
           final category = categories[index];
           final selected = category.name == selectedCategoryName;
-          final style = medicalTestCategoryStyle(category.name);
 
           return _CategoryChip(
             category: category,
             selected: selected,
-            icon: style.icon,
+            glyph: testifiedGlyphForCategory(category.name),
             onTap: () => onSelect(category.name),
           );
         },
@@ -233,13 +233,13 @@ class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
     required this.category,
     required this.selected,
-    required this.icon,
+    required this.glyph,
     required this.onTap,
   });
 
   final HomeMedicalTestCategory category;
   final bool selected;
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final VoidCallback onTap;
 
   @override
@@ -283,7 +283,7 @@ class _CategoryChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 15, color: foreground),
+                TestifiedGlyph(type: glyph, size: 17, muted: !selected),
                 const SizedBox(width: 6),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 142),
@@ -357,10 +357,9 @@ class _CategoryPreviewCard extends StatelessWidget {
                     ),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    categoryStyle.icon,
-                    color: categoryStyle.accent,
-                    size: 17,
+                  child: MedicalCategoryGlyph(
+                    category: category.name,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -482,11 +481,11 @@ class _CatalogueTestRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final collectionIcon = test.labVisitRequired
-        ? Icons.apartment_outlined
+    final collectionGlyph = test.labVisitRequired
+        ? TestifiedGlyphType.labBuilding
         : test.homeCollectionAvailable
-            ? Icons.home_outlined
-            : Icons.info_outline_rounded;
+            ? TestifiedGlyphType.home
+            : TestifiedGlyphType.info;
     final collectionColor = test.homeCollectionAvailable &&
             !test.labVisitRequired
         ? HomeColors.secondaryDark
@@ -565,10 +564,9 @@ class _CatalogueTestRow extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            collectionIcon,
-                            size: 11.5,
-                            color: collectionColor,
+                          TestifiedGlyph(
+                            type: collectionGlyph,
+                            size: 13.5,
                           ),
                           const SizedBox(width: 4),
                           Text(

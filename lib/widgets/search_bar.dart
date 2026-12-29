@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/search_screen.dart';
 import 'home/home_constants.dart';
+import 'testified_glyph.dart';
 
 class HomeSearchBar extends StatefulWidget {
   const HomeSearchBar({super.key, this.onTap});
@@ -137,10 +138,9 @@ class _HomeSearchBarState extends State<HomeSearchBar>
             ),
             child: Row(
               children: [
-                const Icon(
-                  Icons.search_rounded,
-                  color: HomeColors.primary,
-                  size: 25,
+                const TestifiedGlyph(
+                  type: TestifiedGlyphType.search,
+                  size: 22,
                 ),
                 const SizedBox(width: 12),
 

@@ -8,6 +8,7 @@ import '../services/direct_booking_service.dart';
 import '../utils/index.dart';
 import '../utils/location_display_formatter.dart';
 import '../widgets/collection_slot_picker.dart';
+import '../widgets/testified_glyph.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
 import 'prescription_review_screen.dart';
 
@@ -866,17 +867,28 @@ class _CompactTrackingCard extends StatelessWidget {
                           color: statusContainer,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(
-                          presentation.isCancelled
-                              ? Icons.cancel_outlined
-                              : actionFailed
-                              ? Icons.error_outline_rounded
-                              : actionRequired
-                              ? Icons.lock_outline_rounded
-                              : currentStage.icon,
-                          color: statusColor,
-                          size: 21,
-                        ),
+                        alignment: Alignment.center,
+                        child: presentation.isCancelled
+                            ? Icon(
+                                Icons.cancel_outlined,
+                                color: statusColor,
+                                size: 21,
+                              )
+                            : actionFailed
+                            ? Icon(
+                                Icons.error_outline_rounded,
+                                color: statusColor,
+                                size: 21,
+                              )
+                            : actionRequired
+                            ? const TestifiedGlyph(
+                                type: TestifiedGlyphType.lock,
+                                size: 22,
+                              )
+                            : TestifiedGlyph(
+                                type: currentStage.glyph,
+                                size: 23,
+                              ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1209,13 +1221,17 @@ class _TrackingSummaryCard extends StatelessWidget {
                     color: accentContainer,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Icon(
-                    presentation.isCancelled
-                        ? Icons.cancel_outlined
-                        : stage.icon,
-                    color: accent,
-                    size: 21,
-                  ),
+                  alignment: Alignment.center,
+                  child: presentation.isCancelled
+                      ? Icon(
+                          Icons.cancel_outlined,
+                          color: accent,
+                          size: 21,
+                        )
+                      : TestifiedGlyph(
+                          type: stage.glyph,
+                          size: 22,
+                        ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1276,7 +1292,7 @@ class _TrackingSummaryCard extends StatelessWidget {
             const SizedBox(height: 9),
             Row(
               children: [
-                const Icon(Icons.schedule_rounded, color: _muted, size: 14),
+                const TestifiedGlyph(type: TestifiedGlyphType.clock, size: 15),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
@@ -2046,7 +2062,7 @@ class _PrescriptionApprovalSection extends StatelessWidget {
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.verified_user_outlined, color: _primary, size: 20),
+              TestifiedGlyph(type: TestifiedGlyphType.shield, size: 21),
               SizedBox(width: 9),
               Expanded(
                 child: Text(
@@ -2375,12 +2391,12 @@ class _CollectionSlotRow extends StatelessWidget {
                     color: accentSurface,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    order.isLabVisit
-                        ? Icons.event_available_outlined
-                        : Icons.home_work_outlined,
-                    color: accent,
-                    size: 21,
+                  alignment: Alignment.center,
+                  child: TestifiedGlyph(
+                    type: order.isLabVisit
+                        ? TestifiedGlyphType.calendar
+                        : TestifiedGlyphType.home,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2493,10 +2509,10 @@ class _CollectionAddressRow extends StatelessWidget {
               color: _primarySoft,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              Icons.location_on_outlined,
-              color: _primary,
-              size: 20,
+            alignment: Alignment.center,
+            child: const TestifiedGlyph(
+              type: TestifiedGlyphType.location,
+              size: 21,
             ),
           ),
           const SizedBox(width: 12),
@@ -2886,14 +2902,14 @@ class _TrackingStage {
     required this.shortTitle,
     required this.description,
     required this.futureDescription,
-    required this.icon,
+    required this.glyph,
   });
 
   final String title;
   final String shortTitle;
   final String description;
   final String futureDescription;
-  final IconData icon;
+  final TestifiedGlyphType glyph;
 }
 
 const List<_TrackingStage> _trackingStages = [
@@ -2902,7 +2918,7 @@ const List<_TrackingStage> _trackingStages = [
     shortTitle: 'Received',
     description: 'Your prescription is safely uploaded.',
     futureDescription: 'Your prescription will appear here after it is sent.',
-    icon: Icons.description_outlined,
+    glyph: TestifiedGlyphType.prescription,
   ),
   _TrackingStage(
     title: 'Medical review',
@@ -2910,7 +2926,7 @@ const List<_TrackingStage> _trackingStages = [
     description: 'The medical team is mapping the prescribed tests.',
     futureDescription:
         'A verified team member will map the tests from your prescription.',
-    icon: Icons.medical_information_outlined,
+    glyph: TestifiedGlyphType.lab,
   ),
   _TrackingStage(
     title: 'Your approval',
@@ -2918,7 +2934,7 @@ const List<_TrackingStage> _trackingStages = [
     description: 'Review every mapped test before confirming the booking.',
     futureDescription:
         'You’ll approve the mapped tests before anything is booked.',
-    icon: Icons.fact_check_outlined,
+    glyph: TestifiedGlyphType.checklist,
   ),
   _TrackingStage(
     title: 'Collection scheduled',
@@ -2926,7 +2942,7 @@ const List<_TrackingStage> _trackingStages = [
     description: 'Your selected collection slot is confirmed.',
     futureDescription:
         'Choose a collection slot while confirming the prepared tests.',
-    icon: Icons.event_available_outlined,
+    glyph: TestifiedGlyphType.calendar,
   ),
   _TrackingStage(
     title: 'Agent on the way',
@@ -2934,49 +2950,49 @@ const List<_TrackingStage> _trackingStages = [
     description: 'Your collection agent is travelling to your location.',
     futureDescription:
         'The agent will update you after leaving for collection.',
-    icon: Icons.route_outlined,
+    glyph: TestifiedGlyphType.route,
   ),
   _TrackingStage(
     title: 'Sample collected',
     shortTitle: 'Collected',
     description: 'Your sample has been collected successfully.',
     futureDescription: 'The agent will confirm after collecting your sample.',
-    icon: Icons.water_drop_outlined,
+    glyph: TestifiedGlyphType.collection,
   ),
   _TrackingStage(
     title: 'Sample at lab',
     shortTitle: 'At lab',
     description: 'Your sample has reached the diagnostic lab.',
     futureDescription: 'The lab will confirm when it receives your sample.',
-    icon: Icons.apartment_outlined,
+    glyph: TestifiedGlyphType.labBuilding,
   ),
   _TrackingStage(
     title: 'Sample processing',
     shortTitle: 'Processing',
     description: 'The diagnostic lab is processing your sample.',
     futureDescription: 'Testing begins after the lab receives your sample.',
-    icon: Icons.science_outlined,
+    glyph: TestifiedGlyphType.science,
   ),
   _TrackingStage(
     title: 'Report ready',
     shortTitle: 'Ready',
     description: 'Your diagnostic report is ready.',
     futureDescription: 'You’ll be notified as soon as the report is ready.',
-    icon: Icons.description_rounded,
+    glyph: TestifiedGlyphType.cases,
   ),
   _TrackingStage(
     title: 'Report on the way',
     shortTitle: 'Delivery',
     description: 'Your agent is travelling to deliver the report.',
     futureDescription: 'The agent will update you before report delivery.',
-    icon: Icons.delivery_dining_outlined,
+    glyph: TestifiedGlyphType.delivery,
   ),
   _TrackingStage(
     title: 'Report delivered',
     shortTitle: 'Delivered',
     description: 'Your diagnostic report has been delivered.',
     futureDescription: 'Delivery confirmation will appear here.',
-    icon: Icons.task_alt_rounded,
+    glyph: TestifiedGlyphType.verified,
   ),
 ];
 
@@ -2986,14 +3002,14 @@ const List<_TrackingStage> _directTrackingStages = [
     shortTitle: 'Scheduled',
     description: 'Your test and selected appointment slot are confirmed.',
     futureDescription: 'Choose an appointment slot to finish booking.',
-    icon: Icons.event_available_outlined,
+    glyph: TestifiedGlyphType.calendar,
   ),
   _TrackingStage(
     title: 'Agent assigned',
     shortTitle: 'Assigned',
     description: 'A verified agent has accepted your booking.',
     futureDescription: 'A verified agent will accept your scheduled booking.',
-    icon: Icons.badge_outlined,
+    glyph: TestifiedGlyphType.badgeId,
   ),
   _TrackingStage(
     title: 'Agent on the way',
@@ -3001,49 +3017,49 @@ const List<_TrackingStage> _directTrackingStages = [
     description: 'Your collection agent is travelling to your location.',
     futureDescription:
         'The agent will update you after leaving for collection.',
-    icon: Icons.route_outlined,
+    glyph: TestifiedGlyphType.route,
   ),
   _TrackingStage(
     title: 'Sample collected',
     shortTitle: 'Collected',
     description: 'Your sample has been collected successfully.',
     futureDescription: 'The agent will confirm after collecting your sample.',
-    icon: Icons.water_drop_outlined,
+    glyph: TestifiedGlyphType.collection,
   ),
   _TrackingStage(
     title: 'Sample at lab',
     shortTitle: 'At lab',
     description: 'Your sample has reached the diagnostic lab.',
     futureDescription: 'The lab will confirm when it receives your sample.',
-    icon: Icons.apartment_outlined,
+    glyph: TestifiedGlyphType.labBuilding,
   ),
   _TrackingStage(
     title: 'Sample processing',
     shortTitle: 'Processing',
     description: 'The diagnostic lab is processing your sample.',
     futureDescription: 'Testing begins after the lab receives your sample.',
-    icon: Icons.science_outlined,
+    glyph: TestifiedGlyphType.science,
   ),
   _TrackingStage(
     title: 'Report ready',
     shortTitle: 'Ready',
     description: 'Your diagnostic report is ready.',
     futureDescription: 'You’ll be notified as soon as the report is ready.',
-    icon: Icons.description_rounded,
+    glyph: TestifiedGlyphType.cases,
   ),
   _TrackingStage(
     title: 'Report on the way',
     shortTitle: 'Delivery',
     description: 'Your agent is travelling to deliver the report.',
     futureDescription: 'The agent will update you before report delivery.',
-    icon: Icons.delivery_dining_outlined,
+    glyph: TestifiedGlyphType.delivery,
   ),
   _TrackingStage(
     title: 'Report delivered',
     shortTitle: 'Delivered',
     description: 'Your diagnostic report has been delivered.',
     futureDescription: 'Delivery confirmation will appear here.',
-    icon: Icons.task_alt_rounded,
+    glyph: TestifiedGlyphType.verified,
   ),
 ];
 
@@ -3053,7 +3069,7 @@ const List<_TrackingStage> _prescriptionLabTrackingStages = [
     shortTitle: 'Received',
     description: 'Your prescription is safely uploaded.',
     futureDescription: 'Your prescription will appear here after it is sent.',
-    icon: Icons.description_outlined,
+    glyph: TestifiedGlyphType.prescription,
   ),
   _TrackingStage(
     title: 'Medical review',
@@ -3061,7 +3077,7 @@ const List<_TrackingStage> _prescriptionLabTrackingStages = [
     description: 'The medical team is mapping the prescribed tests.',
     futureDescription:
         'A verified team member will map the tests from your prescription.',
-    icon: Icons.medical_information_outlined,
+    glyph: TestifiedGlyphType.lab,
   ),
   _TrackingStage(
     title: 'Your approval',
@@ -3069,7 +3085,7 @@ const List<_TrackingStage> _prescriptionLabTrackingStages = [
     description: 'Review every mapped test before confirming the booking.',
     futureDescription:
         'You’ll approve the mapped tests before anything is booked.',
-    icon: Icons.fact_check_outlined,
+    glyph: TestifiedGlyphType.checklist,
   ),
   _TrackingStage(
     title: 'Lab appointment scheduled',
@@ -3077,49 +3093,49 @@ const List<_TrackingStage> _prescriptionLabTrackingStages = [
     description: 'Your selected lab appointment slot is confirmed.',
     futureDescription:
         'Choose a lab appointment while confirming the prepared tests.',
-    icon: Icons.event_available_outlined,
+    glyph: TestifiedGlyphType.calendar,
   ),
   _TrackingStage(
     title: 'Agent assigned',
     shortTitle: 'Assigned',
     description: 'A verified agent has accepted your appointment.',
     futureDescription: 'A verified agent will accept your appointment.',
-    icon: Icons.badge_outlined,
+    glyph: TestifiedGlyphType.badgeId,
   ),
   _TrackingStage(
     title: 'Sample at lab',
     shortTitle: 'At lab',
     description: 'The diagnostic lab has received your sample.',
     futureDescription: 'The lab will confirm after receiving your sample.',
-    icon: Icons.apartment_outlined,
+    glyph: TestifiedGlyphType.labBuilding,
   ),
   _TrackingStage(
     title: 'Sample processing',
     shortTitle: 'Processing',
     description: 'The diagnostic lab is processing your sample.',
     futureDescription: 'Testing begins after the lab receives your sample.',
-    icon: Icons.science_outlined,
+    glyph: TestifiedGlyphType.science,
   ),
   _TrackingStage(
     title: 'Report ready',
     shortTitle: 'Ready',
     description: 'Your diagnostic report is ready.',
     futureDescription: 'You’ll be notified as soon as the report is ready.',
-    icon: Icons.description_rounded,
+    glyph: TestifiedGlyphType.cases,
   ),
   _TrackingStage(
     title: 'Report on the way',
     shortTitle: 'Delivery',
     description: 'Your agent is travelling to deliver the report.',
     futureDescription: 'The agent will update you before report delivery.',
-    icon: Icons.delivery_dining_outlined,
+    glyph: TestifiedGlyphType.delivery,
   ),
   _TrackingStage(
     title: 'Report delivered',
     shortTitle: 'Delivered',
     description: 'Your diagnostic report has been delivered.',
     futureDescription: 'Delivery confirmation will appear here.',
-    icon: Icons.task_alt_rounded,
+    glyph: TestifiedGlyphType.verified,
   ),
 ];
 
@@ -3129,49 +3145,49 @@ const List<_TrackingStage> _directLabTrackingStages = [
     shortTitle: 'Scheduled',
     description: 'Your test and selected lab appointment are confirmed.',
     futureDescription: 'Choose a lab appointment slot to finish booking.',
-    icon: Icons.event_available_outlined,
+    glyph: TestifiedGlyphType.calendar,
   ),
   _TrackingStage(
     title: 'Agent assigned',
     shortTitle: 'Assigned',
     description: 'A verified agent has accepted your appointment.',
     futureDescription: 'A verified agent will accept your appointment.',
-    icon: Icons.badge_outlined,
+    glyph: TestifiedGlyphType.badgeId,
   ),
   _TrackingStage(
     title: 'Sample at lab',
     shortTitle: 'At lab',
     description: 'The diagnostic lab has received your sample.',
     futureDescription: 'The lab will confirm after receiving your sample.',
-    icon: Icons.apartment_outlined,
+    glyph: TestifiedGlyphType.labBuilding,
   ),
   _TrackingStage(
     title: 'Sample processing',
     shortTitle: 'Processing',
     description: 'The diagnostic lab is processing your sample.',
     futureDescription: 'Testing begins after the lab receives your sample.',
-    icon: Icons.science_outlined,
+    glyph: TestifiedGlyphType.science,
   ),
   _TrackingStage(
     title: 'Report ready',
     shortTitle: 'Ready',
     description: 'Your diagnostic report is ready.',
     futureDescription: 'You’ll be notified as soon as the report is ready.',
-    icon: Icons.description_rounded,
+    glyph: TestifiedGlyphType.cases,
   ),
   _TrackingStage(
     title: 'Report on the way',
     shortTitle: 'Delivery',
     description: 'Your agent is travelling to deliver the report.',
     futureDescription: 'The agent will update you before report delivery.',
-    icon: Icons.delivery_dining_outlined,
+    glyph: TestifiedGlyphType.delivery,
   ),
   _TrackingStage(
     title: 'Report delivered',
     shortTitle: 'Delivered',
     description: 'Your diagnostic report has been delivered.',
     futureDescription: 'Delivery confirmation will appear here.',
-    icon: Icons.task_alt_rounded,
+    glyph: TestifiedGlyphType.verified,
   ),
 ];
 

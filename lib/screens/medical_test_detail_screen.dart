@@ -4,6 +4,7 @@ import '../models/medical_parameter_guide.dart';
 import '../models/medical_test.dart';
 import '../services/medical_parameter_guide_service.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../widgets/testified_glyph.dart';
 import 'direct_test_checkout_screen.dart';
 
 typedef MedicalParameterGuideLoader =
@@ -416,19 +417,19 @@ class _EssentialsGrid extends StatelessWidget {
         ),
       ),
       _EssentialFactData(
-        icon: Icons.schedule_outlined,
+        glyph: TestifiedGlyphType.clock,
         label: 'Report time',
         value: test.reportLabel,
       ),
       _EssentialFactData(
-        icon: test.labVisitRequired
-            ? Icons.local_hospital_outlined
-            : Icons.home_outlined,
+        glyph: test.labVisitRequired
+            ? TestifiedGlyphType.labBuilding
+            : TestifiedGlyphType.home,
         label: 'Collection',
         value: collection,
       ),
       _EssentialFactData(
-        icon: Icons.water_drop_outlined,
+        glyph: TestifiedGlyphType.collection,
         label: 'Sample',
         value: test.sampleLabel,
       ),
@@ -457,14 +458,17 @@ class _EssentialsGrid extends StatelessWidget {
 
 class _EssentialFactData {
   const _EssentialFactData({
-    required this.icon,
+    this.icon,
+    this.glyph,
     required this.label,
     this.value,
     this.valueWidget,
     this.emphasize = false,
-  }) : assert(value != null || valueWidget != null);
+  }) : assert(icon != null || glyph != null),
+       assert(value != null || valueWidget != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final TestifiedGlyphType? glyph;
   final String label;
   final String? value;
   final Widget? valueWidget;
@@ -490,7 +494,10 @@ class _EssentialFact extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(fact.icon, color: _DetailPalette.primary, size: 16),
+              if (fact.glyph != null)
+                TestifiedGlyph(type: fact.glyph!, size: 17)
+              else
+                Icon(fact.icon, color: _DetailPalette.primary, size: 16),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -550,7 +557,7 @@ class _GuidanceCard extends StatelessWidget {
           const SizedBox(height: 14),
           if (hasPurpose)
             _GuidanceRow(
-              icon: Icons.biotech_outlined,
+              glyph: TestifiedGlyphType.lab,
               title: 'What it checks',
               body: purpose!,
             ),
@@ -561,7 +568,7 @@ class _GuidanceCard extends StatelessWidget {
             ),
           if (hasPreparation)
             _GuidanceRow(
-              icon: Icons.fact_check_outlined,
+              glyph: TestifiedGlyphType.checklist,
               title: 'Preparation',
               body: preparation!,
             ),
@@ -573,12 +580,12 @@ class _GuidanceCard extends StatelessWidget {
 
 class _GuidanceRow extends StatelessWidget {
   const _GuidanceRow({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.body,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String body;
 
@@ -595,7 +602,7 @@ class _GuidanceRow extends StatelessWidget {
             color: _DetailPalette.primarySoft,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(icon, color: _DetailPalette.primary, size: 18),
+          child: TestifiedGlyph(type: glyph, size: 20),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -649,7 +656,7 @@ class _MoreInformationCard extends StatelessWidget {
     if (test.ageAndGenderLabel != null) {
       sections.add(
         _DetailSection(
-          icon: Icons.person_outline_rounded,
+          glyph: TestifiedGlyphType.profile,
           title: 'Recommended for',
           summary: test.ageAndGenderLabel!,
           child: Text(test.ageAndGenderLabel!, style: _detailBodyStyle),
@@ -660,7 +667,7 @@ class _MoreInformationCard extends StatelessWidget {
     if (hasSampleNotes) {
       sections.add(
         _DetailSection(
-          icon: Icons.science_outlined,
+          glyph: TestifiedGlyphType.science,
           title: 'Collection notes',
           summary: test.specialHandlingRequired
               ? 'Special handling required'
@@ -690,7 +697,7 @@ class _MoreInformationCard extends StatelessWidget {
     if (test.includedParameters.isNotEmpty) {
       sections.add(
         _DetailSection(
-          icon: Icons.checklist_rounded,
+          glyph: TestifiedGlyphType.checklist,
           title: 'Included parameters',
           summary: '${test.includedParameters.length} included',
           child: _ParameterList(
@@ -704,7 +711,7 @@ class _MoreInformationCard extends StatelessWidget {
     if (hasTechnicalDetails) {
       sections.add(
         _DetailSection(
-          icon: Icons.description_outlined,
+          glyph: TestifiedGlyphType.cases,
           title: 'Technical information',
           summary: 'Catalogue and body-system details',
           child: Column(
@@ -811,10 +818,9 @@ class _ParameterList extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(
-                          Icons.info_outline_rounded,
+                        const TestifiedGlyph(
+                          type: TestifiedGlyphType.info,
                           size: 18,
-                          color: _DetailPalette.primary,
                         ),
                       ],
                     ),
@@ -1022,10 +1028,9 @@ class _ParameterGuideContent extends StatelessWidget {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.health_and_safety_outlined,
-                  size: 18,
-                  color: _DetailPalette.primary,
+                TestifiedGlyph(
+                  type: TestifiedGlyphType.shield,
+                  size: 19,
                 ),
                 SizedBox(width: 10),
                 Expanded(
@@ -1116,13 +1121,13 @@ class _GuidePoint extends StatelessWidget {
 
 class _DetailSection {
   const _DetailSection({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.summary,
     required this.child,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String summary;
   final Widget child;
@@ -1148,7 +1153,7 @@ class _DetailTile extends StatelessWidget {
         collapsedShape: const Border(),
         iconColor: _DetailPalette.primary,
         collapsedIconColor: _DetailPalette.weak,
-        leading: Icon(section.icon, size: 19, color: _DetailPalette.primary),
+        leading: TestifiedGlyph(type: section.glyph, size: 21),
         title: Text(
           section.title,
           style: const TextStyle(
@@ -1270,9 +1275,8 @@ class _ClinicalNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: _DetailPalette.primary,
+          TestifiedGlyph(
+            type: TestifiedGlyphType.info,
             size: 16,
           ),
           SizedBox(width: 8),

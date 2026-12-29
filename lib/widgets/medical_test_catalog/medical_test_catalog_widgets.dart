@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/medical_test.dart';
 import '../../utils/test_pricing.dart';
+import '../testified_glyph.dart';
 
 class MedicalTestCategoryStyle {
   const MedicalTestCategoryStyle({
@@ -82,6 +83,82 @@ IconData _medicalTestCategoryIcon(String name) {
   if (name.contains('drug')) return Icons.medication_rounded;
   if (name.contains('genetic')) return Icons.hub_rounded;
   return Icons.science_rounded;
+}
+
+/// Maps a diagnostic category name to its matching custom Testified icon.
+TestifiedGlyphType testifiedGlyphForCategory(String category) {
+  final name = category.toLowerCase();
+
+  if (name.contains('blood') || name.contains('coagulation')) {
+    return TestifiedGlyphType.blood;
+  }
+  if (name.contains('heart') || name.contains('cardiac') || name.contains('lipid')) {
+    return TestifiedGlyphType.heart;
+  }
+  if (name.contains('kidney') ||
+      name.contains('renal') ||
+      name.contains('urine')) {
+    return TestifiedGlyphType.kidney;
+  }
+  if (name.contains('liver') ||
+      name.contains('hepatic') ||
+      name.contains('digestive')) {
+    return TestifiedGlyphType.liver;
+  }
+  if (name.contains('diabetes') || name.contains('sugar')) {
+    return TestifiedGlyphType.diabetes;
+  }
+  if (name.contains('thyroid') ||
+      name.contains('hormone') ||
+      name.contains('fertility')) {
+    return TestifiedGlyphType.lab;
+  }
+  if (name.contains('women') || name.contains('pregnancy')) {
+    return TestifiedGlyphType.women;
+  }
+  if (name.contains('men')) return TestifiedGlyphType.men;
+  if (name.contains('infection') || name.contains('sexual')) {
+    return TestifiedGlyphType.infection;
+  }
+  if (name.contains('vitamin') ||
+      name.contains('electrolyte') ||
+      name.contains('mineral') ||
+      name.contains('bone')) {
+    return TestifiedGlyphType.vitamins;
+  }
+  if (name.contains('allergy') ||
+      name.contains('autoimmune') ||
+      name.contains('immunity')) {
+    return TestifiedGlyphType.shield;
+  }
+  if (name.contains('cancer') || name.contains('histopath')) {
+    return TestifiedGlyphType.cancer;
+  }
+  if (name.contains('drug')) return TestifiedGlyphType.medication;
+  if (name.contains('genetic')) return TestifiedGlyphType.genetics;
+  return TestifiedGlyphType.science;
+}
+
+class MedicalCategoryGlyph extends StatelessWidget {
+  const MedicalCategoryGlyph({
+    required this.category,
+    this.size = 24,
+    this.muted = false,
+    super.key,
+  });
+
+  final String category;
+  final double size;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    return TestifiedGlyph(
+      type: testifiedGlyphForCategory(category),
+      size: size,
+      muted: muted,
+    );
+  }
 }
 
 String? medicalTestCategoryArtworkAsset(String category) {
@@ -747,11 +824,10 @@ class MedicalTestCompactCard extends StatelessWidget {
                           priceFontSize: 14.4,
                         ),
                       ),
-                      Icon(
-                        test.labVisitRequired
-                            ? Icons.apartment_rounded
-                            : Icons.home_work_outlined,
-                        color: style.accent,
+                      TestifiedGlyph(
+                        type: test.labVisitRequired
+                            ? TestifiedGlyphType.labBuilding
+                            : TestifiedGlyphType.home,
                         size: 16,
                       ),
                     ],
@@ -879,11 +955,11 @@ class MedicalTestListCard extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _InfoPill(
-                      icon: Icons.science_outlined,
+                      glyph: TestifiedGlyphType.science,
                       label: test.sampleLabel,
                     ),
                     _InfoPill(
-                      icon: Icons.schedule_rounded,
+                      glyph: TestifiedGlyphType.clock,
                       label: test.reportLabel,
                     ),
                   ],
@@ -900,12 +976,11 @@ class MedicalTestListCard extends StatelessWidget {
                       priceFontSize: 16,
                     ),
                     const SizedBox(width: 12),
-                    Icon(
-                      test.labVisitRequired
-                          ? Icons.apartment_rounded
-                          : Icons.home_work_outlined,
-                      size: 15,
-                      color: const Color(0xFF15803D),
+                    TestifiedGlyph(
+                      type: test.labVisitRequired
+                          ? TestifiedGlyphType.labBuilding
+                          : TestifiedGlyphType.home,
+                      size: 16,
                     ),
                     const SizedBox(width: 5),
                     Expanded(
@@ -986,9 +1061,9 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _InfoPill extends StatelessWidget {
-  const _InfoPill({required this.icon, required this.label});
+  const _InfoPill({required this.glyph, required this.label});
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String label;
 
   @override
@@ -1004,7 +1079,7 @@ class _InfoPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: const Color(0xFF64748B)),
+          TestifiedGlyph(type: glyph, size: 14),
           const SizedBox(width: 5),
           Flexible(
             child: Text(

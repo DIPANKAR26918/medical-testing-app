@@ -386,9 +386,8 @@ class _SearchHeader extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.search_rounded,
-                      color: _SearchPalette.primary,
+                    const TestifiedGlyph(
+                      type: TestifiedGlyphType.search,
                       size: 21,
                     ),
                     const SizedBox(width: 10),
@@ -534,9 +533,9 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconData = category == null
-        ? Icons.grid_view_rounded
-        : medicalTestCategoryStyle(category!).icon;
+    final glyph = category == null
+        ? TestifiedGlyphType.allTests
+        : testifiedGlyphForCategory(category!);
 
     return Semantics(
       selected: selected,
@@ -572,12 +571,9 @@ class _CategoryTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    iconData,
-                    color: selected
-                        ? _SearchPalette.primaryDark
-                        : _SearchPalette.primary,
-                    size: 18,
+                  child: TestifiedGlyph(
+                    type: glyph,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -701,7 +697,6 @@ class _RecentSearchStrip extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final search = searches[index];
-          final iconData = medicalTestCategoryStyle(search.category).icon;
 
           return SizedBox(
             width: 82,
@@ -728,10 +723,9 @@ class _RecentSearchStrip extends StatelessWidget {
                           ),
                         ),
                         alignment: Alignment.center,
-                        child: Icon(
-                          iconData,
-                          color: _SearchPalette.primary,
-                          size: 24,
+                        child: MedicalCategoryGlyph(
+                          category: search.category,
+                          size: 28,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -773,7 +767,6 @@ class _SearchSuggestionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final test = result.test;
-    final iconData = medicalTestCategoryStyle(test.category).icon;
     final subtitle = test.sellingPrice == null
         ? test.category
         : '${test.category} · ${test.priceLabel}';
@@ -798,10 +791,9 @@ class _SearchSuggestionRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    iconData,
-                    color: _SearchPalette.primary,
-                    size: 21,
+                  child: MedicalCategoryGlyph(
+                    category: test.category,
+                    size: 25,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -905,7 +897,6 @@ class _PopularTestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final test = result.test;
-    final iconData = medicalTestCategoryStyle(test.category).icon;
 
     return Semantics(
       button: true,
@@ -945,10 +936,9 @@ class _PopularTestCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
-                      child: Icon(
-                        iconData,
-                        color: _SearchPalette.primary,
-                        size: 20,
+                      child: MedicalCategoryGlyph(
+                        category: test.category,
+                        size: 24,
                       ),
                     ),
                     const Spacer(),
@@ -967,12 +957,11 @@ class _PopularTestCard extends StatelessWidget {
                           ),
                         ),
                         alignment: Alignment.center,
-                        child: Icon(
-                          test.labVisitRequired
-                              ? Icons.apartment_rounded
-                              : Icons.home_outlined,
-                          color: _SearchPalette.text,
-                          size: 14,
+                        child: TestifiedGlyph(
+                          type: test.labVisitRequired
+                              ? TestifiedGlyphType.labBuilding
+                              : TestifiedGlyphType.home,
+                          size: 16,
                         ),
                       ),
                     ),
@@ -1556,9 +1545,8 @@ class _SearchError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.cloud_off_rounded,
-                color: _SearchPalette.muted,
+              const TestifiedGlyph(
+                type: TestifiedGlyphType.cloudOff,
                 size: 46,
               ),
               const SizedBox(height: 14),
@@ -1611,10 +1599,11 @@ class _EmptySearchState extends StatelessWidget {
                   color: _SearchPalette.primarySoft,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.search_off_rounded,
-                  color: _SearchPalette.primary,
+                alignment: Alignment.center,
+                child: const TestifiedGlyph(
+                  type: TestifiedGlyphType.search,
                   size: 32,
+                  muted: true,
                 ),
               ),
               const SizedBox(height: 18),

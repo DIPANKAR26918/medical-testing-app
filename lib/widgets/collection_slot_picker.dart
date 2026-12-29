@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/collection_slot.dart';
 import '../utils/app_time.dart';
+import 'testified_glyph.dart';
 
 Future<CollectionSlot?> showCollectionSlotPicker(
   BuildContext context, {
@@ -114,11 +115,11 @@ class CollectionSlotPickerCard extends StatelessWidget {
                     color: accentSurface,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(
-                    labVisit
-                        ? Icons.event_available_outlined
-                        : Icons.home_work_outlined,
-                    color: accent,
+                  alignment: Alignment.center,
+                  child: TestifiedGlyph(
+                    type: labVisit
+                        ? TestifiedGlyphType.calendar
+                        : TestifiedGlyphType.home,
                     size: 23,
                   ),
                 ),
@@ -311,9 +312,8 @@ class _SlotOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.schedule_rounded,
-                color: Color(0xFF2563EB),
+              const TestifiedGlyph(
+                type: TestifiedGlyphType.clock,
                 size: 20,
               ),
               const SizedBox(width: 10),

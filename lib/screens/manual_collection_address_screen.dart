@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/location_data.dart';
 import '../services/location_service.dart';
 import '../utils/location_display_formatter.dart';
+import '../widgets/testified_glyph.dart';
 
 Future<LocationData?> openManualCollectionAddressScreen(
   BuildContext context, {
@@ -258,7 +259,7 @@ class _ManualCollectionAddressScreenState
                     controller: _house,
                     label: 'House, flat or building (optional)',
                     hint: 'Leave blank when there is no formal name',
-                    icon: Icons.home_outlined,
+                    glyph: TestifiedGlyphType.home,
                   ),
                   const SizedBox(height: 11),
                   _Field(
@@ -287,7 +288,7 @@ class _ManualCollectionAddressScreenState
                           controller: _street,
                           label: 'Street, block or floor (optional)',
                           hint: 'e.g. Main Road, Block C',
-                          icon: Icons.apartment_outlined,
+                          glyph: TestifiedGlyphType.labBuilding,
                         ),
                         const SizedBox(height: 10),
                         Row(
@@ -335,7 +336,7 @@ class _ManualCollectionAddressScreenState
                     controller: _contact,
                     label: 'Patient or contact name',
                     hint: 'Who should the collector call?',
-                    icon: Icons.person_outline_rounded,
+                    glyph: TestifiedGlyphType.profile,
                     validator: _required,
                   ),
                   const SizedBox(height: 11),
@@ -343,7 +344,7 @@ class _ManualCollectionAddressScreenState
                     controller: _phone,
                     label: 'Phone number',
                     hint: '10-digit mobile number',
-                    icon: Icons.phone_outlined,
+                    glyph: TestifiedGlyphType.phone,
                     keyboardType: TextInputType.phone,
                     validator: _phoneValidator,
                   ),
@@ -515,6 +516,7 @@ class _Field extends StatelessWidget {
     required this.label,
     required this.hint,
     this.icon,
+    this.glyph,
     this.keyboardType,
     this.validator,
   });
@@ -523,6 +525,7 @@ class _Field extends StatelessWidget {
   final String label;
   final String hint;
   final IconData? icon;
+  final TestifiedGlyphType? glyph;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
 
@@ -536,7 +539,14 @@ class _Field extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: icon == null ? null : Icon(icon, size: 21),
+        prefixIcon: glyph != null
+            ? Padding(
+                padding: const EdgeInsets.all(13),
+                child: TestifiedGlyph(type: glyph!, size: 20),
+              )
+            : icon == null
+            ? null
+            : Icon(icon, size: 21),
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
@@ -648,8 +658,10 @@ class _ErrorCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded,
-              color: Color(0xFFB54708), size: 20),
+          const TestifiedGlyph(
+            type: TestifiedGlyphType.info,
+            size: 20,
+          ),
           const SizedBox(width: 9),
           Expanded(
             child: Text(

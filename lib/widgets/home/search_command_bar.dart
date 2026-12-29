@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../screens/search_screen.dart';
+import '../testified_glyph.dart';
 import 'home_constants.dart';
 
 /// The search hint rotates inside its own small subtree. Updating the hint
@@ -100,10 +101,9 @@ class _SearchCommandBarState extends State<SearchCommandBar> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                const Icon(
-                  Icons.search_rounded,
-                  size: 22,
-                  color: HomeColors.secondary,
+                const TestifiedGlyph(
+                  type: TestifiedGlyphType.search,
+                  size: 21,
                 ),
                 const SizedBox(width: 11),
                 Expanded(

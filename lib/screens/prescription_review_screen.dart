@@ -5,6 +5,7 @@ import '../services/index.dart';
 import '../utils/index.dart';
 import '../widgets/collection_slot_picker.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../widgets/testified_glyph.dart';
 import 'direct_booking_success_screen.dart';
 
 bool shouldOpenPrescriptionReview(String rawStatus) {
@@ -315,7 +316,10 @@ class _PrescriptionReviewScreenState extends State<PrescriptionReviewScreen> {
           IconButton(
             onPressed: () => _showReviewHelp(context),
             tooltip: 'How review works',
-            icon: const Icon(Icons.help_outline_rounded),
+            icon: const TestifiedGlyph(
+              type: TestifiedGlyphType.help,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -700,10 +704,9 @@ class _SourceSummaryCard extends StatelessWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(
-                      Icons.verified_rounded,
-                      color: PrescriptionFlowTheme.success,
-                      size: 17,
+                    TestifiedGlyph(
+                      type: TestifiedGlyphType.verified,
+                      size: 18,
                     ),
                     SizedBox(width: 5),
                     Expanded(
@@ -725,10 +728,9 @@ class _SourceSummaryCard extends StatelessWidget {
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(top: 1),
-                        child: Icon(
-                          Icons.location_on_outlined,
-                          color: PrescriptionFlowTheme.muted,
-                          size: 16,
+                        child: TestifiedGlyph(
+                          type: TestifiedGlyphType.location,
+                          size: 17,
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -851,9 +853,10 @@ class _ThumbnailFallback extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: PrescriptionFlowTheme.outline),
       ),
-      child: const Icon(
-        Icons.description_outlined,
-        color: PrescriptionFlowTheme.primary,
+      alignment: Alignment.center,
+      child: const TestifiedGlyph(
+        type: TestifiedGlyphType.prescription,
+        size: 30,
       ),
     );
   }
@@ -947,11 +950,11 @@ class _ReviewTestCard extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           _TestFact(
-                            icon: Icons.water_drop_outlined,
+                            glyph: TestifiedGlyphType.collection,
                             label: test.sampleLabel,
                           ),
                           _TestFact(
-                            icon: Icons.schedule_outlined,
+                            glyph: TestifiedGlyphType.clock,
                             label: test.reportLabel,
                           ),
                         ],
@@ -988,9 +991,9 @@ class _ReviewTestCard extends StatelessWidget {
 }
 
 class _TestFact extends StatelessWidget {
-  const _TestFact({required this.icon, required this.label});
+  const _TestFact({required this.glyph, required this.label});
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String label;
 
   @override
@@ -1006,7 +1009,7 @@ class _TestFact extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: PrescriptionFlowTheme.muted, size: 13),
+          TestifiedGlyph(type: glyph, size: 14),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -1042,9 +1045,8 @@ class _MixedCollectionModeNotice extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: Color(0xFFB54708),
+          TestifiedGlyph(
+            type: TestifiedGlyphType.info,
             size: 21,
           ),
           SizedBox(width: 11),
@@ -1081,10 +1083,9 @@ class _ClinicalNotice extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.medical_information_outlined,
-            color: PrescriptionFlowTheme.warning,
-            size: 20,
+          TestifiedGlyph(
+            type: TestifiedGlyphType.prescription,
+            size: 21,
           ),
           SizedBox(width: 10),
           Expanded(
@@ -1411,21 +1412,21 @@ class _ReviewHelpSheet extends StatelessWidget {
           ),
           SizedBox(height: 18),
           _HelpRow(
-            icon: Icons.manage_search_rounded,
+            glyph: TestifiedGlyphType.search,
             title: 'Tests are mapped, not added freely',
             description:
                 'The team matches names visible in the prescription to the catalogue.',
           ),
           SizedBox(height: 15),
           _HelpRow(
-            icon: Icons.tune_rounded,
+            glyph: TestifiedGlyphType.checklist,
             title: 'You make the final choice',
             description:
                 'Uncheck a test if you do not want it in this booking.',
           ),
           SizedBox(height: 15),
           _HelpRow(
-            icon: Icons.support_agent_rounded,
+            glyph: TestifiedGlyphType.support,
             title: 'Ask before confirming',
             description:
                 'Contact support if the list does not match the doctor’s prescription.',
@@ -1438,12 +1439,12 @@ class _ReviewHelpSheet extends StatelessWidget {
 
 class _HelpRow extends StatelessWidget {
   const _HelpRow({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.description,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String description;
 
@@ -1459,7 +1460,8 @@ class _HelpRow extends StatelessWidget {
             color: PrescriptionFlowTheme.primaryContainer,
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(icon, color: PrescriptionFlowTheme.primary, size: 21),
+          alignment: Alignment.center,
+          child: TestifiedGlyph(type: glyph, size: 23),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1545,7 +1547,7 @@ class _ReviewErrorBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ReviewStateBody(
-      icon: Icons.cloud_off_outlined,
+      glyph: TestifiedGlyphType.cloudOff,
       title: 'The reviewed tests could not load',
       description: 'Check your connection and try again. Your review is saved.',
       actionLabel: 'Try again',
@@ -1562,7 +1564,7 @@ class _ReviewEmptyBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ReviewStateBody(
-      icon: Icons.hourglass_empty_rounded,
+      glyph: TestifiedGlyphType.clock,
       title: 'No mapped tests found yet',
       description: 'The review may still be syncing. Refresh in a moment.',
       actionLabel: 'Refresh',
@@ -1573,14 +1575,14 @@ class _ReviewEmptyBody extends StatelessWidget {
 
 class _ReviewStateBody extends StatelessWidget {
   const _ReviewStateBody({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.description,
     required this.actionLabel,
     required this.onAction,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String description;
   final String actionLabel;
@@ -1605,11 +1607,8 @@ class _ReviewStateBody extends StatelessWidget {
                   color: PrescriptionFlowTheme.primaryContainer,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
-                  color: PrescriptionFlowTheme.primary,
-                  size: 31,
-                ),
+                alignment: Alignment.center,
+                child: TestifiedGlyph(type: glyph, size: 32),
               ),
               const SizedBox(height: 16),
               Text(

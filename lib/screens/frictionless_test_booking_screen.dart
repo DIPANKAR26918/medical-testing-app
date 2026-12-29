@@ -8,6 +8,7 @@ import '../models/medical_test.dart';
 import '../services/medical_test_catalog_service.dart';
 import '../utils/app_theme.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../widgets/testified_glyph.dart';
 import 'direct_test_checkout_screen.dart';
 import 'medical_test_detail_screen.dart';
 
@@ -383,7 +384,7 @@ class _FrictionlessTestBookingScreenState
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
                 sliver: SliverToBoxAdapter(
                   child: _StateCard(
-                    icon: Icons.cloud_off_rounded,
+                    glyph: TestifiedGlyphType.cloudOff,
                     title: 'Tests could not load',
                     subtitle: 'Check your connection and try again.',
                     action: TextButton.icon(
@@ -399,7 +400,8 @@ class _FrictionlessTestBookingScreenState
                 padding: EdgeInsets.fromLTRB(16, 24, 16, 120),
                 sliver: SliverToBoxAdapter(
                   child: _StateCard(
-                    icon: Icons.search_off_rounded,
+                    glyph: TestifiedGlyphType.search,
+                    muted: true,
                     title: 'No matching tests',
                     subtitle:
                         'Try another name or choose a different category.',
@@ -713,10 +715,9 @@ class _BookingSuccessCelebrationState extends State<_BookingSuccessCelebration>
                                             child: const Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Icon(
-                                                  Icons.verified_rounded,
-                                                  size: 15,
-                                                  color: Color(0xFF17865A),
+                                                TestifiedGlyph(
+                                                  type: TestifiedGlyphType.verified,
+                                                  size: 16,
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
@@ -887,10 +888,9 @@ class _BookingSuccessCelebrationState extends State<_BookingSuccessCelebration>
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
-                                                Icon(
-                                                  Icons.lock_outline_rounded,
-                                                  size: 14,
-                                                  color: _Palette.muted,
+                                                TestifiedGlyph(
+                                                  type: TestifiedGlyphType.lock,
+                                                  size: 15,
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
@@ -1007,7 +1007,13 @@ class _SearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: 'Search CBC, thyroid, vitamin D…',
-        prefixIcon: const Icon(Icons.search_rounded),
+        prefixIcon: const Padding(
+          padding: EdgeInsets.all(13),
+          child: TestifiedGlyph(
+            type: TestifiedGlyphType.search,
+            size: 20,
+          ),
+        ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) {
@@ -1195,12 +1201,11 @@ class _FastTestCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(
-                          test.labVisitRequired
-                              ? Icons.apartment_rounded
-                              : Icons.home_work_outlined,
-                          size: 14,
-                          color: _Palette.muted,
+                        TestifiedGlyph(
+                          type: test.labVisitRequired
+                              ? TestifiedGlyphType.labBuilding
+                              : TestifiedGlyphType.home,
+                          size: 15,
                         ),
                         const SizedBox(width: 5),
                         Expanded(
@@ -1215,10 +1220,9 @@ class _FastTestCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const Icon(
-                          Icons.schedule_outlined,
-                          size: 14,
-                          color: _Palette.muted,
+                        const TestifiedGlyph(
+                          type: TestifiedGlyphType.clock,
+                          size: 15,
                         ),
                         const SizedBox(width: 5),
                         Flexible(
@@ -1251,10 +1255,9 @@ class _FastTestCard extends StatelessWidget {
                           onPressed: onDetails,
                           visualDensity: VisualDensity.compact,
                           tooltip: 'Test details',
-                          icon: const Icon(
-                            Icons.info_outline_rounded,
+                          icon: const TestifiedGlyph(
+                            type: TestifiedGlyphType.info,
                             size: 20,
-                            color: _Palette.muted,
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -1429,12 +1432,12 @@ class _ReviewSummary extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(15),
             ),
-            child: Icon(
-              requiresLabVisit
-                  ? Icons.apartment_rounded
-                  : Icons.home_work_outlined,
-              color: _Palette.primary,
-              size: 24,
+            alignment: Alignment.center,
+            child: TestifiedGlyph(
+              type: requiresLabVisit
+                  ? TestifiedGlyphType.labBuilding
+                  : TestifiedGlyphType.home,
+              size: 26,
             ),
           ),
           const SizedBox(width: 13),
@@ -1503,15 +1506,17 @@ class _LoadingList extends StatelessWidget {
 
 class _StateCard extends StatelessWidget {
   const _StateCard({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.subtitle,
+    this.muted = false,
     this.action,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String subtitle;
+  final bool muted;
   final Widget? action;
 
   @override
@@ -1526,7 +1531,7 @@ class _StateCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: _Palette.muted, size: 32),
+          TestifiedGlyph(type: glyph, size: 36, muted: muted),
           const SizedBox(height: 12),
           Text(
             title,

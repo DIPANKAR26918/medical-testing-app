@@ -5,6 +5,7 @@ import '../models/location_data.dart';
 import '../screens/manual_collection_address_screen.dart';
 import '../services/location_service.dart';
 import '../utils/location_display_formatter.dart';
+import 'testified_glyph.dart';
 
 class LocationSelectorSheet extends StatefulWidget {
   const LocationSelectorSheet({this.currentLocation, super.key});
@@ -474,10 +475,9 @@ class _PermissionNote extends StatelessWidget {
     return const Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.shield_outlined,
-          color: _Palette.muted,
-          size: 17,
+        TestifiedGlyph(
+          type: TestifiedGlyphType.shield,
+          size: 18,
         ),
         SizedBox(width: 8),
         Expanded(
@@ -510,11 +510,11 @@ class _SavedAddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = address.label.toLowerCase() == 'work'
-        ? Icons.work_outline_rounded
+    final glyph = address.label.toLowerCase() == 'work'
+        ? TestifiedGlyphType.work
         : address.label.toLowerCase() == 'other'
-            ? Icons.location_on_outlined
-            : Icons.home_outlined;
+            ? TestifiedGlyphType.location
+            : TestifiedGlyphType.home;
 
     return Material(
       color: Colors.white,
@@ -543,10 +543,11 @@ class _SavedAddressCard extends StatelessWidget {
                       : const Color(0xFFF2F4F7),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(
-                  icon,
-                  color: active ? _Palette.primary : _Palette.text,
-                  size: 21,
+                alignment: Alignment.center,
+                child: TestifiedGlyph(
+                  type: glyph,
+                  size: 22,
+                  muted: !active,
                 ),
               ),
               const SizedBox(width: 11),
@@ -659,9 +660,8 @@ class _ErrorCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            color: Color(0xFFB54708),
+          const TestifiedGlyph(
+            type: TestifiedGlyphType.info,
             size: 20,
           ),
           const SizedBox(width: 9),
@@ -731,7 +731,7 @@ class _PrivacyNote extends StatelessWidget {
     return const Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.lock_outline_rounded, color: _Palette.muted, size: 18),
+        TestifiedGlyph(type: TestifiedGlyphType.lock, size: 18),
         SizedBox(width: 9),
         Expanded(
           child: Text(

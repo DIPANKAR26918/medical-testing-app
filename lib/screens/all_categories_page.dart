@@ -490,7 +490,13 @@ class _SearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: 'Search CBC, thyroid, vitamin D…',
-        prefixIcon: const Icon(Icons.search_rounded),
+        prefixIcon: const Padding(
+          padding: EdgeInsets.all(13),
+          child: TestifiedGlyph(
+            type: TestifiedGlyphType.search,
+            size: 20,
+          ),
+        ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) {
@@ -686,15 +692,15 @@ class _SelectableTestCard extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           _MetaChip(
-                            icon: test.labVisitRequired
-                                ? Icons.apartment_rounded
-                                : Icons.home_work_outlined,
+                            glyph: test.labVisitRequired
+                                ? TestifiedGlyphType.labBuilding
+                                : TestifiedGlyphType.home,
                             label: test.labVisitRequired
                                 ? 'Lab visit'
                                 : 'Home collection',
                           ),
                           _MetaChip(
-                            icon: Icons.schedule_outlined,
+                            glyph: TestifiedGlyphType.clock,
                             label: test.reportLabel,
                           ),
                         ],
@@ -715,9 +721,8 @@ class _SelectableTestCard extends StatelessWidget {
                             onPressed: onDetails,
                             tooltip: 'View test details',
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(
-                              Icons.info_outline_rounded,
-                              color: _Palette.muted,
+                            icon: const TestifiedGlyph(
+                              type: TestifiedGlyphType.info,
                               size: 20,
                             ),
                           ),
@@ -761,9 +766,9 @@ class _SelectableTestCard extends StatelessWidget {
 }
 
 class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.label});
+  const _MetaChip({required this.glyph, required this.label});
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String label;
 
   @override
@@ -778,7 +783,7 @@ class _MetaChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: _Palette.muted),
+          TestifiedGlyph(type: glyph, size: 14),
           const SizedBox(width: 5),
           Flexible(
             child: Text(
@@ -916,7 +921,7 @@ class _ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StateCard(
-      icon: Icons.cloud_off_rounded,
+      glyph: TestifiedGlyphType.cloudOff,
       title: 'Tests could not load',
       subtitle: 'Check your connection and try again.',
       action: TextButton.icon(
@@ -934,7 +939,8 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const _StateCard(
-      icon: Icons.search_off_rounded,
+      glyph: TestifiedGlyphType.search,
+      muted: true,
       title: 'No matching tests',
       subtitle: 'Try another test name or choose a different category.',
     );
@@ -943,15 +949,17 @@ class _EmptyState extends StatelessWidget {
 
 class _StateCard extends StatelessWidget {
   const _StateCard({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.subtitle,
+    this.muted = false,
     this.action,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String subtitle;
+  final bool muted;
   final Widget? action;
 
   @override
@@ -966,7 +974,7 @@ class _StateCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: _Palette.muted, size: 32),
+          TestifiedGlyph(type: glyph, size: 36, muted: muted),
           const SizedBox(height: 12),
           Text(
             title,

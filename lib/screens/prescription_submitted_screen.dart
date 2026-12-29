@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/index.dart';
 import '../utils/index.dart';
+import '../widgets/testified_glyph.dart';
 
 /// Final hand-off after a prescription and collection address are submitted.
 class PrescriptionSubmittedScreen extends StatelessWidget {
@@ -160,10 +161,10 @@ class _RequestSummary extends StatelessWidget {
                   color: PrescriptionFlowTheme.primaryContainer,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
-                  Icons.receipt_long_outlined,
-                  color: PrescriptionFlowTheme.primary,
-                  size: 18,
+                alignment: Alignment.center,
+                child: const TestifiedGlyph(
+                  type: TestifiedGlyphType.receipt,
+                  size: 20,
                 ),
               ),
               const SizedBox(width: 10),
@@ -189,9 +190,8 @@ class _RequestSummary extends StatelessWidget {
               children: [
                 const Padding(
                   padding: EdgeInsets.only(top: 2),
-                  child: Icon(
-                    Icons.location_on_outlined,
-                    color: PrescriptionFlowTheme.primary,
+                  child: TestifiedGlyph(
+                    type: TestifiedGlyphType.location,
                     size: 19,
                   ),
                 ),
@@ -277,10 +277,9 @@ class _NextStepsCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.verified_user_outlined,
-                color: PrescriptionFlowTheme.primary,
-                size: 18,
+              TestifiedGlyph(
+                type: TestifiedGlyphType.shield,
+                size: 19,
               ),
               SizedBox(width: 9),
               Expanded(

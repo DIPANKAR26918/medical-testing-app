@@ -282,10 +282,10 @@ class _ReportsSummaryCard extends StatelessWidget {
               color: _ReportsPalette.success.withValues(alpha: .08),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
-              Icons.verified_rounded,
-              color: _ReportsPalette.success,
-              size: 23,
+            alignment: Alignment.center,
+            child: const TestifiedGlyph(
+              type: TestifiedGlyphType.verified,
+              size: 25,
             ),
           ),
           const SizedBox(width: 12),

@@ -10,6 +10,7 @@ import '../screens/prescription_upload_success_screen.dart';
 import '../services/index.dart';
 import '../utils/index.dart';
 import 'location_selector_sheet.dart';
+import 'testified_glyph.dart';
 
 class PrescriptionUploadCard extends StatefulWidget {
   const PrescriptionUploadCard({super.key});
@@ -223,9 +224,9 @@ class _PrescriptionUploadCardState extends State<PrescriptionUploadCard> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(
-          Icons.photo_camera_outlined,
-          color: PrescriptionFlowTheme.primary,
+        icon: const TestifiedGlyph(
+          type: TestifiedGlyphType.camera,
+          size: 28,
         ),
         title: const Text('Camera access is off'),
         content: const Text(
@@ -351,7 +352,7 @@ class _PrescriptionUploadCardState extends State<PrescriptionUploadCard> {
             ),
             const SizedBox(height: 20),
             _SourceOption(
-              icon: Icons.photo_camera_outlined,
+              glyph: TestifiedGlyphType.camera,
               title: 'Take a new photo',
               subtitle: 'Best for a paper prescription',
               onTap: () {
@@ -361,7 +362,7 @@ class _PrescriptionUploadCardState extends State<PrescriptionUploadCard> {
             ),
             const SizedBox(height: 10),
             _SourceOption(
-              icon: Icons.photo_library_outlined,
+              glyph: TestifiedGlyphType.gallery,
               title: 'Choose from gallery',
               subtitle: 'JPG, PNG, or WebP up to 10 MB',
               onTap: () {
@@ -588,7 +589,10 @@ class _UploadChoiceCard extends StatelessWidget {
                     fontFamily: AppTheme.fontFamily,
                   ),
                 ),
-                icon: const Icon(Icons.help_outline_rounded, size: 16),
+                icon: const TestifiedGlyph(
+                  type: TestifiedGlyphType.help,
+                  size: 17,
+                ),
                 label: const Text('Photo tips'),
               ),
             ],
@@ -696,10 +700,9 @@ class _ControlPromiseCard extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.verified_user_outlined,
-            color: PrescriptionFlowTheme.primary,
-            size: 23,
+          TestifiedGlyph(
+            type: TestifiedGlyphType.shield,
+            size: 24,
           ),
           SizedBox(width: 12),
           Expanded(
@@ -1067,9 +1070,8 @@ class _CollectionAddressCard extends StatelessWidget {
                         height: 19,
                         child: CircularProgressIndicator(strokeWidth: 2.2),
                       )
-                    : const Icon(
-                        Icons.location_on_outlined,
-                        color: PrescriptionFlowTheme.primary,
+                    : const TestifiedGlyph(
+                        type: TestifiedGlyphType.location,
                         size: 22,
                       ),
               ),
@@ -1130,9 +1132,8 @@ class _ReviewControlNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: PrescriptionFlowTheme.primary,
+          TestifiedGlyph(
+            type: TestifiedGlyphType.info,
             size: 18,
           ),
           SizedBox(width: 8),
@@ -1308,13 +1309,13 @@ class _FlowProgress extends StatelessWidget {
 
 class _SourceOption extends StatelessWidget {
   const _SourceOption({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
-  final IconData icon;
+  final TestifiedGlyphType glyph;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -1339,7 +1340,8 @@ class _SourceOption extends StatelessWidget {
                   color: PrescriptionFlowTheme.primaryContainer,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: PrescriptionFlowTheme.primary),
+                alignment: Alignment.center,
+                child: TestifiedGlyph(type: glyph, size: 25),
               ),
               const SizedBox(width: 12),
               Expanded(

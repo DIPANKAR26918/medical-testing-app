@@ -8,6 +8,7 @@ import '../services/direct_booking_service.dart';
 import '../services/location_service.dart';
 import '../services/payment_service.dart';
 import '../utils/app_theme.dart';
+import '../widgets/testified_glyph.dart';
 import '../utils/location_display_formatter.dart';
 import '../widgets/location_selector_sheet_v5.dart';
 import '../widgets/collection_slot_picker.dart';
@@ -380,12 +381,12 @@ class _SummaryHeader extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              requiresLabVisit
-                  ? Icons.apartment_rounded
-                  : Icons.home_work_outlined,
-              color: _Palette.primary,
-              size: 25,
+            alignment: Alignment.center,
+            child: TestifiedGlyph(
+              type: requiresLabVisit
+                  ? TestifiedGlyphType.labBuilding
+                  : TestifiedGlyphType.home,
+              size: 26,
             ),
           ),
           const SizedBox(width: 14),
@@ -599,10 +600,10 @@ class _AddressCard extends StatelessWidget {
                     color: _Palette.primarySoft,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
-                    Icons.location_on_outlined,
-                    color: _Palette.primary,
-                    size: 22,
+                  alignment: Alignment.center,
+                  child: const TestifiedGlyph(
+                    type: TestifiedGlyphType.location,
+                    size: 23,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -673,7 +674,7 @@ class _LabVisitCard extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.apartment_rounded, color: _Palette.primary, size: 24),
+          TestifiedGlyph(type: TestifiedGlyphType.labBuilding, size: 24),
           SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -721,11 +722,7 @@ class _WhatHappensNextCard extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.notifications_none_rounded,
-            color: _Palette.primary,
-            size: 20,
-          ),
+          TestifiedGlyph(type: TestifiedGlyphType.notifications, size: 21),
           SizedBox(width: 10),
           Expanded(
             child: Text(

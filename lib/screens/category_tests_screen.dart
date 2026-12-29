@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/medical_test.dart';
 import '../services/medical_test_catalog_service.dart';
 import '../widgets/medical_test_catalog/medical_test_catalog_widgets.dart';
+import '../widgets/testified_glyph.dart';
 import 'medical_test_detail_screen.dart';
 
 class CategoryTestsScreen extends StatefulWidget {
@@ -347,7 +348,13 @@ class _CategoryHeader extends StatelessWidget {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: 'Search in $category',
-                    prefixIcon: const Icon(Icons.search_rounded),
+                    prefixIcon: const Padding(
+                      padding: EdgeInsets.all(13),
+                      child: TestifiedGlyph(
+                        type: TestifiedGlyphType.search,
+                        size: 20,
+                      ),
+                    ),
                     suffixIcon: ValueListenableBuilder<TextEditingValue>(
                       valueListenable: searchController,
                       builder: (context, value, _) {
@@ -436,7 +443,7 @@ class _VerifiedBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.verified_outlined, color: style.accent, size: 14),
+          const TestifiedGlyph(type: TestifiedGlyphType.verified, size: 15),
           const SizedBox(width: 4),
           Text(
             'Verified',
@@ -463,10 +470,9 @@ class _CategoryError extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 38),
       child: Column(
         children: [
-          const Icon(
-            Icons.cloud_off_rounded,
-            color: Color(0xFF64748B),
-            size: 30,
+          const TestifiedGlyph(
+            type: TestifiedGlyphType.cloudOff,
+            size: 36,
           ),
           const SizedBox(height: 10),
           const Text(
@@ -500,10 +506,10 @@ class _CategoryEmpty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 42),
       child: Column(
         children: [
-          const Icon(
-            Icons.search_off_rounded,
-            color: Color(0xFF94A3B8),
-            size: 32,
+          const TestifiedGlyph(
+            type: TestifiedGlyphType.search,
+            size: 34,
+            muted: true,
           ),
           const SizedBox(height: 10),
           Text(
