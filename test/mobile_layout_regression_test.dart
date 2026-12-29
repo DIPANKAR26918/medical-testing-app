@@ -147,6 +147,27 @@ void main() {
         isNull,
         reason: 'Order details overflowed at ${size.width} logical pixels.',
       );
+
+      final statusHeading = find.text('Order status');
+      final testsHeading = find.text('Booked test');
+      final collectionHeading = find.text('Collection details');
+      final cancelAction = find.byKey(
+        const ValueKey('cancel-booking-action'),
+      );
+
+      expect(statusHeading, findsOneWidget);
+      expect(testsHeading, findsOneWidget);
+      expect(collectionHeading, findsOneWidget);
+      expect(cancelAction, findsOneWidget);
+
+      final statusY = tester.getTopLeft(statusHeading).dy;
+      final testsY = tester.getTopLeft(testsHeading).dy;
+      final collectionY = tester.getTopLeft(collectionHeading).dy;
+      final cancelY = tester.getTopLeft(cancelAction).dy;
+
+      expect(statusY, lessThan(testsY));
+      expect(testsY, lessThan(collectionY));
+      expect(collectionY, lessThan(cancelY));
     }
 
     await tester.binding.setSurfaceSize(null);
