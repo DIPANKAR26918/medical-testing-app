@@ -1308,7 +1308,11 @@ class _TrackingSummaryCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const Text(
                   'Booking progress',
@@ -1318,7 +1322,6 @@ class _TrackingSummaryCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const Spacer(),
                 Text(
                   presentation.isCancelled
                       ? 'Closed'
