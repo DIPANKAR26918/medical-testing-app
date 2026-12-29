@@ -277,15 +277,10 @@ class _NavButton extends StatelessWidget {
                 SizedBox(
                   height: 30,
                   child: Center(
-                    child: AnimatedScale(
-                      duration: const Duration(milliseconds: 210),
-                      curve: Curves.easeOutCubic,
-                      scale: selected ? 1.06 : 1,
-                      child: TestifiedGlyph(
-                        type: item.glyph,
-                        size: 24,
-                        muted: !selected,
-                      ),
+                    child: TestifiedGlyph(
+                      type: item.glyph,
+                      size: 24,
+                      muted: !selected,
                     ),
                   ),
                 ),
