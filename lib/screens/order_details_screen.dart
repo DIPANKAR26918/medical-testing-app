@@ -1268,14 +1268,14 @@ class _CompactTrackingCard extends StatelessWidget {
         currentIndex == trackingStages.length - 1;
     final statusColor = presentation.isCancelled || actionFailed
         ? _danger
-        : actionRequired
-        ? _primary
-        : _success;
+        : isComplete
+        ? _success
+        : _primary;
     final statusContainer = presentation.isCancelled || actionFailed
         ? const Color(0xFFFFECEB)
-        : actionRequired
-        ? _primarySoft
-        : _successSoft;
+        : isComplete
+        ? _successSoft
+        : _primarySoft;
     final badgeLabel = presentation.isCancelled
         ? 'CANCELLED'
         : actionFailed
