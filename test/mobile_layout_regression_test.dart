@@ -203,9 +203,10 @@ void main() {
         isNull,
         reason: 'Tracking updates overflowed at ${size.width} logical pixels.',
       );
+      expect(find.text('Test progress'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('tracking-summary-card')),
-        findsOneWidget,
+        findsNothing,
       );
 
       final timelineCard = find.byKey(
@@ -221,6 +222,8 @@ void main() {
         find.byKey(const ValueKey('tracking-current-stage')),
         findsOneWidget,
       );
+      expect(find.text('Booking progress'), findsNothing);
+      expect(find.text('4 milestones'), findsNothing);
     }
 
     await tester.binding.setSurfaceSize(null);

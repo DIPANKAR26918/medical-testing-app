@@ -278,7 +278,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.text('4 milestones'), findsOneWidget);
+    expect(find.text('4 milestones'), findsNothing);
+    expect(find.text('Test progress'), findsOneWidget);
+    expect(find.text('Booking progress'), findsNothing);
     expect(find.text('Collection scheduled'), findsWidgets);
     expect(find.text('Sample collected'), findsOneWidget);
     expect(find.text('Sample processed'), findsOneWidget);
@@ -348,7 +350,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.text('4 milestones'), findsOneWidget);
+    expect(find.text('4 milestones'), findsNothing);
+    expect(find.text('Test progress'), findsOneWidget);
+    expect(find.text('Booking progress'), findsNothing);
     expect(find.text('Agent assigned'), findsOneWidget);
     expect(find.text('Agent on the way'), findsOneWidget);
     expect(find.text('Sample in transit to lab'), findsOneWidget);
@@ -393,8 +397,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.text('COMPLETED'), findsOneWidget);
-    expect(find.text('4 of 4 milestones'), findsOneWidget);
+    expect(find.text('COMPLETED'), findsNothing);
+    expect(find.text('4 of 4 milestones'), findsNothing);
+    expect(find.text('Report delivered'), findsOneWidget);
     expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
 
     await tester.pumpWidget(
@@ -411,8 +416,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.text('CANCELLED'), findsWidgets);
-    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('CANCELLED'), findsNothing);
+    expect(find.text('Closed'), findsNothing);
     expect(find.text('Booking cancelled'), findsOneWidget);
     expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -461,7 +466,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.text('4 milestones'), findsOneWidget);
+    expect(find.text('4 milestones'), findsNothing);
+    expect(find.text('Test progress'), findsOneWidget);
+    expect(find.text('Booking progress'), findsNothing);
     expect(find.text('Lab appointment scheduled'), findsOneWidget);
     expect(find.text('Agent assigned'), findsOneWidget);
     expect(find.text('Sample received at lab'), findsOneWidget);
