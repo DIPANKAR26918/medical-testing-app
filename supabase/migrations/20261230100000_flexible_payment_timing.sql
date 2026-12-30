@@ -493,7 +493,7 @@ begin
       using errcode = 'P0001';
   end if;
 
-  if active_order.status not in ('report_out_for_delivery', 'report_delivered') then
+  if active_order.status <> 'report_delivered' then
     raise exception 'Cash can be recorded only after the report has been marked as delivered.'
       using errcode = 'P0001';
   end if;
