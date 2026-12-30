@@ -755,8 +755,6 @@ class _WhatHappensNextCard extends StatelessWidget {
   }
 }
 
-// ignore: unused_element
-
 class _PaymentTimingCard extends StatelessWidget {
   const _PaymentTimingCard({
     required this.value,
@@ -895,6 +893,7 @@ class _PaymentTimingOption extends StatelessWidget {
   }
 }
 
+// ignore: unused_element
 class _StepRow extends StatelessWidget {
   const _StepRow({required this.number, required this.text});
 
