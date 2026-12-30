@@ -306,9 +306,15 @@ security definer
 set search_path = ''
 as $$
 declare
+  acting_user_id uuid := (select auth.uid());
   created_order public.orders;
   last_timeline_index integer;
 begin
+  if acting_user_id is null then
+    raise exception 'Authentication is required to create a booking.'
+      using errcode = '42501';
+  end if;
+
   if coalesce(p_payment_timing, '') not in ('at_booking', 'at_report_delivery') then
     raise exception 'Choose a valid payment timing.'
       using errcode = '22023';
@@ -325,6 +331,11 @@ begin
   if created_order.id is null then
     raise exception 'The booking could not be created.'
       using errcode = 'P0001';
+  end if;
+
+  if created_order.user_id is distinct from acting_user_id then
+    raise exception 'You cannot create a booking for another patient.'
+      using errcode = '42501';
   end if;
 
   if p_payment_timing = 'at_report_delivery'
@@ -394,9 +405,15 @@ security definer
 set search_path = ''
 as $$
 declare
+  acting_user_id uuid := (select auth.uid());
   confirmed_order public.orders;
   last_timeline_index integer;
 begin
+  if acting_user_id is null then
+    raise exception 'Authentication is required to confirm a booking.'
+      using errcode = '42501';
+  end if;
+
   if coalesce(p_payment_timing, '') not in ('at_booking', 'at_report_delivery') then
     raise exception 'Choose a valid payment timing.'
       using errcode = '22023';
@@ -413,6 +430,11 @@ begin
   if confirmed_order.id is null then
     raise exception 'The booking could not be confirmed.'
       using errcode = 'P0001';
+  end if;
+
+  if confirmed_order.user_id is distinct from acting_user_id then
+    raise exception 'You cannot confirm another patient''s booking.'
+      using errcode = '42501';
   end if;
 
   if p_payment_timing = 'at_report_delivery'
