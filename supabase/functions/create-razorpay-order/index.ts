@@ -196,21 +196,16 @@ Deno.serve(async (request: Request) => {
     attemptId = crypto.randomUUID();
     const compactAttemptId = attemptId.replaceAll("-", "").slice(0, 16);
     const receipt = `tf_${order.id}_${compactAttemptId}`.slice(0, 40);
-    const { data: reservedData, error: reserveError } = await admin
-      .from("payment_attempts")
-      .insert({
-        id: attemptId,
-        order_id: order.id,
-        user_id: user.id,
-        receipt,
-        amount_paise: amountPaise,
-        currency: "INR",
-        status: "creating",
-      })
-      .select(
-        "id,provider_order_id,amount_paise,currency,status,receipt,updated_at",
-      )
-      .single();
+    const { data: reservedData, error: reserveError } = await admin.rpc(
+      "reserve_razorpay_payment_attempt",
+      {
+        p_order_id: order.id,
+        p_user_id: user.id,
+        p_attempt_id: attemptId,
+        p_receipt: receipt,
+        p_amount_paise: amountPaise,
+      },
+    );
 
     if (reserveError) {
       if (reserveError.code === "23505") {
@@ -219,10 +214,21 @@ Deno.serve(async (request: Request) => {
           409,
         );
       }
+      if (reserveError.code === "55000") {
+        return jsonResponse({ error: "payment_gateway_disabled" }, 503);
+      }
+      if (["P0001", "P0002", "22023"].includes(reserveError.code)) {
+        return jsonResponse({ error: "booking_not_awaiting_payment" }, 409);
+      }
       throw new Error(
         `payment_attempt_reservation_failed:${reserveError.code}`,
       );
     }
+
+    if (!reservedData || typeof reservedData !== "object") {
+      throw new Error("payment_attempt_reservation_returned_no_row");
+    }
+    const reservedAttempt = reservedData as PaymentAttemptRow;
 
     const providerOrder = await razorpayRequest<RazorpayOrder>("/orders", {
       method: "POST",
