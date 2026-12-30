@@ -758,7 +758,7 @@ class _PaymentTimingStatusCard extends StatelessWidget {
     final description = isPaid
         ? 'Payment of ₹${order.price.toStringAsFixed(0)} has been recorded.'
         : isDeferred
-        ? 'Your agent has been informed. Pay in cash to the agent or pay online from this screen when the report is out for delivery.'
+        ? '₹${order.price.toStringAsFixed(0)} is due. Your agent has been informed. Pay in cash to the agent or online from this screen when the report is out for delivery.'
         : 'Your payment is due to confirm this booking.';
     final icon = isPaid
         ? Icons.check_circle_outline_rounded
