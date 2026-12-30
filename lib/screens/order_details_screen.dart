@@ -21,7 +21,6 @@ const Color _muted = PrescriptionFlowTheme.muted;
 
 const Color _primary = PrescriptionFlowTheme.primary;
 const Color _primarySoft = PrescriptionFlowTheme.primaryContainer;
-const Color _primaryOutline = PrescriptionFlowTheme.primaryOutline;
 
 const Color _success = PrescriptionFlowTheme.success;
 const Color _successSoft = PrescriptionFlowTheme.successContainer;
@@ -1553,35 +1552,77 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
     );
 
     final timelineChildren = <Widget>[];
+    final lastStageIndex = journey.stages.length - 1;
+    final hasAnyProgress = !presentation.isCancelled;
+
     for (var index = 0; index < journey.stages.length; index++) {
+      final isFirst = index == 0;
+      final isLast = index == lastStageIndex;
+      final isCompleted = journey.isMilestoneCompleted(index);
       final isCurrentMilestone =
           journey.currentGap == null && index == journey.currentIndex;
+      final prevGapEvents = index > 0
+          ? (journey.eventsByGap[index - 1] ?? const <_TrackingEvent>[])
+          : const <_TrackingEvent>[];
+      final gapEvents = !isLast
+          ? (journey.eventsByGap[index] ?? const <_TrackingEvent>[])
+          : const <_TrackingEvent>[];
+
+      final incomingDone =
+          hasAnyProgress &&
+          !isFirst &&
+          (isCompleted ||
+              isCurrentMilestone ||
+              (prevGapEvents.isNotEmpty &&
+                  journey.isMilestoneCompleted(index - 1) &&
+                  journey.currentGap != index - 1));
+      final outgoingDone = hasAnyProgress && !isLast && isCompleted;
+
+      final incomingColor = incomingDone ? _successLine : _futureLine;
+      final outgoingColor = outgoingDone ? _successLine : _futureLine;
+
       timelineChildren.add(
         _FullTimelineRow(
           stage: journey.stages[index],
           stepNumber: index + 1,
-          isCompleted: journey.isMilestoneCompleted(index),
+          isCompleted: isCompleted,
           isCurrent: isCurrentMilestone,
-          isLast: index == journey.stages.length - 1,
+          isFirst: isFirst,
+          isLast: isLast,
+          incomingLineColor: incomingColor,
+          outgoingLineColor: outgoingColor,
           time: journey.stageTimes[index],
           events: const [],
           isCancelled: presentation.isCancelled && index == 0,
         ),
       );
 
-      if (index < journey.stages.length - 1) {
-        final events = journey.eventsByGap[index] ?? const <_TrackingEvent>[];
+      if (!isLast) {
         final currentEventIndex = journey.currentGap == index
-            ? events.lastIndexWhere(
+            ? gapEvents.lastIndexWhere(
                 (event) => event.status == journey.currentStatus,
               )
             : -1;
 
-        for (var eventIndex = 0; eventIndex < events.length; eventIndex++) {
+        for (var eventIndex = 0; eventIndex < gapEvents.length; eventIndex++) {
+          final isEventCurrent = eventIndex == currentEventIndex;
+          final eventIncomingDone =
+              hasAnyProgress &&
+              (journey.currentGap == index
+                  ? eventIndex <= currentEventIndex
+                  : isCompleted);
+          final eventOutgoingDone =
+              hasAnyProgress &&
+              (journey.currentGap == index
+                  ? eventIndex < currentEventIndex
+                  : isCompleted);
+
           timelineChildren.add(
             _TrackingActivityRow(
-              event: events[eventIndex],
-              isCurrent: eventIndex == currentEventIndex,
+              event: gapEvents[eventIndex],
+              isCurrent: isEventCurrent,
+              incomingLineColor: eventIncomingDone ? _successLine : _futureLine,
+              outgoingLineColor: eventOutgoingDone ? _successLine : _futureLine,
               eventKey: 'tracking-event-$index-$eventIndex',
             ),
           );
@@ -1590,12 +1631,16 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
     }
 
     return Scaffold(
-      backgroundColor: _pageBackground,
+      backgroundColor: _surface,
       appBar: AppBar(
-        backgroundColor: _pageBackground,
+        backgroundColor: _surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: _border),
+        ),
         leadingWidth: 52,
         leading: IconButton(
           onPressed: () => Navigator.maybePop(context),
@@ -1619,7 +1664,7 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
         top: false,
         child: ListView(
           physics: const ClampingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: const EdgeInsets.only(bottom: 32),
           children: [
             _TrackingSummaryCard(
               presentation: presentation,
@@ -1630,19 +1675,19 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
               progressValue: journey.progressValue,
               progressLabel: journey.progressLabel,
             ),
-            const SizedBox(height: 24),
-            _TimelineSectionHeader(totalSteps: journey.stages.length),
-            const SizedBox(height: 12),
+            const _SectionBand(),
             Container(
               key: const ValueKey('tracking-timeline-card'),
-              padding: const EdgeInsets.all(14),
-              decoration: PrescriptionFlowTheme.card(
-                color: _surface,
-                borderColor: _border,
-                radius: 20,
-                shadow: false,
+              color: _surface,
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _TimelineSectionHeader(totalSteps: journey.stages.length),
+                  const SizedBox(height: 16),
+                  ...timelineChildren,
+                ],
               ),
-              child: Column(children: timelineChildren),
             ),
           ],
         ),
@@ -1684,13 +1729,22 @@ class _TrackingSummaryCard extends StatelessWidget {
         : isComplete
         ? _successSoft
         : _primarySoft;
-    final progress = progressValue ??
+    final heroBackground = presentation.isCancelled
+        ? const Color(0xFFFFF8F7)
+        : _surface;
+    final progress =
+        progressValue ??
         (presentation.isCancelled ? 0.0 : (currentIndex + 1) / totalSteps);
     final stateLabel = presentation.isCancelled
         ? 'CANCELLED'
         : isComplete
         ? 'COMPLETED'
         : 'CURRENT STATUS';
+    final displayProgressLabel =
+        progressLabel ??
+        (presentation.isCancelled
+            ? 'Closed'
+            : '${currentIndex + 1} of $totalSteps milestones');
 
     return Semantics(
       container: true,
@@ -1702,25 +1756,20 @@ class _TrackingSummaryCard extends StatelessWidget {
       child: Container(
         key: const ValueKey('tracking-summary-card'),
         width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: PrescriptionFlowTheme.card(
-          color: _surface,
-          borderColor: _border,
-          radius: 20,
-          shadow: false,
-        ),
+        color: heroBackground,
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
                     color: accentSurface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(13),
                   ),
                   alignment: Alignment.center,
                   child: presentation.isCancelled
@@ -1733,7 +1782,7 @@ class _TrackingSummaryCard extends StatelessWidget {
                         )
                       : TestifiedGlyph(type: stage.glyph, size: 23),
                 ),
-                const SizedBox(width: 13),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1742,23 +1791,35 @@ class _TrackingSummaryCard extends StatelessWidget {
                         stateLabel,
                         style: TextStyle(
                           color: accent,
-                          fontSize: 10,
-                          height: 1.2,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.55,
+                          fontSize: 10.5,
+                          height: 1.15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 3),
                       Text(
                         presentation.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 18,
+                        style: TextStyle(
+                          color: presentation.isCancelled ? _danger : _ink,
+                          fontSize: 19,
                           height: 1.2,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Updated ${_formatCompactDateTime(updatedAt)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: _muted,
+                          fontSize: 11.5,
+                          height: 1.25,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -1766,73 +1827,54 @@ class _TrackingSummaryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 13),
+            const SizedBox(height: 12),
             Text(
               presentation.description,
               style: const TextStyle(
                 color: _text,
-                fontSize: 12.5,
-                height: 1.45,
+                fontSize: 13,
+                height: 1.44,
                 fontWeight: FontWeight.w400,
               ),
             ),
             const SizedBox(height: 18),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text(
-                  'Booking progress',
-                  style: TextStyle(
-                    color: _text,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  progressLabel ??
-                      (presentation.isCancelled
-                          ? 'Closed'
-                          : '${currentIndex + 1} of $totalSteps milestones'),
-                  style: TextStyle(
-                    color: presentation.isCancelled ? _danger : _muted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 9),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                color: accent,
-                backgroundColor: _futureLine,
-              ),
-            ),
-            const SizedBox(height: 13),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(Icons.access_time_rounded, color: _muted, size: 15),
-                const SizedBox(width: 6),
-                Expanded(
+                const Expanded(
                   child: Text(
-                    'Last updated ${_formatDateTime(updatedAt)}',
-                    maxLines: 1,
+                    'Booking progress',
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 11.8,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    displayProgressLabel,
+                    textAlign: TextAlign.end,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 10.8,
-                      height: 1.25,
+                    style: TextStyle(
+                      color: presentation.isCancelled ? _danger : _muted,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 5,
+                color: accent,
+                backgroundColor: _futureLine,
+              ),
             ),
           ],
         ),
@@ -1848,57 +1890,9 @@ class _TimelineSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Booking timeline',
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 16.5,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Key milestones, with extra updates shown as they happen.',
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 11.5,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: _surface,
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: _border),
-            ),
-            child: Text(
-              '$totalSteps milestones',
-              style: const TextStyle(
-                color: _text,
-                fontSize: 10.8,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return _SectionTitle(
+      title: 'Booking timeline',
+      trailing: '$totalSteps milestones',
     );
   }
 }
@@ -1909,7 +1903,10 @@ class _FullTimelineRow extends StatelessWidget {
     required this.stepNumber,
     required this.isCompleted,
     required this.isCurrent,
+    required this.isFirst,
     required this.isLast,
+    required this.incomingLineColor,
+    required this.outgoingLineColor,
     required this.time,
     required this.events,
     required this.isCancelled,
@@ -1919,7 +1916,10 @@ class _FullTimelineRow extends StatelessWidget {
   final int stepNumber;
   final bool isCompleted;
   final bool isCurrent;
+  final bool isFirst;
   final bool isLast;
+  final Color incomingLineColor;
+  final Color outgoingLineColor;
   final DateTime? time;
   final List<_TrackingEvent> events;
   final bool isCancelled;
@@ -1938,7 +1938,7 @@ class _FullTimelineRow extends StatelessWidget {
               : _ink
         : isCompleted
         ? _ink
-        : _muted;
+        : _text;
     final latestEvent = events.isEmpty ? null : events.last;
     final latestMessage = latestEvent?.message.trim();
     final currentDescription = latestMessage == null || latestMessage.isEmpty
@@ -1958,6 +1958,9 @@ class _FullTimelineRow extends StatelessWidget {
         ? 'Completed'
         : 'Upcoming';
 
+    const railWidth = 28.0;
+    const markerCenterY = 14.0;
+
     return Semantics(
       container: true,
       label: 'Step $stepNumber, ${stage.title}, $semanticState',
@@ -1966,58 +1969,53 @@ class _FullTimelineRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              width: 28,
-              child: Column(
+              width: railWidth,
+              child: Stack(
+                alignment: Alignment.topCenter,
                 children: [
-                  if (isCompleted || isFinalCompleted)
-                    const _CompletedMarker()
-                  else if (isCancelled)
-                    const _CancelledMarker()
-                  else if (isCurrent)
-                    _ActiveRippleMarker(color: markerColor)
-                  else
-                    _NumberedFutureMarker(number: stepNumber),
+                  if (!isFirst)
+                    Positioned(
+                      top: 0,
+                      height: markerCenterY,
+                      left: (railWidth - 2) / 2,
+                      width: 2,
+                      child: ColoredBox(color: incomingLineColor),
+                    ),
                   if (!isLast)
-                    Expanded(
-                      child: Container(
-                        width: 2,
-                        margin: const EdgeInsets.symmetric(vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isCompleted || isFinalCompleted
-                              ? _successLine
-                              : _futureLine,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
+                    Positioned(
+                      top: markerCenterY,
+                      bottom: 0,
+                      left: (railWidth - 2) / 2,
+                      width: 2,
+                      child: ColoredBox(color: outgoingLineColor),
+                    ),
+                  if (isCompleted || isFinalCompleted)
+                    const Positioned(top: 3, child: _CompletedMarker())
+                  else if (isCancelled)
+                    const Positioned(top: 3, child: _CancelledMarker())
+                  else if (isCurrent)
+                    Positioned(
+                      top: 0,
+                      child: _ActiveRippleMarker(color: markerColor),
+                    )
+                  else
+                    Positioned(
+                      top: 3,
+                      child: _NumberedFutureMarker(number: stepNumber),
                     ),
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Container(
                 key: isCurrent
                     ? const ValueKey('tracking-current-stage')
                     : ValueKey('tracking-stage-$stepNumber'),
-                padding: isCurrent
-                    ? const EdgeInsets.all(12)
-                    : EdgeInsets.only(
-                        top: 5,
-                        bottom: isLast ? 5 : 18,
-                      ),
-                decoration: isCurrent
-                    ? BoxDecoration(
-                        color: isCancelled
-                            ? const Color(0xFFFFF5F4)
-                            : _primarySoft.withValues(alpha: .58),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isCancelled
-                              ? const Color(0xFFF1C7C2)
-                              : _primaryOutline,
-                        ),
-                      )
-                    : null,
+                padding: EdgeInsets.only(
+                  top: 4,
+                  bottom: isLast ? 4 : (isCurrent ? 20 : 18),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2029,8 +2027,8 @@ class _FullTimelineRow extends StatelessWidget {
                             stage.title,
                             style: TextStyle(
                               color: titleColor,
-                              fontSize: isCurrent ? 14.5 : 13.6,
-                              height: 1.25,
+                              fontSize: isCurrent ? 15 : 14,
+                              height: 1.28,
                               fontWeight: isCurrent
                                   ? FontWeight.w800
                                   : isCompleted
@@ -2041,46 +2039,31 @@ class _FullTimelineRow extends StatelessWidget {
                         ),
                         if (isCurrent) ...[
                           const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: markerColor.withValues(alpha: .10),
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Text(
-                              stateLabel.toUpperCase(),
-                              style: TextStyle(
-                                color: markerColor,
-                                fontSize: 9,
-                                height: 1.1,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.35,
-                              ),
-                            ),
+                          _StatusPill(
+                            label: stateLabel.toUpperCase(),
+                            foreground: markerColor,
+                            background: markerColor.withValues(alpha: .10),
                           ),
                         ],
                       ],
                     ),
                     if (isCurrent) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 5),
                       Text(
                         currentDescription,
                         style: const TextStyle(
                           color: _text,
-                          fontSize: 11.8,
+                          fontSize: 12.4,
                           height: 1.42,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                       if (detailTime != null) ...[
-                        const SizedBox(height: 7),
+                        const SizedBox(height: 6),
                         _TimelineTimeLabel(time: detailTime),
                       ],
                     ] else if (isCompleted && detailTime != null) ...[
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 4),
                       _TimelineTimeLabel(time: detailTime),
                     ],
                   ],
@@ -2098,119 +2081,129 @@ class _TrackingActivityRow extends StatelessWidget {
   const _TrackingActivityRow({
     required this.event,
     required this.isCurrent,
+    required this.incomingLineColor,
+    required this.outgoingLineColor,
     required this.eventKey,
   });
 
   final _TrackingEvent event;
   final bool isCurrent;
+  final Color incomingLineColor;
+  final Color outgoingLineColor;
   final String eventKey;
 
   @override
   Widget build(BuildContext context) {
-    final hasMessage = event.message.isNotEmpty &&
+    final hasMessage =
+        event.message.isNotEmpty &&
         event.message.toLowerCase() != event.title.toLowerCase();
+    const railWidth = 28.0;
+    const dotCenterY = 14.0;
+    final dotSize = isCurrent ? 12.0 : 8.0;
 
     return Semantics(
       container: true,
-      label: '${event.title}${hasMessage ? '. ${event.message}' : ''}${isCurrent ? '. Current update' : ''}',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 28,
-            child: Center(
-              child: Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 14),
-                decoration: BoxDecoration(
-                  color: isCurrent ? _primary : const Color(0xFFB8C4D3),
-                  shape: BoxShape.circle,
-                  border: isCurrent
-                      ? Border.all(color: _primarySoft, width: 2)
-                      : null,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              key: isCurrent
-                  ? const ValueKey('tracking-current-stage')
-                  : ValueKey(eventKey),
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
-              decoration: isCurrent
-                  ? BoxDecoration(
-                      color: _primarySoft.withValues(alpha: .52),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _primaryOutline),
-                    )
-                  : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      label:
+          '${event.title}${hasMessage ? '. ${event.message}' : ''}${isCurrent ? '. Current update' : ''}',
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: railWidth,
+              child: Stack(
+                alignment: Alignment.topCenter,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          event.title,
-                          style: TextStyle(
-                            color: isCurrent ? _ink : _text,
-                            fontSize: 12.8,
-                            height: 1.25,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (isCurrent) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _primary.withValues(alpha: .10),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: const Text(
-                            'CURRENT',
-                            style: TextStyle(
-                              color: _primary,
-                              fontSize: 8.5,
-                              height: 1.1,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  Positioned(
+                    top: 0,
+                    height: dotCenterY,
+                    left: (railWidth - 2) / 2,
+                    width: 2,
+                    child: ColoredBox(color: incomingLineColor),
                   ),
-                  if (hasMessage) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      event.message,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 11.2,
-                        height: 1.4,
-                        fontWeight: FontWeight.w500,
+                  Positioned(
+                    top: dotCenterY,
+                    bottom: 0,
+                    left: (railWidth - 2) / 2,
+                    width: 2,
+                    child: ColoredBox(color: outgoingLineColor),
+                  ),
+                  Positioned(
+                    top: dotCenterY - dotSize / 2,
+                    child: Container(
+                      width: dotSize,
+                      height: dotSize,
+                      decoration: BoxDecoration(
+                        color: isCurrent ? _primary : _success,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isCurrent ? _primarySoft : _surface,
+                          width: isCurrent ? 2.5 : 1.5,
+                        ),
                       ),
                     ),
-                  ],
-                  if (event.time != null) ...[
-                    const SizedBox(height: 6),
-                    _TimelineTimeLabel(time: event.time!),
-                  ],
+                  ),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                key: isCurrent
+                    ? const ValueKey('tracking-current-stage')
+                    : ValueKey(eventKey),
+                padding: const EdgeInsets.only(top: 5, bottom: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            event.title,
+                            style: TextStyle(
+                              color: isCurrent ? _ink : _text,
+                              fontSize: isCurrent ? 13.8 : 13,
+                              height: 1.25,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w800
+                                  : FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (isCurrent) ...[
+                          const SizedBox(width: 8),
+                          _StatusPill(
+                            label: 'CURRENT',
+                            foreground: _primary,
+                            background: _primary.withValues(alpha: .10),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (hasMessage) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        event.message,
+                        style: const TextStyle(
+                          color: _muted,
+                          fontSize: 11.8,
+                          height: 1.4,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                    if (event.time != null) ...[
+                      const SizedBox(height: 5),
+                      _TimelineTimeLabel(time: event.time!),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2223,24 +2216,16 @@ class _TimelineTimeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(Icons.access_time_rounded, color: _muted, size: 13),
-        const SizedBox(width: 5),
-        Expanded(
-          child: Text(
-            _formatDateTime(time),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 10.3,
-              height: 1.25,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
+    return Text(
+      _formatDateTime(time),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        color: _muted,
+        fontSize: 11.2,
+        height: 1.25,
+        fontWeight: FontWeight.w500,
+      ),
     );
   }
 }
@@ -2370,10 +2355,10 @@ class _CompletedMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 21,
-      height: 21,
+      width: 22,
+      height: 22,
       decoration: const BoxDecoration(color: _success, shape: BoxShape.circle),
-      child: const Icon(Icons.check_rounded, color: Colors.white, size: 14),
+      child: const Icon(Icons.check_rounded, color: Colors.white, size: 13.5),
     );
   }
 }
@@ -2384,17 +2369,17 @@ class _CancelledMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 21,
-      height: 21,
+      width: 22,
+      height: 22,
       decoration: const BoxDecoration(
-        color: Color(0xFFFFECEB),
+        color: Color(0xFFFEE4E2),
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
       child: const Icon(
         Icons.close_rounded,
         color: _danger,
-        size: 13,
+        size: 13.5,
       ),
     );
   }
@@ -2408,20 +2393,20 @@ class _NumberedFutureMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 24,
-      height: 24,
+      width: 22,
+      height: 22,
       decoration: BoxDecoration(
-        color: _surface,
+        color: const Color(0xFFF3F5F9),
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
+        border: Border.all(color: const Color(0xFFD0D7E2), width: 1.2),
       ),
       alignment: Alignment.center,
       child: Text(
         '$number',
         style: const TextStyle(
-          color: _muted,
-          fontSize: 9.5,
-          fontWeight: FontWeight.w900,
+          color: _text,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
