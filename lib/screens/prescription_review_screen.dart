@@ -42,6 +42,7 @@ class _PrescriptionReviewScreenState extends State<PrescriptionReviewScreen> {
   List<PrescriptionOrderTest> _recommendations = const [];
   Set<String> _selectedIds = <String>{};
   CollectionSlot? _collectionSlot;
+  String _paymentTiming = 'at_booking';
   Order? _pendingOrder;
   bool _confirming = false;
 
@@ -188,6 +189,7 @@ class _PrescriptionReviewScreenState extends State<PrescriptionReviewScreen> {
         address: widget.order.patientLocationAddress,
         collectionSlot: _collectionSlot!,
         labVisit: _requiresLabVisit,
+        paymentTiming: _requiresLabVisit ? 'at_booking' : _paymentTiming,
       ),
     );
 
@@ -222,6 +224,7 @@ class _PrescriptionReviewScreenState extends State<PrescriptionReviewScreen> {
             widget.order.orderId,
             _selectedIds,
             _collectionSlot!,
+            paymentTiming: _requiresLabVisit ? 'at_booking' : _paymentTiming,
           );
       _pendingOrder = preparedOrder;
 
@@ -353,6 +356,9 @@ class _PrescriptionReviewScreenState extends State<PrescriptionReviewScreen> {
                     confirming: _confirming || _pendingOrder != null,
                     collectionSlot: _collectionSlot,
                     labVisit: _requiresLabVisit,
+                    paymentTiming: _paymentTiming,
+                    onPaymentTimingChanged: (value) =>
+                        setState(() => _paymentTiming = value),
                     mixedCollectionModes: _hasMixedCollectionModes,
                     onToggleAll: _toggleAll,
                     onChanged: _toggleTest,
@@ -368,6 +374,8 @@ class _PrescriptionReviewScreenState extends State<PrescriptionReviewScreen> {
         enabled: _recommendations.isNotEmpty,
         confirming: _confirming,
         paymentPending: _pendingOrder != null,
+        deferredPayment: !_requiresLabVisit &&
+            _paymentTiming == 'at_report_delivery',
         onConfirm: _requestConfirmation,
       ),
     );
@@ -398,6 +406,8 @@ class _ReviewContent extends StatelessWidget {
     required this.collectionSlot,
     required this.labVisit,
     required this.mixedCollectionModes,
+    required this.paymentTiming,
+    required this.onPaymentTimingChanged,
     required this.onToggleAll,
     required this.onChanged,
     required this.onChooseSlot,
@@ -412,6 +422,8 @@ class _ReviewContent extends StatelessWidget {
   final CollectionSlot? collectionSlot;
   final bool labVisit;
   final bool mixedCollectionModes;
+  final String paymentTiming;
+  final ValueChanged<String> onPaymentTimingChanged;
   final VoidCallback onToggleAll;
   final void Function(String id, bool selected) onChanged;
   final VoidCallback onChooseSlot;
@@ -489,6 +501,14 @@ class _ReviewContent extends StatelessWidget {
             enabled: !confirming && selectedIds.isNotEmpty,
             onChoose: onChooseSlot,
           ),
+        if (!labVisit && !mixedCollectionModes) ...[
+          const SizedBox(height: 16),
+          _PaymentTimingSelector(
+            value: paymentTiming,
+            enabled: !confirming,
+            onChanged: onPaymentTimingChanged,
+          ),
+        ],
         const SizedBox(height: 16),
         const _ClinicalNotice(),
       ],
@@ -1113,6 +1133,7 @@ class _ReviewBottomBar extends StatelessWidget {
     required this.enabled,
     required this.confirming,
     required this.paymentPending,
+    required this.deferredPayment,
     required this.onConfirm,
   });
 
@@ -1122,6 +1143,7 @@ class _ReviewBottomBar extends StatelessWidget {
   final bool enabled;
   final bool confirming;
   final bool paymentPending;
+  final bool deferredPayment;
   final VoidCallback onConfirm;
 
   @override
@@ -1207,10 +1229,159 @@ class _ReviewBottomBar extends StatelessWidget {
                       ? 'Opening payment…'
                       : paymentPending
                       ? 'Retry payment'
+                      : deferredPayment
+                      ? 'Review booking'
                       : 'Review & pay',
                 ),
                 style: PrescriptionFlowTheme.filledButtonStyle(),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class _PaymentTimingSelector extends StatelessWidget {
+  const _PaymentTimingSelector({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String value;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: PrescriptionFlowTheme.card(radius: 18, shadow: false),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'When would you like to pay?',
+            style: TextStyle(
+              color: PrescriptionFlowTheme.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _PaymentTimingChoice(
+            value: 'at_booking',
+            groupValue: value,
+            enabled: enabled,
+            title: 'Pay now',
+            subtitle: 'Complete secure online payment while booking.',
+            icon: Icons.lock_outline_rounded,
+            onChanged: onChanged,
+          ),
+          const SizedBox(height: 8),
+          _PaymentTimingChoice(
+            value: 'at_report_delivery',
+            groupValue: value,
+            enabled: enabled,
+            title: 'Pay when the report arrives',
+            subtitle: 'Pay the agent in cash or online when your report is delivered.',
+            icon: Icons.delivery_dining_outlined,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentTimingChoice extends StatelessWidget {
+  const _PaymentTimingChoice({
+    required this.value,
+    required this.groupValue,
+    required this.enabled,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onChanged,
+  });
+
+  final String value;
+  final String groupValue;
+  final bool enabled;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = value == groupValue;
+    return InkWell(
+      onTap: enabled ? () => onChanged(value) : null,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected
+              ? PrescriptionFlowTheme.primaryContainer
+              : PrescriptionFlowTheme.background,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected
+                ? PrescriptionFlowTheme.primary
+                : PrescriptionFlowTheme.outline,
+            width: selected ? 1.3 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: selected
+                  ? PrescriptionFlowTheme.primary
+                  : PrescriptionFlowTheme.text,
+              size: 21,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: PrescriptionFlowTheme.ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: PrescriptionFlowTheme.text,
+                      fontSize: 11.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 7),
+            Radio<String>(
+              value: value,
+              groupValue: groupValue,
+              activeColor: PrescriptionFlowTheme.primary,
+              onChanged: enabled
+                  ? (selectedValue) {
+                      if (selectedValue != null) onChanged(selectedValue);
+                    }
+                  : null,
             ),
           ],
         ),
@@ -1227,6 +1398,7 @@ class _ConfirmationSheet extends StatelessWidget {
     required this.address,
     required this.collectionSlot,
     required this.labVisit,
+    required this.paymentTiming,
   });
 
   final int selectedCount;
@@ -1235,10 +1407,12 @@ class _ConfirmationSheet extends StatelessWidget {
   final String? address;
   final CollectionSlot collectionSlot;
   final bool labVisit;
+  final String paymentTiming;
 
   @override
   Widget build(BuildContext context) {
     final cleanAddress = address?.trim();
+    final deferredPayment = !labVisit && paymentTiming == 'at_report_delivery';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 2, 20, 26),
@@ -1247,7 +1421,7 @@ class _ConfirmationSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Review and pay',
+            deferredPayment ? 'Review booking' : 'Review and pay',
             style: TextStyle(
               color: PrescriptionFlowTheme.ink,
               fontSize: 22,
@@ -1257,7 +1431,9 @@ class _ConfirmationSheet extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            labVisit
+            deferredPayment
+                ? 'You have chosen to pay when the report is delivered. You can pay the agent in cash or online.'
+                : labVisit
                 ? 'Check the tests and lab appointment slot, then continue to secure payment.'
                 : 'Check the tests and collection slot, then continue to secure payment.',
             style: TextStyle(
@@ -1324,7 +1500,9 @@ class _ConfirmationSheet extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => Navigator.pop(context, true),
               icon: const Icon(Icons.lock_outline_rounded),
-              label: const Text('Continue to secure payment'),
+              label: Text(
+                deferredPayment ? 'Confirm booking' : 'Continue to secure payment',
+              ),
               style: PrescriptionFlowTheme.filledButtonStyle(),
             ),
           ),
