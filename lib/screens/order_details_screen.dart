@@ -1543,17 +1543,13 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
   Widget build(BuildContext context) {
     final order = _order;
     final journey = _buildTrackingJourney(order);
-    final rawPresentation = _presentationForOrder(order);
-    final presentation = _OrderStatusPresentation(
-      title: rawPresentation.title,
-      description: rawPresentation.description,
-      stageIndex: journey.currentIndex,
-      isCancelled: rawPresentation.isCancelled,
-    );
+    final normalizedStatus = _normalizeStatus(order.status);
+    final isCancelled =
+        normalizedStatus == 'cancelled' || normalizedStatus == 'canceled';
 
     final timelineChildren = <Widget>[];
     final lastStageIndex = journey.stages.length - 1;
-    final hasAnyProgress = !presentation.isCancelled;
+    final hasAnyProgress = !isCancelled;
 
     for (var index = 0; index < journey.stages.length; index++) {
       final isFirst = index == 0;
@@ -1592,8 +1588,7 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
           incomingLineColor: incomingColor,
           outgoingLineColor: outgoingColor,
           time: journey.stageTimes[index],
-          events: const [],
-          isCancelled: presentation.isCancelled && index == 0,
+          isCancelled: isCancelled && index == 0,
         ),
       );
 
@@ -1660,7 +1655,6 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
         top: false,
         child: ListView(
           physics: const ClampingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 32),
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
           children: [
             Container(
@@ -3595,7 +3589,6 @@ class _TrackingJourney {
     required this.currentStatus,
     required this.eventsByGap,
     required this.stageTimes,
-    required this.lastUpdatedAt,
   });
 
   final List<_TrackingStage> stages;
@@ -3604,7 +3597,6 @@ class _TrackingJourney {
   final String currentStatus;
   final Map<int, List<_TrackingEvent>> eventsByGap;
   final Map<int, DateTime> stageTimes;
-  final DateTime lastUpdatedAt;
 
   bool isMilestoneCompleted(int index) {
     if (currentGap != null) return index <= currentIndex;
@@ -3842,7 +3834,6 @@ _TrackingJourney _buildTrackingJourney(Order order) {
     return aTime.compareTo(bTime);
   });
 
-  DateTime? lastUpdatedAt;
   for (final entry in timelineEntries) {
     final status = _normalizeStatus(entry['status']?.toString() ?? '');
     final placement = _trackingPlacementForStatus(
@@ -3852,11 +3843,6 @@ _TrackingJourney _buildTrackingJourney(Order order) {
     if (placement == null) continue;
 
     final time = _parseTimelineTime(entry['timestamp']);
-    if (time != null &&
-        (lastUpdatedAt == null || time.isAfter(lastUpdatedAt))) {
-      lastUpdatedAt = time;
-    }
-
     if (placement.milestoneIndex != null && time != null) {
       stageTimes.putIfAbsent(placement.milestoneIndex!, () => time);
     }
@@ -3898,7 +3884,6 @@ _TrackingJourney _buildTrackingJourney(Order order) {
     currentStatus: currentStatus,
     eventsByGap: eventsByGap,
     stageTimes: stageTimes,
-    lastUpdatedAt: lastUpdatedAt ?? stageTimes[currentIndex] ?? order.createdAt,
   );
 }
 
