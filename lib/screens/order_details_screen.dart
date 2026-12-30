@@ -1158,18 +1158,51 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
   @override
   Widget build(BuildContext context) {
     final order = _order;
-    final trackingStages = _trackingStagesFor(order);
-    final presentation = _presentationFor(
-      order.status,
-      directBooking: order.isDirectTestBooking,
-      labVisit: order.isLabVisit,
+    final journey = _buildTrackingJourney(order);
+    final rawPresentation = _presentationForOrder(order);
+    final presentation = _OrderStatusPresentation(
+      title: rawPresentation.title,
+      description: rawPresentation.description,
+      stageIndex: journey.currentIndex,
+      isCancelled: rawPresentation.isCancelled,
     );
-    final stageTimes = _buildStageTimes(order);
-    final stageEvents = _buildStageEvents(order);
-    final currentIndex = presentation.stageIndex.clamp(
-      0,
-      trackingStages.length - 1,
-    );
+
+    final timelineChildren = <Widget>[];
+    for (var index = 0; index < journey.stages.length; index++) {
+      final isCurrentMilestone =
+          journey.currentGap == null && index == journey.currentIndex;
+      timelineChildren.add(
+        _FullTimelineRow(
+          stage: journey.stages[index],
+          stepNumber: index + 1,
+          isCompleted: journey.isMilestoneCompleted(index),
+          isCurrent: isCurrentMilestone,
+          isLast: index == journey.stages.length - 1,
+          time: journey.stageTimes[index],
+          events: const [],
+          isCancelled: presentation.isCancelled && index == 0,
+        ),
+      );
+
+      if (index < journey.stages.length - 1) {
+        final events = journey.eventsByGap[index] ?? const <_TrackingEvent>[];
+        final currentEventIndex = journey.currentGap == index
+            ? events.lastIndexWhere(
+                (event) => event.status == journey.currentStatus,
+              )
+            : -1;
+
+        for (var eventIndex = 0; eventIndex < events.length; eventIndex++) {
+          timelineChildren.add(
+            _TrackingActivityRow(
+              event: events[eventIndex],
+              isCurrent: eventIndex == currentEventIndex,
+              eventKey: 'tracking-event-$index-$eventIndex',
+            ),
+          );
+        }
+      }
+    }
 
     return Scaffold(
       backgroundColor: _pageBackground,
@@ -1205,13 +1238,15 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
           children: [
             _TrackingSummaryCard(
               presentation: presentation,
-              stage: trackingStages[currentIndex],
-              totalSteps: trackingStages.length,
-              currentIndex: currentIndex,
-              updatedAt: stageTimes[currentIndex] ?? order.createdAt,
+              stage: journey.stages[journey.currentIndex],
+              totalSteps: journey.stages.length,
+              currentIndex: journey.currentIndex,
+              updatedAt: journey.lastUpdatedAt,
+              progressValue: journey.progressValue,
+              progressLabel: journey.progressLabel,
             ),
             const SizedBox(height: 24),
-            _TimelineSectionHeader(totalSteps: trackingStages.length),
+            _TimelineSectionHeader(totalSteps: journey.stages.length),
             const SizedBox(height: 12),
             Container(
               key: const ValueKey('tracking-timeline-card'),
@@ -1222,23 +1257,7 @@ class _TrackingUpdatesScreenState extends State<TrackingUpdatesScreen> {
                 radius: 20,
                 shadow: false,
               ),
-              child: Column(
-                children: List.generate(trackingStages.length, (index) {
-                  final stage = trackingStages[index];
-
-                  return _FullTimelineRow(
-                    stage: stage,
-                    stepNumber: index + 1,
-                    isCompleted: index < currentIndex,
-                    isCurrent: index == currentIndex,
-                    isLast: index == trackingStages.length - 1,
-                    time: stageTimes[index],
-                    events: stageEvents[index] ?? const [],
-                    isCancelled:
-                        presentation.isCancelled && index == currentIndex,
-                  );
-                }),
-              ),
+              child: Column(children: timelineChildren),
             ),
           ],
         ),
@@ -1254,6 +1273,8 @@ class _TrackingSummaryCard extends StatelessWidget {
     required this.totalSteps,
     required this.currentIndex,
     required this.updatedAt,
+    this.progressValue,
+    this.progressLabel,
   });
 
   final _OrderStatusPresentation presentation;
@@ -1261,6 +1282,8 @@ class _TrackingSummaryCard extends StatelessWidget {
   final int totalSteps;
   final int currentIndex;
   final DateTime updatedAt;
+  final double? progressValue;
+  final String? progressLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1276,9 +1299,8 @@ class _TrackingSummaryCard extends StatelessWidget {
         : isComplete
         ? _successSoft
         : _primarySoft;
-    final progress = presentation.isCancelled
-        ? 0.0
-        : (currentIndex + 1) / totalSteps;
+    final progress = progressValue ??
+        (presentation.isCancelled ? 0.0 : (currentIndex + 1) / totalSteps);
     final stateLabel = presentation.isCancelled
         ? 'CANCELLED'
         : isComplete
@@ -1385,9 +1407,10 @@ class _TrackingSummaryCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  presentation.isCancelled
-                      ? 'Closed'
-                      : '${currentIndex + 1} of $totalSteps steps',
+                  progressLabel ??
+                      (presentation.isCancelled
+                          ? 'Closed'
+                          : '${currentIndex + 1} of $totalSteps milestones'),
                   style: TextStyle(
                     color: presentation.isCancelled ? _danger : _muted,
                     fontSize: 11.5,
@@ -1461,7 +1484,7 @@ class _TimelineSectionHeader extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Completed steps, current activity and what comes next.',
+                  'Key milestones, with extra updates shown as they happen.',
                   style: TextStyle(
                     color: _muted,
                     fontSize: 11.5,
@@ -1481,7 +1504,7 @@ class _TimelineSectionHeader extends StatelessWidget {
               border: Border.all(color: _border),
             ),
             child: Text(
-              '$totalSteps steps',
+              '$totalSteps milestones',
               style: const TextStyle(
                 color: _text,
                 fontSize: 10.8,
@@ -1681,6 +1704,128 @@ class _FullTimelineRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TrackingActivityRow extends StatelessWidget {
+  const _TrackingActivityRow({
+    required this.event,
+    required this.isCurrent,
+    required this.eventKey,
+  });
+
+  final _TrackingEvent event;
+  final bool isCurrent;
+  final String eventKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasMessage = event.message.isNotEmpty &&
+        event.message.toLowerCase() != event.title.toLowerCase();
+
+    return Semantics(
+      container: true,
+      label: '${event.title}${hasMessage ? '. ${event.message}' : ''}${isCurrent ? '. Current update' : ''}',
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Center(
+              child: Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(top: 14),
+                decoration: BoxDecoration(
+                  color: isCurrent ? _primary : const Color(0xFFB8C4D3),
+                  shape: BoxShape.circle,
+                  border: isCurrent
+                      ? Border.all(color: _primarySoft, width: 2)
+                      : null,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              key: isCurrent
+                  ? const ValueKey('tracking-current-stage')
+                  : ValueKey(eventKey),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
+              decoration: isCurrent
+                  ? BoxDecoration(
+                      color: _primarySoft.withValues(alpha: .52),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: _primaryOutline),
+                    )
+                  : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          event.title,
+                          style: TextStyle(
+                            color: isCurrent ? _ink : _text,
+                            fontSize: 12.8,
+                            height: 1.25,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (isCurrent) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _primary.withValues(alpha: .10),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: const Text(
+                            'CURRENT',
+                            style: TextStyle(
+                              color: _primary,
+                              fontSize: 8.5,
+                              height: 1.1,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (hasMessage) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      event.message,
+                      style: const TextStyle(
+                        color: _muted,
+                        fontSize: 11.2,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                  if (event.time != null) ...[
+                    const SizedBox(height: 6),
+                    _TimelineTimeLabel(time: event.time!),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -3423,10 +3568,330 @@ List<_TrackingStage> _trackingStagesFor(Order order) {
 }
 
 class _TrackingEvent {
-  const _TrackingEvent({required this.message, required this.time});
+  const _TrackingEvent({
+    required this.title,
+    required this.status,
+    required this.message,
+    required this.time,
+  });
 
+  final String title;
+  final String status;
   final String message;
   final DateTime? time;
+}
+
+class _TrackingPlacement {
+  const _TrackingPlacement({
+    this.milestoneIndex,
+    this.gapIndex,
+    required this.progressMilestoneIndex,
+  });
+
+  final int? milestoneIndex;
+  final int? gapIndex;
+  final int progressMilestoneIndex;
+}
+
+class _TrackingJourney {
+  const _TrackingJourney({
+    required this.stages,
+    required this.currentIndex,
+    required this.currentGap,
+    required this.currentStatus,
+    required this.eventsByGap,
+    required this.stageTimes,
+    required this.lastUpdatedAt,
+    required this.progressValue,
+    required this.progressLabel,
+  });
+
+  final List<_TrackingStage> stages;
+  final int currentIndex;
+  final int? currentGap;
+  final String currentStatus;
+  final Map<int, List<_TrackingEvent>> eventsByGap;
+  final Map<int, DateTime> stageTimes;
+  final DateTime lastUpdatedAt;
+  final double progressValue;
+  final String progressLabel;
+
+  bool isMilestoneCompleted(int index) {
+    if (currentGap != null) return index <= currentIndex;
+    return index < currentIndex;
+  }
+}
+
+List<_TrackingStage> _trackingJourneyStagesFor(
+  Order order, {
+  required bool isScheduled,
+}) {
+  final scheduledTitle = order.isLabVisit
+      ? 'Lab appointment scheduled'
+      : 'Collection scheduled';
+  final scheduledDescription = isScheduled
+      ? order.isLabVisit
+            ? 'Your selected lab appointment is confirmed.'
+            : 'Your selected collection slot is confirmed.'
+      : 'Your booking is being prepared. We’ll confirm the collection slot once it is ready.';
+
+  return [
+    _TrackingStage(
+      title: scheduledTitle,
+      shortTitle: 'Scheduled',
+      description: scheduledDescription,
+      futureDescription: 'Your appointment details will appear here once confirmed.',
+      glyph: TestifiedGlyphType.calendar,
+    ),
+    const _TrackingStage(
+      title: 'Sample collected',
+      shortTitle: 'Collected',
+      description: 'Your sample has been collected successfully.',
+      futureDescription: 'This step will update when the collection is complete.',
+      glyph: TestifiedGlyphType.collection,
+    ),
+    const _TrackingStage(
+      title: 'Sample processed',
+      shortTitle: 'Processed',
+      description: 'The diagnostic lab has completed processing your sample.',
+      futureDescription: 'The lab will update this step when testing is complete.',
+      glyph: TestifiedGlyphType.science,
+    ),
+    const _TrackingStage(
+      title: 'Report delivered',
+      shortTitle: 'Delivered',
+      description: 'Your diagnostic report has been delivered successfully.',
+      futureDescription: 'Your report will appear here after delivery.',
+      glyph: TestifiedGlyphType.verified,
+    ),
+  ];
+}
+
+_TrackingPlacement? _trackingPlacementForStatus(String rawStatus) {
+  switch (_normalizeStatus(rawStatus)) {
+    case 'booking_confirmed':
+    case 'confirmed':
+      return const _TrackingPlacement(
+        milestoneIndex: 0,
+        progressMilestoneIndex: 0,
+      );
+
+    case 'assigned':
+    case 'assigned_agent':
+    case 'agent_assigned':
+    case 'collection_agent_assigned':
+    case 'agent_out_for_collection':
+    case 'out_for_collection':
+    case 'executive_on_the_way':
+      return const _TrackingPlacement(
+        gapIndex: 0,
+        progressMilestoneIndex: 0,
+      );
+
+    case 'sample_collected':
+    case 'collected':
+      return const _TrackingPlacement(
+        milestoneIndex: 1,
+        progressMilestoneIndex: 1,
+      );
+
+    case 'sample_out_for_testing':
+    case 'sample_in_transit':
+    case 'sample_received_at_lab':
+    case 'sample_processing':
+    case 'sample_testing':
+    case 'testing':
+    case 'lab_testing':
+      return const _TrackingPlacement(
+        gapIndex: 1,
+        progressMilestoneIndex: 1,
+      );
+
+    case 'sample_processed':
+      return const _TrackingPlacement(
+        milestoneIndex: 2,
+        progressMilestoneIndex: 2,
+      );
+
+    case 'report_preparing':
+    case 'report_in_making':
+    case 'report_ready':
+    case 'reports_ready':
+    case 'report_out_for_delivery':
+      return const _TrackingPlacement(
+        gapIndex: 2,
+        progressMilestoneIndex: 2,
+      );
+
+    case 'report_delivered':
+    case 'completed':
+      return const _TrackingPlacement(
+        milestoneIndex: 3,
+        progressMilestoneIndex: 3,
+      );
+
+    default:
+      return null;
+  }
+}
+
+String? _trackingActivityTitle(String rawStatus) {
+  switch (_normalizeStatus(rawStatus)) {
+    case 'assigned':
+    case 'assigned_agent':
+    case 'agent_assigned':
+    case 'collection_agent_assigned':
+      return 'Agent assigned';
+    case 'agent_out_for_collection':
+    case 'out_for_collection':
+    case 'executive_on_the_way':
+      return 'Agent on the way';
+    case 'sample_out_for_testing':
+    case 'sample_in_transit':
+      return 'Sample in transit to lab';
+    case 'sample_received_at_lab':
+      return 'Sample received at lab';
+    case 'sample_processing':
+    case 'sample_testing':
+    case 'testing':
+    case 'lab_testing':
+      return 'Testing in progress';
+    case 'report_preparing':
+    case 'report_in_making':
+      return 'Report being prepared';
+    case 'report_ready':
+    case 'reports_ready':
+      return 'Report ready';
+    case 'report_out_for_delivery':
+      return 'Report on the way';
+    default:
+      return null;
+  }
+}
+
+_TrackingJourney _buildTrackingJourney(Order order) {
+  final currentStatus = _normalizeStatus(order.status);
+  final isCancelled = order.isCancelled;
+  final currentPlacement = _trackingPlacementForStatus(currentStatus);
+  final currentIndex = isCancelled
+      ? 0
+      : (currentPlacement?.progressMilestoneIndex ?? 0).clamp(0, 3);
+  final currentGap = isCancelled ? null : currentPlacement?.gapIndex;
+  final isScheduled = !isCancelled &&
+      (currentPlacement != null ||
+          order.timeline.any((entry) {
+            return _trackingPlacementForStatus(
+                  entry['status']?.toString() ?? '',
+                ) !=
+                null;
+          }));
+
+  final stages = _trackingJourneyStagesFor(
+    order,
+    isScheduled: isScheduled,
+  );
+  final eventsByGap = <int, List<_TrackingEvent>>{};
+  final stageTimes = <int, DateTime>{};
+  if (order.collectionSlotBookedAt != null) {
+    stageTimes[0] = order.collectionSlotBookedAt!;
+  } else if (order.userConfirmedAt != null) {
+    stageTimes[0] = order.userConfirmedAt!;
+  }
+
+  final timelineEntries = order.timeline
+      .map((entry) => Map<String, dynamic>.from(entry))
+      .toList();
+  final currentStatusIsRecorded = timelineEntries.any(
+    (entry) =>
+        _normalizeStatus(entry['status']?.toString() ?? '') == currentStatus,
+  );
+  if (currentStatus.isNotEmpty && !currentStatusIsRecorded) {
+    timelineEntries.add({
+      'status': currentStatus,
+      'message': '',
+      'timestamp': null,
+    });
+  }
+
+  timelineEntries.sort((a, b) {
+    final aTime = _parseTimelineTime(a['timestamp']);
+    final bTime = _parseTimelineTime(b['timestamp']);
+    if (aTime == null && bTime == null) return 0;
+    if (aTime == null) return 1;
+    if (bTime == null) return -1;
+    return aTime.compareTo(bTime);
+  });
+
+  DateTime? lastUpdatedAt;
+  for (final entry in timelineEntries) {
+    final status = _normalizeStatus(entry['status']?.toString() ?? '');
+    final placement = _trackingPlacementForStatus(status);
+    if (placement == null) continue;
+
+    final time = _parseTimelineTime(entry['timestamp']);
+    if (time != null &&
+        (lastUpdatedAt == null || time.isAfter(lastUpdatedAt))) {
+      lastUpdatedAt = time;
+    }
+
+    if (placement.milestoneIndex != null && time != null) {
+      stageTimes.putIfAbsent(placement.milestoneIndex!, () => time);
+    }
+
+    final gapIndex = placement.gapIndex;
+    if (gapIndex != null) {
+      final title = _trackingActivityTitle(status);
+      if (title == null) continue;
+      final message = entry['message']?.toString().trim() ?? '';
+      eventsByGap.putIfAbsent(gapIndex, () => <_TrackingEvent>[]);
+      eventsByGap[gapIndex]!.add(
+        _TrackingEvent(
+          title: title,
+          status: status,
+          message: message,
+          time: time,
+        ),
+      );
+
+      // The sample-processing milestone is complete once report preparation
+      // starts, even when the backend does not emit sample_processed.
+      if (gapIndex == 2 && time != null) {
+        stageTimes.putIfAbsent(2, () => time);
+      }
+    }
+  }
+
+  for (final events in eventsByGap.values) {
+    events.sort((a, b) {
+      if (a.time == null && b.time == null) return 0;
+      if (a.time == null) return 1;
+      if (b.time == null) return -1;
+      return a.time!.compareTo(b.time!);
+    });
+  }
+
+  final progressValue = isCancelled
+      ? 0.0
+      : isScheduled
+      ? (currentIndex + 1) / stages.length
+      : 0.0;
+  final progressLabel = isCancelled
+      ? 'Closed'
+      : !isScheduled
+      ? 'Not scheduled yet'
+      : '${currentIndex + 1} of ${stages.length} milestones';
+
+  return _TrackingJourney(
+    stages: stages,
+    currentIndex: currentIndex,
+    currentGap: currentGap,
+    currentStatus: currentStatus,
+    eventsByGap: eventsByGap,
+    stageTimes: stageTimes,
+    lastUpdatedAt: lastUpdatedAt ?? stageTimes[currentIndex] ?? order.createdAt,
+    progressValue: progressValue,
+    progressLabel: progressLabel,
+  );
 }
 
 class _OrderStatusPresentation {
@@ -3988,42 +4453,6 @@ Map<int, DateTime> _buildStageTimes(Order order) {
   }
 
   return stageTimes;
-}
-
-Map<int, List<_TrackingEvent>> _buildStageEvents(Order order) {
-  final events = <int, List<_TrackingEvent>>{};
-
-  for (final entry in order.timeline) {
-    final rawStatus = entry['status']?.toString() ?? '';
-    final message = entry['message']?.toString().trim() ?? '';
-    final time = _parseTimelineTime(entry['timestamp']);
-
-    if (rawStatus.isEmpty || _isRefundTimelineStatus(rawStatus)) {
-      continue;
-    }
-
-    final stageIndex = _presentationFor(
-      rawStatus,
-      directBooking: order.isDirectTestBooking,
-      labVisit: order.isLabVisit,
-    ).stageIndex;
-
-    events.putIfAbsent(stageIndex, () => <_TrackingEvent>[]);
-
-    events[stageIndex]!.add(_TrackingEvent(message: message, time: time));
-  }
-
-  for (final stageEvents in events.values) {
-    stageEvents.sort((a, b) {
-      if (a.time == null && b.time == null) return 0;
-      if (a.time == null) return 1;
-      if (b.time == null) return -1;
-
-      return a.time!.compareTo(b.time!);
-    });
-  }
-
-  return events;
 }
 
 bool _isRefundTimelineStatus(String value) {
