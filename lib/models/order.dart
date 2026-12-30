@@ -30,6 +30,7 @@ class Order {
   final DateTime? userConfirmedAt;
   final CollectionSlot? collectionSlot;
   final DateTime? collectionSlotBookedAt;
+  final String paymentTiming;
   final String paymentStatus;
   final String? paymentProvider;
   final DateTime? paidAt;
@@ -63,6 +64,7 @@ class Order {
     this.userConfirmedAt,
     this.collectionSlot,
     this.collectionSlotBookedAt,
+    this.paymentTiming = 'at_booking',
     this.paymentStatus = 'not_started',
     this.paymentProvider,
     this.paidAt,
@@ -99,6 +101,7 @@ class Order {
       userConfirmedAt: _parseDate(json['user_confirmed_at']),
       collectionSlot: CollectionSlot.fromOrderJson(json),
       collectionSlotBookedAt: _parseDate(json['collection_slot_booked_at']),
+      paymentTiming: _parsePaymentTiming(json['payment_timing']),
       paymentStatus: _parsePaymentStatus(json['payment_status']),
       paymentProvider: json['payment_provider']?.toString(),
       paidAt: _parseDate(json['paid_at']),
@@ -142,6 +145,7 @@ class Order {
       'collection_slot_booked_at': collectionSlotBookedAt == null
           ? null
           : AppTime.utcIsoString(collectionSlotBookedAt!),
+      'payment_timing': paymentTiming,
       'payment_status': paymentStatus,
       'payment_provider': paymentProvider,
       'paid_at': paidAt == null ? null : AppTime.utcIsoString(paidAt!),
@@ -177,6 +181,7 @@ class Order {
     DateTime? userConfirmedAt,
     CollectionSlot? collectionSlot,
     DateTime? collectionSlotBookedAt,
+    String? paymentTiming,
     String? paymentStatus,
     String? paymentProvider,
     DateTime? paidAt,
@@ -215,6 +220,7 @@ class Order {
       collectionSlot: collectionSlot ?? this.collectionSlot,
       collectionSlotBookedAt:
           collectionSlotBookedAt ?? this.collectionSlotBookedAt,
+      paymentTiming: paymentTiming ?? this.paymentTiming,
       paymentStatus: paymentStatus ?? this.paymentStatus,
       paymentProvider: paymentProvider ?? this.paymentProvider,
       paidAt: paidAt ?? this.paidAt,
@@ -272,6 +278,11 @@ class Order {
         .replaceAll(' ', '_');
   }
 
+  static String _parsePaymentTiming(dynamic value) {
+    final timing = value?.toString().trim().toLowerCase() ?? '';
+    return timing == 'at_report_delivery' ? 'at_report_delivery' : 'at_booking';
+  }
+
   static String _parsePaymentStatus(dynamic value) {
     final status = value
             ?.toString()
@@ -309,6 +320,15 @@ class Order {
               .replaceAll(' ', '_') ==
           'payment_pending' &&
       (paymentStatus == 'pending' || paymentStatus == 'failed');
+
+  bool get canPayOnlineNow {
+    if (requiresOnlinePayment) return true;
+    final normalizedStatus = _normalizedStatus(status);
+    return paymentTiming == 'at_report_delivery' &&
+        const <String>{'report_out_for_delivery', 'report_delivered'}
+            .contains(normalizedStatus) &&
+        const <String>{'not_started', 'failed'}.contains(paymentStatus);
+  }
 
   bool get isPaid =>
       (paymentStatus == 'paid' ||
