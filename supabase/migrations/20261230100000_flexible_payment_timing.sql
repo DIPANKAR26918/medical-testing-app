@@ -140,6 +140,29 @@ on public.orders
 for each row
 execute function private.enforce_payment_before_confirmation();
 
+create or replace function public.is_payment_gateway_enabled()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select coalesce(
+    (
+      select settings.enabled
+      from private.payment_gateway_settings as settings
+      where settings.singleton = true
+    ),
+    false
+  );
+$;
+
+revoke all on function public.is_payment_gateway_enabled()
+  from public, anon, authenticated;
+
+grant execute on function public.is_payment_gateway_enabled()
+  to service_role;
+
 create or replace function public.create_direct_test_booking_with_payment_timing(
   p_test_ids uuid[],
   p_collection_address_id uuid,
