@@ -155,7 +155,7 @@ as $$
 declare
   created_order public.orders;
 begin
-  if p_payment_timing not in ('at_booking', 'at_report_delivery') then
+  if coalesce(p_payment_timing, '') not in ('at_booking', 'at_report_delivery') then
     raise exception 'Choose a valid payment timing.'
       using errcode = '22023';
   end if;
@@ -229,7 +229,7 @@ as $$
 declare
   confirmed_order public.orders;
 begin
-  if p_payment_timing not in ('at_booking', 'at_report_delivery') then
+  if coalesce(p_payment_timing, '') not in ('at_booking', 'at_report_delivery') then
     raise exception 'Choose a valid payment timing.'
       using errcode = '22023';
   end if;
@@ -494,7 +494,7 @@ begin
   end if;
 
   if active_order.status not in ('report_out_for_delivery', 'report_delivered') then
-    raise exception 'Cash can be recorded only when the report is being delivered.'
+    raise exception 'Cash can be recorded only after the report has been marked as delivered.'
       using errcode = 'P0001';
   end if;
 
@@ -542,4 +542,4 @@ grant execute on function public.collect_order_cash_payment(bigint)
 comment on column public.orders.payment_timing is
   'Customer-selected settlement timing: at booking or when the home-collection report is delivered.';
 comment on function public.collect_order_cash_payment(bigint) is
-  'Allows the assigned verified agent to record cash only at report delivery and only when no Razorpay attempt is active.';
+  'Allows the assigned verified agent to record cash after report delivery and only when no Razorpay attempt is active.';
