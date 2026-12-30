@@ -264,7 +264,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('direct tracking never shows prescription review steps', (
+  testWidgets('tracking starts with four milestones and hides future substeps', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -278,43 +278,102 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
+    expect(find.text('4 milestones'), findsOneWidget);
     expect(find.text('Collection scheduled'), findsWidgets);
-    expect(find.text('Agent assigned'), findsWidgets);
-    expect(find.text('Agent on the way'), findsOneWidget);
-    expect(find.text('Sample at lab'), findsOneWidget);
+    expect(find.text('Sample collected'), findsOneWidget);
+    expect(find.text('Sample processed'), findsOneWidget);
     expect(find.text('Report delivered'), findsOneWidget);
-    expect(find.text('Prescription received'), findsNothing);
-    expect(find.text('Medical review'), findsNothing);
-    expect(find.text('Your approval'), findsNothing);
+    expect(find.text('Agent assigned'), findsNothing);
+    expect(find.text('Agent on the way'), findsNothing);
+    expect(find.text('Sample received at lab'), findsNothing);
+    expect(find.text('Testing in progress'), findsNothing);
+    expect(find.text('Report ready'), findsNothing);
+    expect(find.text('Report on the way'), findsNothing);
 
-    expect(
-      find.byKey(const ValueKey('tracking-summary-card')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('tracking-timeline-card')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('tracking-current-stage')),
-      findsOneWidget,
-    );
-    expect(find.text('CURRENT STATUS'), findsOneWidget);
-    expect(find.text('Booking progress'), findsOneWidget);
-    expect(find.text('Booking timeline'), findsOneWidget);
-    expect(find.text('9 steps'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
-    final summaryTop = tester
-        .getTopLeft(find.byKey(const ValueKey('tracking-summary-card')))
-        .dy;
-    final timelineHeadingTop = tester.getTopLeft(
-      find.text('Booking timeline'),
-    ).dy;
-    final currentStageTop = tester
-        .getTopLeft(find.byKey(const ValueKey('tracking-current-stage')))
-        .dy;
-    expect(summaryTop, lessThan(timelineHeadingTop));
-    expect(timelineHeadingTop, lessThan(currentStageTop));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('tracking reveals executed substeps between the four milestones', (
+    tester,
+  ) async {
+    final order = _directOrder().copyWith(
+      status: 'sample_processing',
+      timeline: [
+        {
+          'status': 'confirmed',
+          'timestamp': '2026-07-28T05:12:00Z',
+          'message': 'Your collection slot is confirmed.',
+        },
+        {
+          'status': 'agent_assigned',
+          'timestamp': '2026-07-28T05:25:00Z',
+          'message': 'A verified agent has accepted your booking.',
+        },
+        {
+          'status': 'agent_out_for_collection',
+          'timestamp': '2026-07-28T06:00:00Z',
+          'message': 'Your collection agent has left for your selected location.',
+        },
+        {
+          'status': 'sample_collected',
+          'timestamp': '2026-07-28T06:40:00Z',
+          'message': 'Your sample has been collected successfully.',
+        },
+        {
+          'status': 'sample_in_transit',
+          'timestamp': '2026-07-28T06:50:00Z',
+          'message': 'Your sample is being transported to the diagnostic lab.',
+        },
+        {
+          'status': 'sample_received_at_lab',
+          'timestamp': '2026-07-28T07:20:00Z',
+          'message': 'Your sample has reached the diagnostic lab.',
+        },
+        {
+          'status': 'sample_processing',
+          'timestamp': '2026-07-28T07:30:00Z',
+          'message': 'The lab is processing your sample.',
+        },
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.getLightTheme(),
+        home: TrackingUpdatesScreen(order: order, liveUpdates: false),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(find.text('4 milestones'), findsOneWidget);
+    expect(find.text('Agent assigned'), findsOneWidget);
+    expect(find.text('Agent on the way'), findsOneWidget);
+    expect(find.text('Sample in transit to lab'), findsOneWidget);
+    expect(find.text('Sample received at lab'), findsOneWidget);
+    expect(find.text('Testing in progress'), findsOneWidget);
+    expect(find.text('Report ready'), findsNothing);
+    expect(find.text('Report on the way'), findsNothing);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+
+    final scheduledY = tester.getTopLeft(find.text('Collection scheduled').last).dy;
+    final assignedY = tester.getTopLeft(find.text('Agent assigned')).dy;
+    final onWayY = tester.getTopLeft(find.text('Agent on the way')).dy;
+    final collectedY = tester.getTopLeft(find.text('Sample collected')).dy;
+    final inTransitY = tester.getTopLeft(find.text('Sample in transit to lab')).dy;
+    final receivedY = tester.getTopLeft(find.text('Sample received at lab')).dy;
+    final processingY = tester.getTopLeft(find.text('Testing in progress')).dy;
+    final processedY = tester.getTopLeft(find.text('Sample processed')).dy;
+
+    expect(scheduledY, lessThan(assignedY));
+    expect(assignedY, lessThan(onWayY));
+    expect(onWayY, lessThan(collectedY));
+    expect(collectedY, lessThan(inTransitY));
+    expect(inTransitY, lessThan(receivedY));
+    expect(receivedY, lessThan(processingY));
+    expect(processingY, lessThan(processedY));
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -335,7 +394,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
 
     expect(find.text('COMPLETED'), findsOneWidget);
-    expect(find.text('9 of 9 steps'), findsOneWidget);
+    expect(find.text('4 of 4 milestones'), findsOneWidget);
     expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
 
     await tester.pumpWidget(
@@ -361,12 +420,34 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('lab appointment tracking skips home collection stages', (
+  testWidgets('lab appointment tracking keeps the four relevant milestones', (
     tester,
   ) async {
     final labOrder = _directOrder().copyWith(
       fulfillmentMode: 'lab_visit',
-      status: 'assigned',
+      status: 'sample_processing',
+      timeline: [
+        {
+          'status': 'confirmed',
+          'timestamp': '2026-07-28T05:12:00Z',
+          'message': 'Your lab appointment is confirmed.',
+        },
+        {
+          'status': 'assigned',
+          'timestamp': '2026-07-28T05:25:00Z',
+          'message': 'A verified agent has accepted your appointment.',
+        },
+        {
+          'status': 'sample_received_at_lab',
+          'timestamp': '2026-07-28T06:00:00Z',
+          'message': 'The diagnostic lab has received your sample.',
+        },
+        {
+          'status': 'sample_processing',
+          'timestamp': '2026-07-28T06:10:00Z',
+          'message': 'The lab is processing your sample.',
+        },
+      ],
     );
 
     await tester.pumpWidget(
@@ -380,11 +461,16 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
 
+    expect(find.text('4 milestones'), findsOneWidget);
     expect(find.text('Lab appointment scheduled'), findsOneWidget);
-    expect(find.text('Agent assigned'), findsWidgets);
-    expect(find.text('Sample at lab'), findsOneWidget);
-    expect(find.text('Agent on the way'), findsNothing);
+    expect(find.text('Agent assigned'), findsOneWidget);
+    expect(find.text('Sample received at lab'), findsOneWidget);
+    expect(find.text('Testing in progress'), findsOneWidget);
     expect(find.text('Sample collected'), findsNothing);
+    expect(find.text('Agent on the way'), findsNothing);
+    expect(find.text('Collection scheduled'), findsNothing);
+    expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
