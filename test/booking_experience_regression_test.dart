@@ -141,6 +141,8 @@ void main() {
     expect(find.text('Sample collection slot'), findsOneWidget);
     expect(find.text('Collection address'), findsOneWidget);
     expect(find.text('Booking progress'), findsNothing);
+    expect(find.textContaining('Step 1 of'), findsNothing);
+    expect(find.textContaining('Next:'), findsNothing);
     expect(find.text('Pickup is scheduled for this address.'), findsNothing);
     expect(
       find.byKey(const ValueKey('booked-tests-card')),
@@ -216,7 +218,7 @@ void main() {
     expect(find.text('Sample collection slot'), findsOneWidget);
     expect(find.text('Choose'), findsOneWidget);
     expect(
-      find.text('Choose a day and a two-hour collection window.'),
+      find.text('Choose an appointment slot to continue.'),
       findsOneWidget,
     );
     expect(find.text('Collection address'), findsOneWidget);
@@ -246,7 +248,7 @@ void main() {
 
     expect(find.text('Order status'), findsOneWidget);
     expect(find.text('Payment needed to confirm'), findsOneWidget);
-    expect(find.text('After payment: booking confirmed'), findsOneWidget);
+    expect(find.text('After payment: booking confirmed'), findsNothing);
     expect(find.text('Payment required'), findsNothing);
     expect(find.text('Complete payment'), findsNothing);
     expect(find.text('Pay securely'), findsOneWidget);

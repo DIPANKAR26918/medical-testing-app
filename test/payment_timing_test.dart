@@ -115,6 +115,16 @@ void main() {
         expect(collectionCard, findsOneWidget);
         expect(paymentCard, findsOneWidget);
         expect(bookingCard, findsOneWidget);
+        for (var index = 0; index < 6; index++) {
+          expect(
+            find.byKey(ValueKey('order-details-section-$index')),
+            findsOneWidget,
+          );
+        }
+        expect(
+          find.byKey(const ValueKey('order-details-section-6')),
+          findsNothing,
+        );
 
         // Fulfillment mode lives under Collection details, not repeated on tests.
         expect(find.text('Home sample collection'), findsNothing);
@@ -154,6 +164,40 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('keeps available patient demographics when the name is absent', (
+      tester,
+    ) async {
+      final booking = Order(
+        orderId: '88',
+        userId: 'patient-id',
+        prescriptionImagePath: '',
+        bookingSource: 'direct_test',
+        status: 'confirmed',
+        testList: const ['CBC'],
+        price: 499,
+        patientAge: 34,
+        patientGender: 'Female',
+        patientPhoneNumber: '+919876543210',
+        timeline: const [],
+        createdAt: DateTime.utc(2026, 12, 30, 10),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.getLightTheme(),
+          home: OrderDetailsScreen(order: booking, liveUpdates: false),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(find.text('Booking details'), findsOneWidget);
+      expect(find.text('34 yrs, Female'), findsOneWidget);
+      expect(find.text('+919876543210'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
 
     testWidgets('shows cash receipt inside payment details when paid', (
       tester,
