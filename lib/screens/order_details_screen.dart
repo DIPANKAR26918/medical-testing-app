@@ -1312,8 +1312,8 @@ class _TrackingSummaryCard extends StatelessWidget {
       label: presentation.isCancelled
           ? '${presentation.title}. Booking closed.'
           : isComplete
-          ? '${presentation.title}. All $totalSteps steps completed.'
-          : '${presentation.title}. Step ${currentIndex + 1} of $totalSteps.',
+          ? '${presentation.title}. All $totalSteps milestones completed.'
+          : '${presentation.title}. Milestone ${currentIndex + 1} of $totalSteps.',
       child: Container(
         key: const ValueKey('tracking-summary-card'),
         width: double.infinity,
@@ -3643,12 +3643,18 @@ List<_TrackingStage> _trackingJourneyStagesFor(
       futureDescription: 'Your appointment details will appear here once confirmed.',
       glyph: TestifiedGlyphType.calendar,
     ),
-    const _TrackingStage(
-      title: 'Sample collected',
-      shortTitle: 'Collected',
-      description: 'Your sample has been collected successfully.',
-      futureDescription: 'This step will update when the collection is complete.',
-      glyph: TestifiedGlyphType.collection,
+    _TrackingStage(
+      title: order.isLabVisit ? 'Sample received at lab' : 'Sample collected',
+      shortTitle: order.isLabVisit ? 'Received' : 'Collected',
+      description: order.isLabVisit
+          ? 'The diagnostic lab has received your sample.'
+          : 'Your sample has been collected successfully.',
+      futureDescription: order.isLabVisit
+          ? 'This step will update when the lab receives your sample.'
+          : 'This step will update when the collection is complete.',
+      glyph: order.isLabVisit
+          ? TestifiedGlyphType.labBuilding
+          : TestifiedGlyphType.collection,
     ),
     const _TrackingStage(
       title: 'Sample processed',
@@ -3667,7 +3673,10 @@ List<_TrackingStage> _trackingJourneyStagesFor(
   ];
 }
 
-_TrackingPlacement? _trackingPlacementForStatus(String rawStatus) {
+_TrackingPlacement? _trackingPlacementForStatus(
+  String rawStatus, {
+  bool labVisit = false,
+}) {
   switch (_normalizeStatus(rawStatus)) {
     case 'booking_confirmed':
     case 'confirmed':
@@ -3695,9 +3704,19 @@ _TrackingPlacement? _trackingPlacementForStatus(String rawStatus) {
         progressMilestoneIndex: 1,
       );
 
+    case 'sample_received_at_lab':
+      return labVisit
+          ? const _TrackingPlacement(
+              milestoneIndex: 1,
+              progressMilestoneIndex: 1,
+            )
+          : const _TrackingPlacement(
+              gapIndex: 1,
+              progressMilestoneIndex: 1,
+            );
+
     case 'sample_out_for_testing':
     case 'sample_in_transit':
-    case 'sample_received_at_lab':
     case 'sample_processing':
     case 'sample_testing':
     case 'testing':
@@ -3772,7 +3791,7 @@ String? _trackingActivityTitle(String rawStatus) {
 _TrackingJourney _buildTrackingJourney(Order order) {
   final currentStatus = _normalizeStatus(order.status);
   final isCancelled = order.isCancelled;
-  final currentPlacement = _trackingPlacementForStatus(currentStatus);
+  final currentPlacement = _trackingPlacementForStatus(currentStatus, labVisit: order.isLabVisit);
   final currentIndex = isCancelled
       ? 0
       : (currentPlacement?.progressMilestoneIndex ?? 0).clamp(0, 3);
@@ -3782,6 +3801,7 @@ _TrackingJourney _buildTrackingJourney(Order order) {
           order.timeline.any((entry) {
             return _trackingPlacementForStatus(
                   entry['status']?.toString() ?? '',
+                  labVisit: order.isLabVisit,
                 ) !=
                 null;
           }));
@@ -3825,7 +3845,7 @@ _TrackingJourney _buildTrackingJourney(Order order) {
   DateTime? lastUpdatedAt;
   for (final entry in timelineEntries) {
     final status = _normalizeStatus(entry['status']?.toString() ?? '');
-    final placement = _trackingPlacementForStatus(status);
+    final placement = _trackingPlacementForStatus(status, labVisit: order.isLabVisit);
     if (placement == null) continue;
 
     final time = _parseTimelineTime(entry['timestamp']);
