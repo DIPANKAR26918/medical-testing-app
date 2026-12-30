@@ -115,6 +115,16 @@ void main() {
         expect(collectionCard, findsOneWidget);
         expect(paymentCard, findsOneWidget);
         expect(bookingCard, findsOneWidget);
+        for (var index = 0; index < 5; index++) {
+          expect(
+            find.byKey(ValueKey('order-details-section-$index')),
+            findsOneWidget,
+          );
+        }
+        expect(
+          find.byKey(const ValueKey('order-details-section-5')),
+          findsNothing,
+        );
 
         // Fulfillment mode lives under Collection details, not repeated on tests.
         expect(find.text('Home sample collection'), findsNothing);
