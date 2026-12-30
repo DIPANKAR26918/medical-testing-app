@@ -3791,10 +3791,13 @@ String? _trackingActivityTitle(String rawStatus) {
 _TrackingJourney _buildTrackingJourney(Order order) {
   final currentStatus = _normalizeStatus(order.status);
   final isCancelled = order.isCancelled;
-  final currentPlacement = _trackingPlacementForStatus(currentStatus, labVisit: order.isLabVisit);
+  final currentPlacement = _trackingPlacementForStatus(
+    currentStatus,
+    labVisit: order.isLabVisit,
+  );
   final currentIndex = isCancelled
       ? 0
-      : (currentPlacement?.progressMilestoneIndex ?? 0).clamp(0, 3);
+      : (currentPlacement?.progressMilestoneIndex ?? 0).clamp(0, 3).toInt();
   final currentGap = isCancelled ? null : currentPlacement?.gapIndex;
   final isScheduled = !isCancelled &&
       (currentPlacement != null ||
@@ -3845,7 +3848,10 @@ _TrackingJourney _buildTrackingJourney(Order order) {
   DateTime? lastUpdatedAt;
   for (final entry in timelineEntries) {
     final status = _normalizeStatus(entry['status']?.toString() ?? '');
-    final placement = _trackingPlacementForStatus(status, labVisit: order.isLabVisit);
+    final placement = _trackingPlacementForStatus(
+      status,
+      labVisit: order.isLabVisit,
+    );
     if (placement == null) continue;
 
     final time = _parseTimelineTime(entry['timestamp']);
