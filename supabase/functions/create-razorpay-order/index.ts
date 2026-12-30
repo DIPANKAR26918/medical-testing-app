@@ -225,10 +225,13 @@ Deno.serve(async (request: Request) => {
       );
     }
 
-    if (!reservedData || typeof reservedData !== "object") {
+    const reservedRow = Array.isArray(reservedData)
+      ? reservedData[0]
+      : reservedData;
+    if (!reservedRow || typeof reservedRow !== "object") {
       throw new Error("payment_attempt_reservation_returned_no_row");
     }
-    const reservedAttempt = reservedData as PaymentAttemptRow;
+    const reservedAttempt = reservedRow as PaymentAttemptRow;
 
     const providerOrder = await razorpayRequest<RazorpayOrder>("/orders", {
       method: "POST",
