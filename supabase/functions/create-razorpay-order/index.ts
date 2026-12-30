@@ -261,7 +261,7 @@ Deno.serve(async (request: Request) => {
         status: "created",
         updated_at: new Date().toISOString(),
       })
-      .eq("id", attemptId)
+      .eq("id", reservedAttempt.id)
       .eq("status", "creating")
       .select(
         "id,provider_order_id,amount_paise,currency,status,receipt,updated_at",
