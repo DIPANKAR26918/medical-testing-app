@@ -146,7 +146,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select coalesce(
     (
       select settings.enabled
@@ -155,7 +155,7 @@ as $
     ),
     false
   );
-$;
+$$;
 
 revoke all on function public.is_payment_gateway_enabled()
   from public, anon, authenticated;
@@ -174,7 +174,7 @@ returns public.payment_attempts
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   locked_order public.orders;
   reserved_attempt public.payment_attempts;
@@ -278,7 +278,7 @@ begin
 
   return reserved_attempt;
 end;
-$;
+$$;
 
 revoke all on function public.reserve_razorpay_payment_attempt(
   bigint, uuid, uuid, text, bigint
