@@ -68,7 +68,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       _normalizeStatus(order.status) == 'awaiting_user_approval';
   bool get _isAwaitingPayment =>
       _normalizeStatus(order.status) == 'payment_pending';
-  bool get _canPayNow => order.requiresOnlinePayment;
+  bool get _canPayNow => order.canPayOnlineNow;
 
   @override
   void initState() {
@@ -233,7 +233,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             content: Text(
               paidOrder.isCancelled
                   ? 'This booking was cancelled. Any captured payment is being refunded.'
-                  : 'Payment verified. Your booking is confirmed.',
+                  : 'Payment verified successfully.',
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -440,6 +440,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (order.price > 0 && order.paymentStatus != 'not_required') ...[
+                _PaymentTimingStatusCard(order: order),
+                const SizedBox(height: 16),
+              ],
+
               if (!waitingForDirectSlot) ...[
                 const _SectionTitle(title: 'Order status'),
                 const SizedBox(height: 10),
@@ -734,6 +739,63 @@ class _CancellationRefundStatus extends StatelessWidget {
   }
 }
 
+class _PaymentTimingStatusCard extends StatelessWidget {
+  const _PaymentTimingStatusCard({required this.order});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPaid = order.isPaid;
+    final isDeferred = order.paymentTiming == 'at_report_delivery';
+    final title = switch ((isPaid, isDeferred, order.paymentProvider)) {
+      (true, true, 'cash') => 'Paid in cash at report delivery',
+      (true, true, _) => 'Paid online at report delivery',
+      (true, false, _) => 'Paid at booking',
+      (false, true, _) => 'Pay when the report arrives',
+      _ => 'Payment at booking',
+    };
+    final description = isPaid
+        ? 'Payment of ₹${order.price.toStringAsFixed(0)} has been recorded.'
+        : isDeferred
+        ? '₹${order.price.toStringAsFixed(0)} is due. Your agent has been informed. Pay in cash to the agent or online from this screen when the report is out for delivery.'
+        : 'Your payment is due to confirm this booking.';
+    final icon = isPaid
+        ? Icons.check_circle_outline_rounded
+        : isDeferred
+        ? Icons.delivery_dining_outlined
+        : Icons.lock_outline_rounded;
+    final tone = isPaid ? _success : _primary;
+    final background = isPaid ? _successSoft : _primarySoft;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: isPaid ? _successLine : _primaryOutline),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: tone, size: 23),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(description, style: const TextStyle(color: _text, fontSize: 11.8, height: 1.42, fontWeight: FontWeight.w500)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 class _PaymentRefundCard extends StatelessWidget {
   const _PaymentRefundCard({required this.order});
 

@@ -14,6 +14,7 @@ class DirectBookingService {
     required Iterable<MedicalTest> tests,
     required CollectionSlot collectionSlot,
     String? collectionAddressId,
+    String paymentTiming = 'at_booking',
   }) async {
     final selectedTests = tests.toList(growable: false);
     final testIds = selectedTests
@@ -47,7 +48,7 @@ class DirectBookingService {
 
     try {
       final response = await _client.rpc(
-        'create_direct_test_booking',
+        'create_direct_test_booking_with_payment_timing',
         params: <String, dynamic>{
           'p_test_ids': testIds,
           'p_collection_address_id':
@@ -55,6 +56,7 @@ class DirectBookingService {
                   ? null
                   : normalizedAddressId,
           ...collectionSlot.toRpcParams(),
+          'p_payment_timing': paymentTiming,
         },
       );
 

@@ -146,9 +146,9 @@ class PaymentService {
       );
     }
 
-    // The migration ships behind a server-side rollout switch. Orders remain
-    // immediately confirmed until that switch is enabled.
-    if (!order.requiresOnlinePayment) return order;
+    // Booking payments use the existing payment-pending state. Deferred
+    // payments become payable only after the report is out for delivery.
+    if (!order.canPayOnlineNow) return order;
 
     if (!isCheckoutSupported) {
       throw const PaymentException(

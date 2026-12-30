@@ -20,6 +20,7 @@ type BookingRow = {
   status: string;
   price: number | string;
   payment_status: string;
+  payment_timing: string;
   patient_name?: string | null;
   patient_phone_number?: string | null;
   test_list?: string[] | null;
@@ -97,22 +98,33 @@ Deno.serve(async (request: Request) => {
     const order = data as BookingRow | null;
     if (!order) return jsonResponse({ error: "booking_not_found" }, 404);
 
-    if (
-      ["paid", "partially_refunded", "refunded"].includes(
-        order.payment_status,
-      ) &&
-      order.status === "confirmed"
-    ) {
+    if (["paid", "partially_refunded", "refunded"].includes(
+      order.payment_status,
+    )) {
       return jsonResponse({
         already_paid: true,
         booking_order_id: order.id,
         order,
       });
     }
-    if (
-      order.status !== "payment_pending" ||
-      !["pending", "failed"].includes(order.payment_status)
-    ) {
+    const { data: gatewayEnabled, error: gatewayError } = await admin.rpc(
+      "is_payment_gateway_enabled",
+    );
+    if (gatewayError) {
+      throw new Error(`payment_gateway_check_failed:${gatewayError.code}`);
+    }
+    if (gatewayEnabled !== true) {
+      return jsonResponse({ error: "payment_gateway_disabled" }, 503);
+    }
+
+    const bookingPaymentDue = order.status === "payment_pending" &&
+      ["pending", "failed"].includes(order.payment_status);
+    const reportDeliveryPaymentDue =
+      order.payment_timing === "at_report_delivery" &&
+      ["report_out_for_delivery", "report_delivered"].includes(order.status) &&
+      ["not_started", "failed"].includes(order.payment_status);
+
+    if (!bookingPaymentDue && !reportDeliveryPaymentDue) {
       return jsonResponse({ error: "booking_not_awaiting_payment" }, 409);
     }
 
@@ -184,21 +196,16 @@ Deno.serve(async (request: Request) => {
     attemptId = crypto.randomUUID();
     const compactAttemptId = attemptId.replaceAll("-", "").slice(0, 16);
     const receipt = `tf_${order.id}_${compactAttemptId}`.slice(0, 40);
-    const { data: reservedData, error: reserveError } = await admin
-      .from("payment_attempts")
-      .insert({
-        id: attemptId,
-        order_id: order.id,
-        user_id: user.id,
-        receipt,
-        amount_paise: amountPaise,
-        currency: "INR",
-        status: "creating",
-      })
-      .select(
-        "id,provider_order_id,amount_paise,currency,status,receipt,updated_at",
-      )
-      .single();
+    const { data: reservedData, error: reserveError } = await admin.rpc(
+      "reserve_razorpay_payment_attempt",
+      {
+        p_order_id: order.id,
+        p_user_id: user.id,
+        p_attempt_id: attemptId,
+        p_receipt: receipt,
+        p_amount_paise: amountPaise,
+      },
+    );
 
     if (reserveError) {
       if (reserveError.code === "23505") {
@@ -207,10 +214,24 @@ Deno.serve(async (request: Request) => {
           409,
         );
       }
+      if (reserveError.code === "55000") {
+        return jsonResponse({ error: "payment_gateway_disabled" }, 503);
+      }
+      if (["P0001", "P0002", "22023"].includes(reserveError.code)) {
+        return jsonResponse({ error: "booking_not_awaiting_payment" }, 409);
+      }
       throw new Error(
         `payment_attempt_reservation_failed:${reserveError.code}`,
       );
     }
+
+    const reservedRow = Array.isArray(reservedData)
+      ? reservedData[0]
+      : reservedData;
+    if (!reservedRow || typeof reservedRow !== "object") {
+      throw new Error("payment_attempt_reservation_returned_no_row");
+    }
+    const reservedAttempt = reservedRow as PaymentAttemptRow;
 
     const providerOrder = await razorpayRequest<RazorpayOrder>("/orders", {
       method: "POST",
@@ -243,7 +264,7 @@ Deno.serve(async (request: Request) => {
         status: "created",
         updated_at: new Date().toISOString(),
       })
-      .eq("id", attemptId)
+      .eq("id", reservedAttempt.id)
       .eq("status", "creating")
       .select(
         "id,provider_order_id,amount_paise,currency,status,receipt,updated_at",

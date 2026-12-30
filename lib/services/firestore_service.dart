@@ -101,15 +101,17 @@ class FirestoreService {
   Future<Order> confirmPrescriptionBooking(
     String orderId,
     Iterable<String> selectedTestIds,
-    CollectionSlot collectionSlot,
-  ) async {
+    CollectionSlot collectionSlot, {
+    String paymentTiming = 'at_booking',
+  }) async {
     try {
       final response = await _supabase.rpc(
-        'confirm_prescription_booking',
+        'confirm_prescription_booking_with_payment_timing',
         params: {
           'p_order_id': int.parse(orderId),
           'p_selected_test_ids': selectedTestIds.toList(growable: false),
           ...collectionSlot.toRpcParams(),
+          'p_payment_timing': paymentTiming,
         },
       );
       if (response is Map) {
