@@ -401,13 +401,100 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         order.collectionSlot == null &&
         presentation.title == 'Choose your appointment slot';
 
+    final sections = <Widget>[
+      if (!waitingForDirectSlot)
+        _CompactTrackingCard(
+          presentation: presentation,
+          trackingStages: trackingStages,
+          stageTimes: stageTimes,
+          actionRequired: _isAwaitingPayment,
+          actionFailed: order.paymentStatus == 'failed',
+          onSeeAllUpdates: _openAllUpdates,
+        ),
+      if (order.isCancelled &&
+          order.cancellationRefundStatus != 'not_requested')
+        _CancellationRefundStatus(
+          order: order,
+          checking: _cancelling,
+          onCheckStatus: _checkCancellationRefundStatus,
+        ),
+      if (_isAwaitingApproval && _prescriptionTestsFuture != null)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          child: FutureBuilder<List<PrescriptionOrderTest>>(
+            future: _prescriptionTestsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const _ApprovalLoadingCard();
+              }
+              if (snapshot.hasError || snapshot.data == null) {
+                return _ApprovalErrorCard(
+                  onRetry: () => setState(_preparePrescriptionTests),
+                );
+              }
+              return _PrescriptionApprovalSection(
+                recommendations: snapshot.data!,
+                selectedIds: _selectedTestIds,
+                onChanged: _toggleTest,
+              );
+            },
+          ),
+        ),
+      if (waitingForDirectSlot && showCollectionDetails)
+        _CollectionDetailsSection(
+          order: order,
+          schedulingSlot: _schedulingSlot,
+          onChooseSlot: _scheduleDirectSlot,
+        ),
+      if (order.isDirectTestBooking && order.testList.isNotEmpty)
+        _TestListSection(tests: order.testList, isDirectBooking: true)
+      else if (order.isPrescriptionBooking &&
+          !_isAwaitingApproval &&
+          order.testList.isNotEmpty)
+        _TestListSection(tests: order.testList, isDirectBooking: false)
+      else if (order.isPrescriptionBooking &&
+          !_isAwaitingApproval &&
+          _signedUrlFuture != null)
+        _PrescriptionPreview(
+          signedUrlFuture: _signedUrlFuture!,
+          heroTag:
+              'prescription-${order.orderId}-${order.createdAt.microsecondsSinceEpoch}',
+        ),
+      if (!waitingForDirectSlot && showCollectionDetails)
+        _CollectionDetailsSection(
+          order: order,
+          schedulingSlot: _schedulingSlot,
+          onChooseSlot: _scheduleDirectSlot,
+        ),
+      if (order.price > 0 && !_isAwaitingApproval)
+        _PaymentSummaryCard(order: order),
+      if (order.isPrescriptionBooking &&
+          (_isAwaitingApproval || order.testList.isNotEmpty) &&
+          _signedUrlFuture != null)
+        _PrescriptionPreview(
+          signedUrlFuture: _signedUrlFuture!,
+          heroTag:
+              'prescription-${order.orderId}-${order.createdAt.microsecondsSinceEpoch}',
+        ),
+      if (_hasBookingMetadata(order)) _BookingMetaSection(order: order),
+      if (_canCancelBooking)
+        _CancelBookingCard(
+          cancelling: _cancelling,
+          onCancel: _cancelBooking,
+        ),
+    ];
+
     return Scaffold(
-      backgroundColor: _pageBackground,
+      backgroundColor: _surface,
       appBar: AppBar(
-        backgroundColor: _pageBackground,
+        backgroundColor: _surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: _border),
+        ),
         leadingWidth: 52,
         leading: IconButton(
           onPressed: () => Navigator.maybePop(context),
@@ -431,157 +518,15 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         top: false,
         child: SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            16,
-            _isAwaitingApproval || _canPayNow ? 132 : 32,
+          padding: EdgeInsets.only(
+            bottom: _isAwaitingApproval || _canPayNow ? 124 : 28,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (order.price > 0 && order.paymentStatus != 'not_required') ...[
-                _PaymentTimingStatusCard(order: order),
-                const SizedBox(height: 16),
-              ],
-
-              if (!waitingForDirectSlot) ...[
-                const _SectionTitle(title: 'Order status'),
-                const SizedBox(height: 10),
-                _CompactTrackingCard(
-                  presentation: presentation,
-                  trackingStages: trackingStages,
-                  stageTimes: stageTimes,
-                  actionRequired: _isAwaitingPayment,
-                  actionFailed: order.paymentStatus == 'failed',
-                  onSeeAllUpdates: _openAllUpdates,
-                ),
-              ],
-
-              if (_isAwaitingApproval && _prescriptionTestsFuture != null) ...[
-                const SizedBox(height: 20),
-                FutureBuilder<List<PrescriptionOrderTest>>(
-                  future: _prescriptionTestsFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const _ApprovalLoadingCard();
-                    }
-                    if (snapshot.hasError || snapshot.data == null) {
-                      return _ApprovalErrorCard(
-                        onRetry: () => setState(_preparePrescriptionTests),
-                      );
-                    }
-                    return _PrescriptionApprovalSection(
-                      recommendations: snapshot.data!,
-                      selectedIds: _selectedTestIds,
-                      onChanged: _toggleTest,
-                    );
-                  },
-                ),
-              ],
-
-              if (waitingForDirectSlot && showCollectionDetails) ...[
-                const SizedBox(height: 20),
-                _CollectionDetailsSection(
-                  order: order,
-                  schedulingSlot: _schedulingSlot,
-                  onChooseSlot: _scheduleDirectSlot,
-                ),
-              ],
-
-              if (order.isDirectTestBooking && order.testList.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                _TestListSection(
-                  tests: order.testList,
-                  price: order.price,
-                  isDirectBooking: true,
-                ),
-              ] else if (order.isPrescriptionBooking &&
-                  !_isAwaitingApproval &&
-                  order.testList.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                _TestListSection(
-                  tests: order.testList,
-                  price: order.price,
-                  isDirectBooking: false,
-                ),
-              ],
-
-              if (!waitingForDirectSlot && showCollectionDetails) ...[
-                const SizedBox(height: 20),
-                _CollectionDetailsSection(
-                  order: order,
-                  schedulingSlot: _schedulingSlot,
-                  onChooseSlot: _scheduleDirectSlot,
-                ),
-              ],
-
-              if (order.isPrescriptionBooking && _signedUrlFuture != null) ...[
-                const SizedBox(height: 20),
-                _PrescriptionPreview(
-                  signedUrlFuture: _signedUrlFuture!,
-                  heroTag:
-                      'prescription-${order.orderId}-${order.createdAt.microsecondsSinceEpoch}',
-                ),
-              ],
-
-              if (order.hasRefund && !order.isCancelled) ...[
-                const SizedBox(height: 20),
-                const _SectionTitle(title: 'Payment update'),
-                const SizedBox(height: 10),
-                _PaymentRefundCard(order: order),
-              ],
-
-              if (order.isCancelled &&
-                  order.cancellationRefundStatus != 'not_requested') ...[
-                const SizedBox(height: 20),
-                _CancellationRefundStatus(
-                  order: order,
-                  checking: _cancelling,
-                  onCheckStatus: _checkCancellationRefundStatus,
-                ),
-              ],
-
-              if (_canCancelBooking) ...[
-                const SizedBox(height: 12),
-                const Divider(height: 1, color: _border),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    key: const ValueKey('cancel-booking-action'),
-                    onPressed: _cancelling ? null : _cancelBooking,
-                    style: TextButton.styleFrom(
-                      foregroundColor: _danger,
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 12,
-                      ),
-                      alignment: Alignment.centerLeft,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    icon: _cancelling
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: _danger,
-                            ),
-                          )
-                        : const Icon(Icons.close_rounded, size: 18),
-                    label: Text(
-                      _cancelling ? 'Cancelling…' : 'Cancel booking',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
+              for (var index = 0; index < sections.length; index++) ...[
+                if (index > 0) const _SectionBand(),
+                sections[index],
               ],
             ],
           ),
@@ -652,14 +597,8 @@ class _CancellationRefundStatus extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: state == 'failed' ? const Color(0xFFE8C7C5) : _border,
-        ),
-      ),
+      color: background.withValues(alpha: .55),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -739,55 +678,177 @@ class _CancellationRefundStatus extends StatelessWidget {
   }
 }
 
-class _PaymentTimingStatusCard extends StatelessWidget {
-  const _PaymentTimingStatusCard({required this.order});
+bool _hasPaymentInfo(Order order) {
+  if (order.price <= 0 || order.paymentStatus == 'not_required') return false;
+  if (order.isCancelled && !order.isPaid) return false;
+  return true;
+}
+
+bool _hasBookingMetadata(Order order) {
+  final name = order.patientName?.trim() ?? '';
+  return name.isNotEmpty || order.patientPhoneNumber?.trim().isNotEmpty == true;
+}
+
+class _PaymentBadgeData {
+  const _PaymentBadgeData({
+    required this.label,
+    required this.foreground,
+    required this.background,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color background;
+}
+
+_PaymentBadgeData _paymentBadgeFor(Order order) {
+  if (order.paymentStatus == 'refunded') {
+    return const _PaymentBadgeData(
+      label: 'Refunded',
+      foreground: _success,
+      background: _successSoft,
+    );
+  }
+  if (order.paymentStatus == 'partially_refunded') {
+    return const _PaymentBadgeData(
+      label: 'Partially refunded',
+      foreground: _success,
+      background: _successSoft,
+    );
+  }
+  if (order.isPaid) {
+    return const _PaymentBadgeData(
+      label: 'Paid',
+      foreground: _success,
+      background: _successSoft,
+    );
+  }
+  if (order.paymentStatus == 'authorized') {
+    return const _PaymentBadgeData(
+      label: 'Verifying',
+      foreground: _primary,
+      background: _primarySoft,
+    );
+  }
+  if (order.paymentStatus == 'failed') {
+    return const _PaymentBadgeData(
+      label: 'Failed',
+      foreground: _danger,
+      background: Color(0xFFFFECEB),
+    );
+  }
+  if (order.paymentTiming == 'at_report_delivery') {
+    return const _PaymentBadgeData(
+      label: 'Due on delivery',
+      foreground: _primary,
+      background: _primarySoft,
+    );
+  }
+  return const _PaymentBadgeData(
+    label: 'Due now',
+    foreground: PrescriptionFlowTheme.warning,
+    background: PrescriptionFlowTheme.warningContainer,
+  );
+}
+
+class _PaymentSummaryStrip extends StatelessWidget {
+  const _PaymentSummaryStrip({required this.order});
 
   final Order order;
 
   @override
   Widget build(BuildContext context) {
+    final isRefunded = order.paymentStatus == 'refunded';
+    final isPartiallyRefunded = order.paymentStatus == 'partially_refunded';
     final isPaid = order.isPaid;
     final isDeferred = order.paymentTiming == 'at_report_delivery';
-    final title = switch ((isPaid, isDeferred, order.paymentProvider)) {
-      (true, true, 'cash') => 'Paid in cash at report delivery',
-      (true, true, _) => 'Paid online at report delivery',
-      (true, false, _) => 'Paid at booking',
-      (false, true, _) => 'Pay when the report arrives',
-      _ => 'Payment at booking',
-    };
-    final description = isPaid
-        ? 'Payment of ₹${order.price.toStringAsFixed(0)} has been recorded.'
+    final isFailed = order.paymentStatus == 'failed';
+    final isAuthorized = order.paymentStatus == 'authorized';
+
+    final title = isRefunded
+        ? 'Payment refunded'
+        : isPartiallyRefunded
+        ? 'Partially refunded'
+        : isAuthorized
+        ? 'Verifying online payment'
+        : switch ((isPaid, isDeferred, order.paymentProvider)) {
+            (true, true, 'cash') => 'Paid in cash at report delivery',
+            (true, true, _) => 'Paid online at report delivery',
+            (true, false, _) => 'Paid online at booking',
+            (false, true, _) => 'Pay when the report arrives',
+            (false, false, _) =>
+              isFailed
+                  ? 'Online payment unsuccessful'
+                  : 'Pay online via Razorpay',
+          };
+    final subtitle = isRefunded
+        ? 'Processed to your original payment method.'
+        : isPartiallyRefunded
+        ? 'A partial refund was processed to your payment method.'
+        : isAuthorized
+        ? 'Your payment status will update automatically.'
+        : isPaid
+        ? null
         : isDeferred
-        ? '₹${order.price.toStringAsFixed(0)} is due. Your agent has been informed. Pay in cash to the agent or online from this screen when the report is out for delivery.'
-        : 'Your payment is due to confirm this booking.';
+        ? (order.canPayOnlineNow
+              ? 'Pay cash to your agent or tap Pay securely below.'
+              : 'Pay in cash to the agent or online here when the report is out for delivery.')
+        : (isFailed
+              ? 'Use Pay securely below to retry.'
+              : 'UPI, cards, net banking or wallets.');
     final icon = isPaid
-        ? Icons.check_circle_outline_rounded
+        ? Icons.check_circle_rounded
+        : isAuthorized
+        ? Icons.hourglass_top_rounded
+        : isFailed
+        ? Icons.error_outline_rounded
         : isDeferred
         ? Icons.delivery_dining_outlined
         : Icons.lock_outline_rounded;
-    final tone = isPaid ? _success : _primary;
-    final background = isPaid ? _successSoft : _primarySoft;
+    final iconColor = isPaid
+        ? _success
+        : isFailed
+        ? _danger
+        : _primary;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isPaid ? _successLine : _primaryOutline),
-      ),
+    return Padding(
+      key: const ValueKey('payment-summary-strip'),
+      padding: const EdgeInsets.only(top: 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: subtitle == null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: tone, size: 23),
-          const SizedBox(width: 11),
+          Padding(
+            padding: EdgeInsets.only(top: subtitle == null ? 0 : 1),
+            child: Icon(icon, color: iconColor, size: 16),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text(description, style: const TextStyle(color: _text, fontSize: 11.8, height: 1.42, fontWeight: FontWeight.w500)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 12.2,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: _text,
+                      fontSize: 11.4,
+                      height: 1.38,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -796,6 +857,313 @@ class _PaymentTimingStatusCard extends StatelessWidget {
     );
   }
 }
+
+class _PaymentSummaryCard extends StatelessWidget {
+  const _PaymentSummaryCard({required this.order});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final showPaymentDetails = _hasPaymentInfo(order);
+    final isNotRequired = order.paymentStatus == 'not_required';
+    final badge = showPaymentDetails
+        ? _paymentBadgeFor(order)
+        : isNotRequired
+        ? const _PaymentBadgeData(
+            label: 'Not required',
+            foreground: _muted,
+            background: PrescriptionFlowTheme.surfaceMuted,
+          )
+        : null;
+    final isDeferred = order.paymentTiming == 'at_report_delivery';
+    final methodValue = order.isPaid
+        ? (order.paymentProvider == 'cash'
+              ? 'Cash'
+              : 'Online (Razorpay)')
+        : isDeferred
+        ? 'Cash or online'
+        : 'Online (Razorpay)';
+    final timingValue = isDeferred ? 'At report delivery' : 'At booking';
+
+    return Container(
+      key: const ValueKey('payment-details-card'),
+      width: double.infinity,
+      color: _surface,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle(title: 'Payment details'),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 5,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text(
+                      'Total amount',
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (badge != null)
+                      _StatusPill(
+                        label: badge.label,
+                        foreground: badge.foreground,
+                        background: badge.background,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                AppHelpers.formatCurrency(order.price),
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 19,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          if (showPaymentDetails) ...[
+            const SizedBox(height: 13),
+            const Divider(height: 1, color: _border),
+            const SizedBox(height: 13),
+            _DetailKeyValueRow(
+              label: order.isPaid ? 'When paid' : 'When to pay',
+              value: timingValue,
+            ),
+            const SizedBox(height: 9),
+            _DetailKeyValueRow(
+              label: order.isPaid ? 'Paid via' : 'Payment mode',
+              value: methodValue,
+            ),
+            if (order.isPaid && order.paidAt != null) ...[
+              const SizedBox(height: 9),
+              _DetailKeyValueRow(
+                label: 'Paid on',
+                value: _formatCompactDateTime(order.paidAt!),
+              ),
+            ],
+            _PaymentSummaryStrip(order: order),
+          ],
+          if (order.hasRefund && !order.isCancelled) ...[
+            const SizedBox(height: 14),
+            _PaymentRefundCard(order: order),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailKeyValueRow extends StatelessWidget {
+  const _DetailKeyValueRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: _muted,
+              fontSize: 12,
+              height: 1.3,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              color: _ink,
+              fontSize: 12.2,
+              height: 1.3,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.label,
+    required this.foreground,
+    required this.background,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: foreground,
+          fontSize: 10.5,
+          height: 1.15,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _BookingMetaSection extends StatelessWidget {
+  const _BookingMetaSection({required this.order});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = order.patientName?.trim() ?? '';
+    final phone = order.patientPhoneNumber?.trim() ?? '';
+    final ageGender = <String>[
+      if (order.patientAge != null && order.patientAge! > 0)
+        '${order.patientAge} yrs',
+      if (order.patientGender?.trim().isNotEmpty == true)
+        order.patientGender!.trim(),
+    ].join(', ');
+    final patientValue = name.isEmpty
+        ? ''
+        : ageGender.isEmpty
+        ? name
+        : '$name ($ageGender)';
+
+    return Container(
+      key: const ValueKey('booking-details-card'),
+      width: double.infinity,
+      color: _surface,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle(title: 'Booking details'),
+          const SizedBox(height: 13),
+          if (patientValue.isNotEmpty) ...[
+            _DetailKeyValueRow(label: 'Patient', value: patientValue),
+            const SizedBox(height: 10),
+          ],
+          if (phone.isNotEmpty) ...[
+            _DetailKeyValueRow(label: 'Phone', value: phone),
+            const SizedBox(height: 10),
+          ],
+          _DetailKeyValueRow(
+            label: 'Booked on',
+            value: _formatCompactDateTime(order.createdAt),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CancelBookingCard extends StatelessWidget {
+  const _CancelBookingCard({
+    required this.cancelling,
+    required this.onCancel,
+  });
+
+  final bool cancelling;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: _surface,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+      child: Column(
+        children: [
+          TextButton.icon(
+            key: const ValueKey('cancel-booking-action'),
+            onPressed: cancelling ? null : onCancel,
+            style: TextButton.styleFrom(
+              foregroundColor: _danger,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: cancelling
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: _danger,
+                    ),
+                  )
+                : const Icon(Icons.close_rounded, size: 18),
+            label: Text(
+              cancelling ? 'Cancelling…' : 'Cancel booking',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            'Available before a collection agent is assigned.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: _muted,
+              fontSize: 11.2,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionBand extends StatelessWidget {
+  const _SectionBand();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 8,
+      width: double.infinity,
+      child: ColoredBox(color: Color(0xFFF3F5F9)),
+    );
+  }
+}
+
 class _PaymentRefundCard extends StatelessWidget {
   const _PaymentRefundCard({required this.order});
 
@@ -807,17 +1175,16 @@ class _PaymentRefundCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: _successSoft,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFB9D8C2)),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.currency_rupee_rounded, color: _success, size: 22),
-          const SizedBox(width: 12),
+          const Icon(Icons.currency_rupee_rounded, color: _success, size: 19),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -826,18 +1193,18 @@ class _PaymentRefundCard extends StatelessWidget {
                   fullyRefunded ? 'Payment refunded' : 'Partial refund',
                   style: const TextStyle(
                     color: _ink,
-                    fontSize: 14,
+                    fontSize: 13.2,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 3),
                 Text(
                   fullyRefunded
                       ? 'The refund has been processed to your original payment method.'
                       : 'A partial refund has been processed to your original payment method.',
                   style: const TextStyle(
                     color: _text,
-                    fontSize: 12,
+                    fontSize: 11.6,
                     height: 1.4,
                     fontWeight: FontWeight.w400,
                   ),
@@ -883,6 +1250,11 @@ class _CompactTrackingCard extends StatelessWidget {
     final nextStage = currentIndex < trackingStages.length - 1
         ? trackingStages[currentIndex + 1]
         : null;
+    final isComplete =
+        !presentation.isCancelled &&
+        !actionRequired &&
+        !actionFailed &&
+        currentIndex == trackingStages.length - 1;
     final statusColor = presentation.isCancelled || actionFailed
         ? _danger
         : actionRequired
@@ -893,6 +1265,15 @@ class _CompactTrackingCard extends StatelessWidget {
         : actionRequired
         ? _primarySoft
         : _successSoft;
+    final badgeLabel = presentation.isCancelled
+        ? 'CANCELLED'
+        : actionFailed
+        ? 'PAYMENT FAILED'
+        : actionRequired
+        ? 'ACTION NEEDED'
+        : isComplete
+        ? 'COMPLETED'
+        : 'IN PROGRESS';
     final nextLabel = presentation.isCancelled
         ? 'This booking is closed'
         : actionFailed
@@ -901,16 +1282,22 @@ class _CompactTrackingCard extends StatelessWidget {
         ? 'After payment: booking confirmed'
         : nextStage == null
         ? 'All booking steps are complete'
-        : 'Next: ${nextStage.shortTitle}';
+        : 'Next: ${nextStage.title}';
     final updatedLabel = currentTime == null
         ? 'Updates appear here automatically'
         : 'Updated ${_formatCompactDateTime(currentTime)}';
     final stepLabel = presentation.isCancelled
         ? 'Closed'
-        : '${currentIndex + 1} of ${trackingStages.length} steps';
+        : 'Step ${currentIndex + 1} of ${trackingStages.length}';
     final progress = presentation.isCancelled
         ? 0.0
         : (currentIndex + 1) / trackingStages.length;
+
+    final heroBackground = presentation.isCancelled || actionFailed
+        ? const Color(0xFFFFF8F7)
+        : actionRequired
+        ? const Color(0xFFF5F8FF)
+        : _surface;
 
     return Semantics(
       container: true,
@@ -921,38 +1308,39 @@ class _CompactTrackingCard extends StatelessWidget {
       child: Container(
         key: const ValueKey('booking-progress-card'),
         width: double.infinity,
-        clipBehavior: Clip.antiAlias,
-        decoration: _quietSurfaceDecoration(radius: 18),
+        color: heroBackground,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 17, 16, 15),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const _SectionTitle(title: 'Order status'),
+                  const SizedBox(height: 14),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: statusContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(13),
                         ),
                         alignment: Alignment.center,
                         child: presentation.isCancelled
                             ? Icon(
                                 Icons.cancel_outlined,
                                 color: statusColor,
-                                size: 21,
+                                size: 22,
                               )
                             : actionFailed
                             ? Icon(
                                 Icons.error_outline_rounded,
                                 color: statusColor,
-                                size: 21,
+                                size: 22,
                               )
                             : actionRequired
                             ? const TestifiedGlyph(
@@ -970,24 +1358,35 @@ class _CompactTrackingCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
+                              badgeLabel,
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 10.5,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
                               presentation.title,
                               style: TextStyle(
                                 color: presentation.isCancelled || actionFailed
                                     ? _danger
                                     : _ink,
-                                fontSize: 16.5,
-                                height: 1.22,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.2,
+                                fontSize: 19,
+                                height: 1.2,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Text(
                               updatedLabel,
                               style: const TextStyle(
-                                color: _text,
-                                fontSize: 11,
-                                height: 1.3,
+                                color: _muted,
+                                fontSize: 11.5,
+                                height: 1.25,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -1001,35 +1400,19 @@ class _CompactTrackingCard extends StatelessWidget {
                     presentation.description,
                     style: const TextStyle(
                       color: _text,
-                      fontSize: 12.4,
-                      height: 1.45,
+                      fontSize: 13,
+                      height: 1.44,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const Text(
-                        'Progress',
-                        style: TextStyle(
-                          color: _text,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          stepLabel,
-                          textAlign: TextAlign.end,
-                          style: const TextStyle(
-                            color: _text,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 18),
+                  Text(
+                    stepLabel,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 11.8,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   ClipRRect(
@@ -1041,7 +1424,7 @@ class _CompactTrackingCard extends StatelessWidget {
                       valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Icon(
@@ -1049,16 +1432,18 @@ class _CompactTrackingCard extends StatelessWidget {
                             ? Icons.info_outline_rounded
                             : Icons.arrow_forward_rounded,
                         color: statusColor,
-                        size: 16,
+                        size: 15,
                       ),
-                      const SizedBox(width: 7),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           nextLabel,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: _text,
-                            fontSize: 11.7,
-                            height: 1.3,
+                            fontSize: 12.2,
+                            height: 1.28,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1068,7 +1453,7 @@ class _CompactTrackingCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, color: _border),
+            const Divider(height: 1, indent: 16, endIndent: 16, color: _border),
             Material(
               color: Colors.transparent,
               child: InkWell(
@@ -1083,15 +1468,15 @@ class _CompactTrackingCard extends StatelessWidget {
                           'View all updates',
                           style: TextStyle(
                             color: _primary,
-                            fontSize: 12.4,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       Icon(
-                        Icons.arrow_forward_ios_rounded,
+                        Icons.chevron_right_rounded,
                         color: _primary,
-                        size: 13,
+                        size: 19,
                       ),
                     ],
                   ),
@@ -1312,8 +1697,8 @@ class _TrackingSummaryCard extends StatelessWidget {
       label: presentation.isCancelled
           ? '${presentation.title}. Booking closed.'
           : isComplete
-          ? '${presentation.title}. All $totalSteps milestones completed.'
-          : '${presentation.title}. Milestone ${currentIndex + 1} of $totalSteps.',
+          ? '${presentation.title}. All $totalSteps steps completed.'
+          : '${presentation.title}. Step ${currentIndex + 1} of $totalSteps.',
       child: Container(
         key: const ValueKey('tracking-summary-card'),
         width: double.infinity,
@@ -2054,34 +2439,36 @@ class _PrescriptionPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionTitle(title: 'Prescription'),
-        const SizedBox(height: 10),
-        FutureBuilder<String>(
-          future: signedUrlFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const _PrescriptionLoadingCard();
-            }
+    return Container(
+      width: double.infinity,
+      color: _surface,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle(title: 'Prescription'),
+          const SizedBox(height: 10),
+          FutureBuilder<String>(
+            future: signedUrlFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const _PrescriptionLoadingCard();
+              }
 
-            if (snapshot.hasError ||
-                snapshot.data == null ||
-                snapshot.data!.isEmpty) {
-              return const _PrescriptionErrorCard();
-            }
+              if (snapshot.hasError ||
+                  snapshot.data == null ||
+                  snapshot.data!.isEmpty) {
+                return const _PrescriptionErrorCard();
+              }
 
-            final imageUrl = snapshot.data!;
+              final imageUrl = snapshot.data!;
 
-            return Semantics(
-              button: true,
-              label: 'Open uploaded prescription preview',
-              child: Container(
-                decoration: _quietSurfaceDecoration(radius: 18),
+              return Semantics(
+                button: true,
+                label: 'Open uploaded prescription preview',
                 child: Material(
                   color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(12),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () {
@@ -2095,16 +2482,16 @@ class _PrescriptionPreview extends StatelessWidget {
                       );
                     },
                     child: Padding(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 58,
-                            height: 72,
+                            width: 54,
+                            height: 68,
                             child: Hero(
                               tag: heroTag,
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(11),
+                                borderRadius: BorderRadius.circular(10),
                                 child: Image.network(
                                   imageUrl,
                                   fit: BoxFit.cover,
@@ -2155,12 +2542,12 @@ class _PrescriptionPreview extends StatelessWidget {
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                SizedBox(height: 6),
+                                SizedBox(height: 5),
                                 Row(
                                   children: [
                                     Icon(
                                       Icons.lock_outline_rounded,
-                                      color: _text,
+                                      color: _muted,
                                       size: 13,
                                     ),
                                     SizedBox(width: 5),
@@ -2170,8 +2557,8 @@ class _PrescriptionPreview extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: _text,
-                                          fontSize: 11.2,
+                                          color: _muted,
+                                          fontSize: 11.4,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -2184,19 +2571,19 @@ class _PrescriptionPreview extends StatelessWidget {
                           const SizedBox(width: 6),
                           const Icon(
                             Icons.chevron_right_rounded,
-                            color: _text,
-                            size: 22,
+                            color: _muted,
+                            size: 21,
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-      ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -2689,31 +3076,38 @@ class _CollectionDetailsSection extends StatelessWidget {
         !order.isLabVisit &&
         order.patientLocationAddress?.trim().isNotEmpty == true;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionTitle(title: 'Collection details'),
-        const SizedBox(height: 10),
-        Container(
-          key: const ValueKey('collection-details-card'),
-          width: double.infinity,
-          clipBehavior: Clip.antiAlias,
-          decoration: _quietSurfaceDecoration(radius: 18),
-          child: Column(
-            children: [
-              if (hasSlotRow)
-                _CollectionSlotRow(
-                  order: order,
-                  schedulingSlot: schedulingSlot,
-                  onChooseSlot: onChooseSlot,
-                ),
-              if (hasSlotRow && hasAddress)
-                const Divider(height: 1, indent: 68, color: _border),
-              if (hasAddress) _CollectionAddressRow(order: order),
-            ],
+    return Container(
+      key: const ValueKey('collection-details-card'),
+      width: double.infinity,
+      color: _surface,
+      padding: const EdgeInsets.only(top: 18, bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _SectionTitle(
+              title: 'Collection details',
+              trailing: order.isLabVisit ? 'Lab visit' : 'Home collection',
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          if (hasSlotRow)
+            _CollectionSlotRow(
+              order: order,
+              schedulingSlot: schedulingSlot,
+              onChooseSlot: onChooseSlot,
+            ),
+          if (hasSlotRow && hasAddress)
+            const Divider(
+              height: 1,
+              indent: 68,
+              endIndent: 16,
+              color: _border,
+            ),
+          if (hasAddress) _CollectionAddressRow(order: order),
+        ],
+      ),
     );
   }
 }
@@ -2732,12 +3126,19 @@ class _CollectionSlotRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slot = order.collectionSlot;
-    final interactive = slot == null && !schedulingSlot;
+    final isCancelled = order.isCancelled;
+    final interactive = slot == null && !schedulingSlot && !isCancelled;
     final title = order.isLabVisit
         ? 'Lab appointment slot'
         : 'Sample collection slot';
-    final accent = slot == null ? PrescriptionFlowTheme.warning : _success;
-    final accentSurface = slot == null
+    final accent = isCancelled
+        ? _muted
+        : slot == null
+        ? PrescriptionFlowTheme.warning
+        : _success;
+    final accentSurface = isCancelled
+        ? PrescriptionFlowTheme.surfaceMuted
+        : slot == null
         ? PrescriptionFlowTheme.warningContainer
         : _successSoft;
 
@@ -2749,9 +3150,9 @@ class _CollectionSlotRow extends StatelessWidget {
         child: InkWell(
           onTap: interactive ? onChooseSlot : null,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   width: 40,
@@ -2761,11 +3162,9 @@ class _CollectionSlotRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: TestifiedGlyph(
-                    type: order.isLabVisit
-                        ? TestifiedGlyphType.calendar
-                        : TestifiedGlyphType.home,
-                    size: 22,
+                  child: const TestifiedGlyph(
+                    type: TestifiedGlyphType.calendar,
+                    size: 21,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2776,32 +3175,34 @@ class _CollectionSlotRow extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          color: _ink,
-                          fontSize: 13.6,
-                          height: 1.25,
-                          fontWeight: FontWeight.w700,
+                          color: _muted,
+                          fontSize: 11.2,
+                          height: 1.2,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         slot?.dateLabel ??
                             'Choose a day and a two-hour collection window.',
-                        style: const TextStyle(
-                          color: _text,
-                          fontSize: 12,
-                          height: 1.4,
-                          fontWeight: FontWeight.w400,
+                        style: TextStyle(
+                          color: slot == null ? _text : _ink,
+                          fontSize: slot == null ? 12.2 : 13.6,
+                          height: 1.3,
+                          fontWeight: slot == null
+                              ? FontWeight.w500
+                              : FontWeight.w700,
                         ),
                       ),
                       if (slot != null) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           slot.timeLabel,
                           style: TextStyle(
                             color: accent,
-                            fontSize: 12.4,
+                            fontSize: 12.2,
                             height: 1.25,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -2810,18 +3211,15 @@ class _CollectionSlotRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 if (schedulingSlot)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 10),
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                else if (slot == null)
+                else if (slot == null && !isCancelled)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: 11,
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
@@ -2837,14 +3235,11 @@ class _CollectionSlotRow extends StatelessWidget {
                       ),
                     ),
                   )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: 9),
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      color: accent,
-                      size: 20,
-                    ),
+                else if (slot != null && !isCancelled)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: accent,
+                    size: 19,
                   ),
               ],
             ),
@@ -2867,7 +3262,7 @@ class _CollectionAddressRow extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2892,22 +3287,22 @@ class _CollectionAddressRow extends StatelessWidget {
                 const Text(
                   'Collection address',
                   style: TextStyle(
-                    color: _ink,
-                    fontSize: 13.6,
-                    height: 1.25,
-                    fontWeight: FontWeight.w700,
+                    color: _muted,
+                    fontSize: 11.2,
+                    height: 1.2,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   readableAddress.isEmpty
                       ? 'Saved collection area'
                       : readableAddress,
                   style: const TextStyle(
-                    color: _text,
-                    fontSize: 12,
-                    height: 1.45,
-                    fontWeight: FontWeight.w400,
+                    color: _ink,
+                    fontSize: 13,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -3105,122 +3500,75 @@ class _PaymentBottomBar extends StatelessWidget {
 class _TestListSection extends StatelessWidget {
   const _TestListSection({
     required this.tests,
-    required this.price,
     required this.isDirectBooking,
   });
 
   final List<String> tests;
-  final num price;
   final bool isDirectBooking;
 
   @override
   Widget build(BuildContext context) {
     if (tests.isEmpty) return const SizedBox.shrink();
 
-    final hasPrice = price > 0;
+    return Container(
+      key: const ValueKey('booked-tests-card'),
+      width: double.infinity,
+      color: _surface,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionTitle(
+            title: isDirectBooking
+                ? tests.length == 1
+                      ? 'Booked test'
+                      : 'Booked tests'
+                : 'Selected tests',
+            trailing: tests.length > 1
+                ? '${tests.length} tests'
+                : isDirectBooking
+                ? null
+                : 'Prescribed',
+          ),
+          const SizedBox(height: 12),
+          ...List.generate(tests.length, (index) {
+            final test = tests[index];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionTitle(
-          title: isDirectBooking
-              ? tests.length == 1
-                    ? 'Booked test'
-                    : 'Booked tests'
-              : 'Selected tests',
-        ),
-        const SizedBox(height: 10),
-        Container(
-          key: const ValueKey('booked-tests-card'),
-          width: double.infinity,
-          clipBehavior: Clip.antiAlias,
-          decoration: _quietSurfaceDecoration(radius: 18),
-          child: Column(
-            children: [
-              ...List.generate(tests.length, (index) {
-                final test = tests[index];
-
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          _OrderTestArtwork(testName: test),
-                          const SizedBox(width: 13),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  test,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: _ink,
-                                    fontSize: 14.2,
-                                    height: 1.3,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  isDirectBooking
-                                      ? 'Part of this booking'
-                                      : 'Included in this booking',
-                                  style: const TextStyle(
-                                    color: _text,
-                                    fontSize: 11.3,
-                                    height: 1.3,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (index != tests.length - 1)
-                      const Divider(height: 1, indent: 73, color: _border),
-                  ],
-                );
-              }),
-
-              if (hasPrice) ...[
-                const Divider(height: 1, color: _border),
+            return Column(
+              children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Expanded(
+                      _OrderTestArtwork(testName: test),
+                      const SizedBox(width: 12),
+                      Expanded(
                         child: Text(
-                          'Total amount',
-                          style: TextStyle(
-                            color: _text,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          test,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _ink,
+                            fontSize: 14.4,
+                            height: 1.28,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ),
-                      ),
-                      Text(
-                        AppHelpers.formatCurrency(price.toDouble()),
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 16,
-                          height: 1.2,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (index != tests.length - 1) ...[
+                  const SizedBox(height: 8),
+                  const Divider(height: 1, indent: 56, color: _border),
+                  const SizedBox(height: 8),
+                ],
               ],
-            ],
-          ),
-        ),
-      ],
+            );
+          }),
+        ],
+      ),
     );
   }
 }
@@ -3246,21 +3594,40 @@ class _OrderTestArtwork extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
+  const _SectionTitle({required this.title, this.trailing});
 
   final String title;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: _ink,
-        fontSize: 15.5,
-        height: 1.25,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.18,
-      ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: _ink,
+              fontSize: 13.5,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.1,
+            ),
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          Text(
+            trailing!,
+            style: const TextStyle(
+              color: _muted,
+              fontSize: 11.6,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -3790,7 +4157,8 @@ String? _trackingActivityTitle(String rawStatus) {
 
 _TrackingJourney _buildTrackingJourney(Order order) {
   final currentStatus = _normalizeStatus(order.status);
-  final isCancelled = currentStatus == 'cancelled' || currentStatus == 'canceled';
+  final isCancelled =
+      currentStatus == 'cancelled' || currentStatus == 'canceled';
   final currentPlacement = _trackingPlacementForStatus(
     currentStatus,
     labVisit: order.isLabVisit,
@@ -3879,8 +4247,6 @@ _TrackingJourney _buildTrackingJourney(Order order) {
         ),
       );
 
-      // The sample-processing milestone is complete once report preparation
-      // starts, even when the backend does not emit sample_processed.
       if (gapIndex == 2 && time != null) {
         stageTimes.putIfAbsent(2, () => time);
       }
