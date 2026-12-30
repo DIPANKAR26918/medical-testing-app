@@ -98,6 +98,7 @@ class _DirectTestCheckoutScreenState extends State<DirectTestCheckoutScreen> {
   LocationData? _address;
   CollectionSlot? _collectionSlot;
   Order? _pendingOrder;
+  String _paymentTiming = 'at_booking';
   bool _loadingAddress = true;
   bool _submitting = false;
 
@@ -192,6 +193,9 @@ class _DirectTestCheckoutScreenState extends State<DirectTestCheckoutScreen> {
             tests: widget.tests,
             collectionSlot: _collectionSlot!,
             collectionAddressId: _requiresHomeCollection ? _address?.id : null,
+            paymentTiming: _requiresHomeCollection
+                ? _paymentTiming
+                : 'at_booking',
           );
       _pendingOrder = preparedOrder;
 
@@ -307,6 +311,14 @@ class _DirectTestCheckoutScreenState extends State<DirectTestCheckoutScreen> {
             ),
             const SizedBox(height: 14),
             const _WhatHappensNextCard(),
+            if (_requiresHomeCollection) ...[
+              const SizedBox(height: 14),
+              _PaymentTimingCard(
+                value: _paymentTiming,
+                enabled: !_submitting && _pendingOrder == null,
+                onChanged: (value) => setState(() => _paymentTiming = value),
+              ),
+            ],
           ],
         ),
       ),
@@ -322,6 +334,8 @@ class _DirectTestCheckoutScreenState extends State<DirectTestCheckoutScreen> {
             ? 'Add address'
             : _collectionSlot == null
             ? 'Choose slot'
+            : _requiresHomeCollection && _paymentTiming == 'at_report_delivery'
+            ? 'Confirm booking'
             : 'Continue to payment',
         onSubmit: _submit,
       ),
@@ -726,8 +740,7 @@ class _WhatHappensNextCard extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Pay securely with UPI, cards, netbanking or an enabled wallet. '
-              'Your booking confirms only after payment is verified.',
+              'Choose when to pay below. Your selected payment timing will be shared with the collection agent.',
               style: TextStyle(
                 color: _Palette.muted,
                 fontSize: 12,
@@ -743,6 +756,145 @@ class _WhatHappensNextCard extends StatelessWidget {
 }
 
 // ignore: unused_element
+
+class _PaymentTimingCard extends StatelessWidget {
+  const _PaymentTimingCard({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String value;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _Palette.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'When would you like to pay?',
+            style: TextStyle(
+              color: _Palette.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _PaymentTimingOption(
+            value: 'at_booking',
+            groupValue: value,
+            enabled: enabled,
+            title: 'Pay now',
+            subtitle: 'Complete secure online payment while booking.',
+            icon: Icons.lock_outline_rounded,
+            onChanged: onChanged,
+          ),
+          const SizedBox(height: 8),
+          _PaymentTimingOption(
+            value: 'at_report_delivery',
+            groupValue: value,
+            enabled: enabled,
+            title: 'Pay when the report arrives',
+            subtitle: 'Pay the agent in cash or online when your report is delivered.',
+            icon: Icons.delivery_dining_outlined,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentTimingOption extends StatelessWidget {
+  const _PaymentTimingOption({
+    required this.value,
+    required this.groupValue,
+    required this.enabled,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onChanged,
+  });
+
+  final String value;
+  final String groupValue;
+  final bool enabled;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = value == groupValue;
+    return InkWell(
+      onTap: enabled ? () => onChanged(value) : null,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? _Palette.primarySoft : const Color(0xFFFAFBFD),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? _Palette.primary : _Palette.border,
+            width: selected ? 1.3 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: selected ? _Palette.primary : _Palette.muted, size: 21),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: _Palette.ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: _Palette.muted,
+                      fontSize: 11.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 7),
+            Radio<String>(
+              value: value,
+              groupValue: groupValue,
+              activeColor: _Palette.primary,
+              onChanged: enabled ? (selectedValue) {
+                if (selectedValue != null) onChanged(selectedValue);
+              } : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _StepRow extends StatelessWidget {
   const _StepRow({required this.number, required this.text});
 
