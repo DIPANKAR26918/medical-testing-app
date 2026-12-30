@@ -154,6 +154,7 @@ set search_path = ''
 as $$
 declare
   created_order public.orders;
+  last_timeline_index integer;
 begin
   if coalesce(p_payment_timing, '') not in ('at_booking', 'at_report_delivery') then
     raise exception 'Choose a valid payment timing.'
@@ -179,9 +180,22 @@ begin
       using errcode = '22023';
   end if;
 
+  if p_payment_timing = 'at_report_delivery' then
+    last_timeline_index := array_upper(created_order.timeline, 1);
+    if last_timeline_index is not null then
+      created_order.timeline[last_timeline_index] :=
+        (created_order.timeline[last_timeline_index] - 'status' - 'message')
+        || jsonb_build_object(
+          'status', 'confirmed',
+          'message', 'Booking confirmed. Payment is due when the report is delivered.'
+        );
+    end if;
+  end if;
+
   update public.orders as customer_order
   set
     payment_timing = p_payment_timing,
+    timeline = created_order.timeline,
     status = case
       when p_payment_timing = 'at_report_delivery' then 'confirmed'
       else customer_order.status
@@ -228,6 +242,7 @@ set search_path = ''
 as $$
 declare
   confirmed_order public.orders;
+  last_timeline_index integer;
 begin
   if coalesce(p_payment_timing, '') not in ('at_booking', 'at_report_delivery') then
     raise exception 'Choose a valid payment timing.'
@@ -253,9 +268,22 @@ begin
       using errcode = '22023';
   end if;
 
+  if p_payment_timing = 'at_report_delivery' then
+    last_timeline_index := array_upper(confirmed_order.timeline, 1);
+    if last_timeline_index is not null then
+      confirmed_order.timeline[last_timeline_index] :=
+        (confirmed_order.timeline[last_timeline_index] - 'status' - 'message')
+        || jsonb_build_object(
+          'status', 'confirmed',
+          'message', 'Booking confirmed. Payment is due when the report is delivered.'
+        );
+    end if;
+  end if;
+
   update public.orders as customer_order
   set
     payment_timing = p_payment_timing,
+    timeline = confirmed_order.timeline,
     status = case
       when p_payment_timing = 'at_report_delivery' then 'confirmed'
       else customer_order.status
