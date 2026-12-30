@@ -1719,6 +1719,15 @@ class _FullTimelineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFinalCompleted = isCurrent && isLast && !isCancelled;
+    final accessibilityState = isCancelled
+        ? 'Cancelled'
+        : isFinalCompleted
+        ? 'Completed'
+        : isCurrent
+        ? 'Current'
+        : isCompleted
+        ? 'Completed'
+        : 'Upcoming';
     final markerColor = isCancelled
         ? _danger
         : isFinalCompleted
@@ -1743,7 +1752,7 @@ class _FullTimelineRow extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Milestone $stepNumber, ${stage.title}, ${isCurrent ? (isCancelled ? 'Cancelled' : isFinalCompleted ? 'Completed' : 'Current') : isCompleted ? 'Completed' : 'Upcoming'}',
+      label: 'Milestone $stepNumber, ${stage.title}, $accessibilityState',
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
