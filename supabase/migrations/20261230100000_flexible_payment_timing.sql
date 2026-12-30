@@ -696,6 +696,11 @@ begin
       using errcode = 'P0001';
   end if;
 
+  if active_order.payment_status not in ('not_started', 'failed') then
+    raise exception 'This booking cannot be settled in cash in its current payment state.'
+      using errcode = 'P0001';
+  end if;
+
   if active_order.status <> 'report_delivered' then
     raise exception 'Cash can be recorded only after the report has been marked as delivered.'
       using errcode = 'P0001';
