@@ -1420,7 +1420,7 @@ class _ConfirmationSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             deferredPayment ? 'Review booking' : 'Review and pay',
             style: TextStyle(
               color: PrescriptionFlowTheme.ink,
