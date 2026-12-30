@@ -20,6 +20,7 @@ type BookingRow = {
   status: string;
   price: number | string;
   payment_status: string;
+  payment_timing: string;
   patient_name?: string | null;
   patient_phone_number?: string | null;
   test_list?: string[] | null;
@@ -97,22 +98,23 @@ Deno.serve(async (request: Request) => {
     const order = data as BookingRow | null;
     if (!order) return jsonResponse({ error: "booking_not_found" }, 404);
 
-    if (
-      ["paid", "partially_refunded", "refunded"].includes(
-        order.payment_status,
-      ) &&
-      order.status === "confirmed"
-    ) {
+    if (["paid", "partially_refunded", "refunded"].includes(
+      order.payment_status,
+    )) {
       return jsonResponse({
         already_paid: true,
         booking_order_id: order.id,
         order,
       });
     }
-    if (
-      order.status !== "payment_pending" ||
-      !["pending", "failed"].includes(order.payment_status)
-    ) {
+    const bookingPaymentDue = order.status === "payment_pending" &&
+      ["pending", "failed"].includes(order.payment_status);
+    const reportDeliveryPaymentDue =
+      order.payment_timing === "at_report_delivery" &&
+      ["report_out_for_delivery", "report_delivered"].includes(order.status) &&
+      ["not_started", "failed"].includes(order.payment_status);
+
+    if (!bookingPaymentDue && !reportDeliveryPaymentDue) {
       return jsonResponse({ error: "booking_not_awaiting_payment" }, 409);
     }
 
