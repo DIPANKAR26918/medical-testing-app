@@ -3790,7 +3790,7 @@ String? _trackingActivityTitle(String rawStatus) {
 
 _TrackingJourney _buildTrackingJourney(Order order) {
   final currentStatus = _normalizeStatus(order.status);
-  final isCancelled = order.isCancelled;
+  final isCancelled = currentStatus == 'cancelled' || currentStatus == 'canceled';
   final currentPlacement = _trackingPlacementForStatus(
     currentStatus,
     labVisit: order.isLabVisit,
