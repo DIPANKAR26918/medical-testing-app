@@ -107,6 +107,16 @@ Deno.serve(async (request: Request) => {
         order,
       });
     }
+    const { data: gatewayEnabled, error: gatewayError } = await admin.rpc(
+      "is_payment_gateway_enabled",
+    );
+    if (gatewayError) {
+      throw new Error(`payment_gateway_check_failed:${gatewayError.code}`);
+    }
+    if (gatewayEnabled !== true) {
+      return jsonResponse({ error: "payment_gateway_disabled" }, 503);
+    }
+
     const bookingPaymentDue = order.status === "payment_pending" &&
       ["pending", "failed"].includes(order.payment_status);
     const reportDeliveryPaymentDue =
