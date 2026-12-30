@@ -141,6 +141,8 @@ void main() {
     expect(find.text('Sample collection slot'), findsOneWidget);
     expect(find.text('Collection address'), findsOneWidget);
     expect(find.text('Booking progress'), findsNothing);
+    expect(find.textContaining('Step 1 of'), findsNothing);
+    expect(find.textContaining('Next:'), findsNothing);
     expect(find.text('Pickup is scheduled for this address.'), findsNothing);
     expect(
       find.byKey(const ValueKey('booked-tests-card')),
