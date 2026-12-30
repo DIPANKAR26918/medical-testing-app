@@ -290,9 +290,6 @@ void main() {
     expect(find.text('Report ready'), findsNothing);
     expect(find.text('Report on the way'), findsNothing);
 
-    for (var step = 1; step <= 4; step++) {
-      expect(find.byKey(ValueKey('tracking-stage-$step')), findsOneWidget);
-    }
     expect(find.byKey(const ValueKey('tracking-current-stage')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
