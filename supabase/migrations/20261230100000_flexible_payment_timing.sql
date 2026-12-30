@@ -163,6 +163,136 @@ revoke all on function public.is_payment_gateway_enabled()
 grant execute on function public.is_payment_gateway_enabled()
   to service_role;
 
+create or replace function public.reserve_razorpay_payment_attempt(
+  p_order_id bigint,
+  p_user_id uuid,
+  p_attempt_id uuid,
+  p_receipt text,
+  p_amount_paise bigint
+)
+returns public.payment_attempts
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  locked_order public.orders;
+  reserved_attempt public.payment_attempts;
+  gateway_enabled boolean := false;
+  booking_payment_due boolean := false;
+  report_delivery_payment_due boolean := false;
+begin
+  if p_order_id is null
+     or p_user_id is null
+     or p_attempt_id is null
+     or nullif(trim(p_receipt), '') is null
+     or p_amount_paise is null
+     or p_amount_paise <= 0 then
+    raise exception 'Valid booking and payment-attempt details are required.'
+      using errcode = '22023';
+  end if;
+
+  -- Serialize reservation against the agent's cash-settlement RPC, which
+  -- locks this same order row before checking active Razorpay attempts.
+  select customer_order.*
+  into locked_order
+  from public.orders as customer_order
+  where customer_order.id = p_order_id
+    and customer_order.user_id = p_user_id
+  for update;
+
+  if locked_order.id is null then
+    raise exception 'The booking is unavailable.'
+      using errcode = 'P0002';
+  end if;
+
+  if coalesce(locked_order.price, 0) <= 0
+     or round(locked_order.price * 100)::bigint <> p_amount_paise then
+    raise exception 'The payment amount does not match the booking total.'
+      using errcode = '22023';
+  end if;
+
+  if locked_order.payment_status in (
+    'paid',
+    'partially_refunded',
+    'refunded'
+  ) then
+    raise exception 'This booking has already been settled.'
+      using errcode = 'P0001';
+  end if;
+
+  select settings.enabled
+  into gateway_enabled
+  from private.payment_gateway_settings as settings
+  where settings.singleton = true;
+
+  if not coalesce(gateway_enabled, false) then
+    raise exception 'Online payments are temporarily unavailable.'
+      using errcode = '55000';
+  end if;
+
+  booking_payment_due :=
+    locked_order.status = 'payment_pending'
+    and locked_order.payment_status in ('pending', 'failed');
+
+  report_delivery_payment_due :=
+    locked_order.payment_timing = 'at_report_delivery'
+    and locked_order.fulfillment_mode = 'home_collection'
+    and locked_order.status in ('report_out_for_delivery', 'report_delivered')
+    and locked_order.payment_status in ('not_started', 'failed');
+
+  if not booking_payment_due and not report_delivery_payment_due then
+    raise exception 'This booking is not awaiting payment.'
+      using errcode = 'P0001';
+  end if;
+
+  if exists (
+    select 1
+    from public.payment_attempts as attempt
+    where attempt.order_id = locked_order.id
+      and attempt.status in ('creating', 'created', 'authorized', 'captured')
+  ) then
+    raise exception 'A payment attempt is already active for this booking.'
+      using errcode = '23505';
+  end if;
+
+  insert into public.payment_attempts (
+    id,
+    order_id,
+    user_id,
+    receipt,
+    amount_paise,
+    currency,
+    status
+  )
+  values (
+    p_attempt_id,
+    locked_order.id,
+    locked_order.user_id,
+    trim(p_receipt),
+    p_amount_paise,
+    'INR',
+    'creating'
+  )
+  returning * into reserved_attempt;
+
+  return reserved_attempt;
+end;
+$;
+
+revoke all on function public.reserve_razorpay_payment_attempt(
+  bigint, uuid, uuid, text, bigint
+) from public, anon, authenticated;
+
+grant execute on function public.reserve_razorpay_payment_attempt(
+  bigint, uuid, uuid, text, bigint
+) to service_role;
+
+comment on function public.reserve_razorpay_payment_attempt(
+  bigint, uuid, uuid, text, bigint
+) is
+  'Atomically reserves a Razorpay attempt under the order lock, preventing races with report-delivery cash settlement.';
+
 create or replace function public.create_direct_test_booking_with_payment_timing(
   p_test_ids uuid[],
   p_collection_address_id uuid,
