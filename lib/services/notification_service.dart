@@ -300,7 +300,7 @@ class PushNotificationService {
 
   Future<void> _initializeLocalNotifications() async {
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('ic_notification'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -478,7 +478,8 @@ class PushNotificationService {
             'Medical test updates',
             channelDescription:
                 'High-priority booking, collection, medical and report updates.',
-            icon: '@mipmap/ic_launcher',
+            icon: 'ic_notification',
+            largeIcon: DrawableResourceAndroidBitmap('ic_notification_large'),
             importance: Importance.max,
             priority: Priority.max,
             category: AndroidNotificationCategory.status,
