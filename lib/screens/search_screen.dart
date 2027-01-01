@@ -377,8 +377,8 @@ class _SearchHeader extends StatelessWidget {
                   ),
                   boxShadow: const [
                     BoxShadow(
-                      color: Color(0x1C2862B8),
-                      blurRadius: 8,
+                      color: _SearchPalette.searchShadow,
+                      blurRadius: 10,
                       spreadRadius: 0.5,
                       offset: Offset.zero,
                     ),
@@ -542,7 +542,7 @@ class _CategoryTile extends StatelessWidget {
       button: true,
       label: category ?? 'All tests',
       child: Material(
-        color: selected ? _SearchPalette.primarySoft : _SearchPalette.tile,
+        color: selected ? _SearchPalette.primarySoft : _SearchPalette.surface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: () => onTap(category),
@@ -567,13 +567,14 @@ class _CategoryTile extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: selected ? Colors.white : _SearchPalette.primarySoft,
+                    color: selected ? Colors.white : _SearchPalette.tile,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
                   child: TestifiedGlyph(
                     type: glyph,
                     size: 22,
+                    muted: !selected,
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -716,7 +717,7 @@ class _RecentSearchStrip extends StatelessWidget {
                         width: 54,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: _SearchPalette.primarySoft,
+                          color: _SearchPalette.tile,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _SearchPalette.borderLight,
@@ -726,6 +727,7 @@ class _RecentSearchStrip extends StatelessWidget {
                         child: MedicalCategoryGlyph(
                           category: search.category,
                           size: 28,
+                          muted: true,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -787,13 +789,14 @@ class _SearchSuggestionRow extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: _SearchPalette.primarySoft,
+                    color: _SearchPalette.tile,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
                   child: MedicalCategoryGlyph(
                     category: test.category,
                     size: 25,
+                    muted: true,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -819,7 +822,7 @@ class _SearchSuggestionRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: _SearchPalette.primary,
+                          color: _SearchPalette.text,
                           fontSize: 11.6,
                           fontWeight: FontWeight.w600,
                         ),
@@ -916,7 +919,7 @@ class _PopularTestCard extends StatelessWidget {
               border: Border.all(color: _SearchPalette.border),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x0A0F2D59),
+                  color: _SearchPalette.shadow,
                   blurRadius: 12,
                   offset: Offset(0, 4),
                 ),
@@ -932,13 +935,14 @@ class _PopularTestCard extends StatelessWidget {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: _SearchPalette.primarySoft,
+                        color: _SearchPalette.tile,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
                       child: MedicalCategoryGlyph(
                         category: test.category,
                         size: 24,
+                        muted: true,
                       ),
                     ),
                     const Spacer(),
@@ -950,7 +954,7 @@ class _PopularTestCard extends StatelessWidget {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: _SearchPalette.tile,
+                          color: _SearchPalette.background,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: _SearchPalette.borderLight,
@@ -962,6 +966,7 @@ class _PopularTestCard extends StatelessWidget {
                               ? TestifiedGlyphType.labBuilding
                               : TestifiedGlyphType.home,
                           size: 16,
+                          muted: true,
                         ),
                       ),
                     ),
@@ -986,7 +991,7 @@ class _PopularTestCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: _SearchPalette.primary,
+                    color: _SearchPalette.text,
                     fontSize: 10.8,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1001,6 +1006,7 @@ class _PopularTestCard extends StatelessWidget {
                         mrpFontSize: 9.2,
                         priceFontSize: 13.8,
                         priceColor: _SearchPalette.ink,
+                        mrpColor: _SearchPalette.muted,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -1326,7 +1332,7 @@ class _CategoryTileSkeleton extends StatelessWidget {
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: _SearchPalette.tile,
+        color: _SearchPalette.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _SearchPalette.border),
       ),
@@ -1596,7 +1602,7 @@ class _EmptySearchState extends StatelessWidget {
                 width: 68,
                 height: 68,
                 decoration: const BoxDecoration(
-                  color: _SearchPalette.primarySoft,
+                  color: _SearchPalette.tile,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -1652,20 +1658,22 @@ class _EmptySearchState extends StatelessWidget {
 class _SearchPalette {
   const _SearchPalette._();
 
-  static const background = HomeColors.background;
+  static const background = Color(0xFFF5F5F5);
   static const surface = HomeColors.cardWhite;
-  static const tile = HomeColors.surfaceSoft;
+  static const tile = Color(0xFFF5F5F5);
   static const header = HomeColors.cardWhite;
-  static const headerBorder = HomeColors.border;
-  static const ink = HomeColors.navy;
-  static const text = HomeColors.textSecondary;
-  static const muted = HomeColors.textMuted;
-  static const border = HomeColors.border;
-  static const borderLight = HomeColors.borderLight;
+  static const headerBorder = Color(0xFFE5E5E5);
+  static const ink = Color(0xFF141414);
+  static const text = Color(0xFF666666);
+  static const muted = Color(0xFF737373);
+  static const border = Color(0xFFE5E5E5);
+  static const borderLight = Color(0xFFEAEAEA);
   static const primary = HomeColors.primary;
   static const primaryDark = HomeColors.primaryDark;
   static const primarySoft = HomeColors.primarySoft;
-  static const searchBorder = Color(0xFFB7CBE6);
-  static const shimmerBase = Color(0xFFE7ECF3);
-  static const shimmerHighlight = Color(0xFFF6F8FC);
+  static const searchBorder = Color(0xFFCFCFCF);
+  static const searchShadow = Color(0x14000000);
+  static const shadow = Color(0x0A000000);
+  static const shimmerBase = Color(0xFFEAEAEA);
+  static const shimmerHighlight = Color(0xFFF7F7F7);
 }

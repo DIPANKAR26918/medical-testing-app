@@ -367,6 +367,7 @@ class MedicalTestPrice extends StatelessWidget {
     this.mrpFontSize = 10.8,
     this.priceFontSize = 15,
     this.priceColor = const Color(0xFF0F172A),
+    this.mrpColor = const Color(0xFF7C8799),
     this.alignment = WrapAlignment.start,
     super.key,
   });
@@ -376,6 +377,7 @@ class MedicalTestPrice extends StatelessWidget {
   final double mrpFontSize;
   final double priceFontSize;
   final Color priceColor;
+  final Color mrpColor;
   final WrapAlignment alignment;
 
   @override
@@ -389,6 +391,7 @@ class MedicalTestPrice extends StatelessWidget {
       mrpFontSize: mrpFontSize,
       priceFontSize: priceFontSize,
       priceColor: priceColor,
+      mrpColor: mrpColor,
       alignment: alignment,
     );
   }
